@@ -17,7 +17,7 @@ const SampleForm = () => {
     title: "Form Manual Validation",
     options: {
       submit: {
-        visibility: false,
+        visible: false,
       },
     },
     fields: [
@@ -102,7 +102,7 @@ const SampleForm = () => {
     title: "Form Manual Validation",
     options: {
       submit: {
-        visibility: false,
+        visible: false,
       },
     },
     fields: [

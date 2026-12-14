@@ -19,6 +19,16 @@ or
 yarn add react-forminate
 ```
 
+### 🎨 Import the Default Styles
+React Forminate ships its default field styles as a separate CSS file. Import it **once**, at the root of your app:
+
+```tsx
+// main.tsx (Vite) or app/layout.tsx (Next.js)
+import "react-forminate/dist/react-forminate.css";
+```
+
+Without this import the fields still work, but they render as plain, unstyled HTML elements. If you style every field yourself (for example with `disableDefaultStyling: true` and Tailwind classes), you can skip it.
+
 ### 🔧 Peer Dependencies
 React Forminate requires the following peer dependencies to work properly:
 

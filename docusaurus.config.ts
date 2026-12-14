@@ -57,7 +57,11 @@ const config: Config = {
           onUntruncatedBlogPosts: "warn",
         },
         theme: {
-          customCss: "./src/css/custom.css",
+          customCss: [
+            // Since 1.1.0-beta.15 react-forminate ships its default styles as a CSS file
+            require.resolve("react-forminate/dist/react-forminate.css"),
+            "./src/css/custom.css",
+          ],
         },
       } satisfies Preset.Options,
     ],

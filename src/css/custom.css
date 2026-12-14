@@ -230,3 +230,9 @@ textarea {
 form label > span {
   color: #dadada !important;
 }
+
+/* react-forminate multiSelect tags have a light background but no text color;
+   on this dark site they would inherit light text. */
+.multiselect-selected-tag {
+  color: #1f2330;
+}
