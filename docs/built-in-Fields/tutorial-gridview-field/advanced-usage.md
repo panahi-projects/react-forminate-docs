@@ -1,6 +1,5 @@
 ---
 sidebar_position: 3
-draft: true
 ---
 
 # Advanced Usage
@@ -21,23 +20,15 @@ itemsClassName: "hover:shadow-lg transition-all";
 
 ### 🧠 Dynamic Dependencies
 
-Use placeholders in endpoint or params that map to form values:
+Use placeholders in the endpoint that map to form values:
 
 ```ts
 dynamicOptions: {
-  endpoint: "https://api.example.com/products?category={{categoryId}}",
-  dependsOn: "categoryId"
+  endpoint: "https://api.example.com/products?category={{categoryId}}&brand={{brandId}}"
 }
 ```
 
-You can even provide multiple dependencies:
-
-```ts
-dynamicOptions: {
-  endpoint: "https://api.example.com/products?category={{categoryId}}&brand={{brandId}}",
-  dependsOn: ["categoryId", "brandId"]
-}
-```
+The placeholders are filled in when the GridView fetches: on mount and when the user changes the page. In 1.1.0-beta.15, `dependsOn` doesn't make a GridView re-fetch.
 
 ### 🔁 Response Transformation
 
@@ -60,38 +51,25 @@ resultPath: "data.items";
 
 ### 🧭 Event Handling
 
-GridView supports custom event handlers through `BaseField`, including:
-
-```ts
-onCustomClick
-onCustomMouseEnter
-onCustomBlur
-onCustomKeyDown
-...
-```
-
-Each receives the full fieldId, values, and schema.
+In 1.1.0-beta.15 the GridView doesn't call the `onCustom*` event handlers of `BaseField`.
 
 ### ✅ Validation
 
-You can apply standard validation using the validation array:
+Use `required` and the standard validation array:
 
 ```ts
+required: true,
 validation: [
-  { required: true, message: "Selection required" },
   { custom: (val) => typeof val === "number" && val > 0 },
 ];
 ```
 
 ### 💬 Tips
 
-- Want to limit API calls? Set `fetchOnInit`: `false` and trigger with dependencies.
-- You can combine `dependsOn` with `params` to create smart filters.
-- Supports `image`, `label`, `price`, and any other custom fields.
+- Each item can have `label`, `value`, `image` and `price`. Other properties are ignored.
 
 ### 📎 Integration Checklist
 
-- ✅ Wrap your form with `FormProvider`
 - ✅ Use type: `"gridview"` in your schema
 - ✅ Provide `dynamicOptions` to fetch and transform data
 - ✅ Customize using styles or classes

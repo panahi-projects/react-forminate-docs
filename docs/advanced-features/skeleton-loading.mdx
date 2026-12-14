@@ -4,35 +4,45 @@ sidebar_position: 3
 
 # Skeleton Loading
 
-React-Forminate provides built-in skeleton loading states to enhance user experience during form loading. This feature prevents layout shifts and provides visual feedback while form fields are being initialized.
+React-Forminate loads each field component lazily. While the fields are loading:
+
+- **Loading overlay** — a spinner covers the form until all fields are ready. The submit button is shown only after that.
+- **Skeleton** — every field renders a placeholder in its own place, so the form roughly reserves the space the real fields will take.
+
+Both are controlled from the `options` of your schema. The full `FormOptions` reference is on the [Form Schema Structure](../form-schema/global-options.mdx#global-options) page.
+
+:::note
+In 1.1.0-beta.15 the fields area stays transparent until every field has loaded. The skeletons hold the space, but what the user sees is the overlay. The overlay is absolutely positioned, so give the form's wrapper `position: relative` to keep it over the form.
+:::
 
 ## Basic Usage
 
 ### Default Skeleton Loading
 
-By default, forms will show a subtle skeleton loading state:
+You don't need to do anything. By default, every field shows a skeleton and the form shows the spinner overlay:
 
 ```tsx
-<DynamicForm 
-  formId="myForm"
-  formData={formData} 
-/>
+<DynamicForm formData={formData} />
 ```
 
+The default skeleton follows the field type: a short label line, the field box (taller for a `textarea`) and a description line. Checkbox and radio fields show one row per option.
+
 ### Disabling Skeleton Loading
-To completely disable skeleton loading, set `showSkeletonLoading` to `false`:
+To disable the skeleton, set `skeleton.visible` to `false`:
 
 ```tsx
-<DynamicForm
-  formId="myForm"
-  formData={formData}
-  showSkeletonLoading={false}
-/>
+const formData = {
+  formId: "myForm",
+  options: {
+    skeleton: { visible: false }
+  },
+  fields: [/* ... */]
+};
 ```
 
 ## Customization Options
-### Using Custom Skeleton Components
-You can provide your own skeleton component for a more branded loading experience:
+### Using a Custom Skeleton
+Pass your own element to `skeleton.component`. It's used as the placeholder of **every** field:
 
 ```tsx
 const MyCustomSkeleton = () => (
@@ -43,58 +53,67 @@ const MyCustomSkeleton = () => (
   </div>
 );
 
-<DynamicForm
-  formId="myForm"
-  formData={formData}
-  skeleton={<MyCustomSkeleton />}
-/>
+const formData = {
+  formId: "myForm",
+  options: {
+    skeleton: { component: <MyCustomSkeleton /> }
+  },
+  fields: [/* ... */]
+};
 ```
 
-## Per-Field Customization
-You can also customize skeletons for individual fields:
+:::note
+Skeletons are set per form, not per field: a field definition has no skeleton option. Fields nested inside a `group` or `container` always show the default skeleton.
+:::
+
+### Custom Loading Overlay
+Replace the spinner with `loading.component`. It accepts an element or a component:
 
 ```tsx
-{
-  fieldId: "username",
-  type: "text",
-  label: "Username",
-  skeleton: (
-    <div className="my-custom-field-skeleton">
-      <div className="skeleton-line"></div>
-    </div>
-  )
+options: {
+  loading: {
+    component: <MyBrandSpinner />   // or: component: MyBrandSpinner
+  }
 }
 ```
 
-## Skeleton Loading Props
-
-| Prop                  | Type        | Description                           | Default            |
-|-----------------------|-------------|---------------------------------------|--------------------|
-| `showSkeletonLoading` | `boolean`   | Toggles skeleton loading visibility   | `true`             |
-| `skeleton`            | `ReactNode` | Custom skeleton component to use      | *Default skeleton* |
-
-## Default Skeleton Implementation
-The default skeleton uses react-loading-skeleton with these characteristics:
+Or hide the overlay:
 
 ```tsx
-const DefaultSkeleton = () => (
-  <div>
-    <Skeleton 
-      height={15}
-      width="25%"
-      style={{ opacity: 0.2, marginTop: "10px" }}
-    />
-    <Skeleton
-      height={40}
-      width="100%"
-      style={{ opacity: 0.5, marginBottom: "15px" }}
-    />
-  </div>
-)
+options: {
+  loading: { visible: false }
+}
 ```
 
-## Complete Examples
-### Custom Animated Skeleton
+## Skeleton and Loading Options
+
+| Option               | Type                            | Description                                   | Default            |
+|----------------------|---------------------------------|-----------------------------------------------|--------------------|
+| `skeleton.visible`   | `boolean`                       | Show a skeleton for each field while it loads | `true`             |
+| `skeleton.component` | `ReactNode`                     | Custom skeleton, used for every field         | *Default skeleton* |
+| `loading.visible`    | `boolean`                       | Show the overlay while fields load            | `true`             |
+| `loading.component`  | `ReactElement \| ComponentType`  | Custom content of the overlay                 | *Spinner*          |
+
+## Submitting State
+Skeletons only cover loading the form. To show that the form is **being submitted**, use the `isLoading` prop of `DynamicForm`. While it is `true`, the default submit button is disabled and its text changes to "Submitting...":
+
+```tsx
+const [isSaving, setIsSaving] = useState(false);
+
+const handleSubmit = async (values, isValid) => {
+  if (!isValid) return;
+  setIsSaving(true);
+  await api.save(values);
+  setIsSaving(false);
+};
+
+<DynamicForm formData={formData} onSubmit={handleSubmit} isLoading={isSaving} />
+```
+
+`isLoading` doesn't affect a button you render yourself with `submit.component`; handle its disabled state in your own component. See [Custom Submit](./custom-submit.mdx).
+
+## Complete Example
+### Custom Skeleton and Loader
 
 ```tsx
 const PulseSkeleton = () => (
@@ -105,46 +124,17 @@ const PulseSkeleton = () => (
   </div>
 );
 
-<DynamicForm
-  formId="animatedForm"
-  formData={formData}
-  skeleton={<PulseSkeleton />}
-/>
-```
-
-### Field-Specific Skeletons
-```tsx
 const formData = {
-  formId: "userProfile",
+  formId: "animatedForm",
+  options: {
+    skeleton: { component: <PulseSkeleton /> },
+    loading: { component: <MyBrandSpinner /> }
+  },
   fields: [
-    {
-      fieldId: "avatar",
-      type: "file",
-      label: "Profile Picture",
-      skeleton: <AvatarSkeleton /> // Custom avatar skeleton
-    },
-    {
-      fieldId: "bio",
-      type: "textarea",
-      label: "Biography",
-      skeleton: <TextareaSkeleton /> // Custom textarea skeleton
-    },
-    // Other fields will use default skeleton
-    {
-      fieldId: "email",
-      type: "text",
-      label: "Email"
-    }
+    { fieldId: "name", type: "text", label: "Name" },
+    { fieldId: "bio", type: "textarea", label: "Biography" }
   ]
 };
-```
 
-### Disabling for Specific Fields
-```tsx
-{
-  fieldId: "instantField",
-  type: "text",
-  label: "Always Visible Field",
-  showSkeletonLoading: false
-}
+<DynamicForm formData={formData} />
 ```

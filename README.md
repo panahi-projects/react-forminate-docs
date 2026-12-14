@@ -44,12 +44,6 @@ If you are using GitHub pages for hosting, this command is a convenient way to b
 react-forminate-docs
 ├─ .env
 ├─ blog
-│  ├─ 2019-05-28-first-blog-post.md
-│  ├─ 2019-05-29-long-blog-post.md
-│  ├─ 2021-08-01-mdx-blog-post.mdx
-│  ├─ 2021-08-26-welcome
-│  │  ├─ docusaurus-plushie-banner.jpeg
-│  │  └─ index.md
 │  ├─ authors.yml
 │  └─ tags.yml
 ├─ docs
@@ -60,10 +54,6 @@ react-forminate-docs
 │  │  ├─ pagination-support.md
 │  │  ├─ query-params.md
 │  │  ├─ skeleton-loading.md
-│  │  └─ _category_.json
-│  ├─ api-props
-│  │  ├─ using-with-nextjs.mdx
-│  │  ├─ vite-react-setup.md
 │  │  └─ _category_.json
 │  ├─ built-in-Fields
 │  │  ├─ checkbox-field.mdx
@@ -123,11 +113,6 @@ react-forminate-docs
 │  │  │  ├─ ComparisonTable.module.css
 │  │  │  └─ ComparisonTable.tsx
 │  │  ├─ ConsoleDrawer.tsx
-│  │  ├─ Examples
-│  │  │  ├─ Ex1
-│  │  │  │  ├─ BasicStructure.playground.tsx
-│  │  │  │  └─ BasicStructure.tsx
-│  │  │  └─ index.ts
 │  │  ├─ FeatureCard
 │  │  │  ├─ FeatureCard.module.css
 │  │  │  └─ FeatureCard.tsx

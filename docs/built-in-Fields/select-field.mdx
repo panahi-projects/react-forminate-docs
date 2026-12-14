@@ -16,11 +16,19 @@ interface SelectFieldType extends BaseField {
   options?: Array<string | { value: string | number, label: string | number }>;
   dynamicOptions?: {
     endpoint: string;                // API URL (supports {{fieldId}} placeholders)
-    method?: "GET" | "POST";         // HTTP method (default: GET)
-    dependsOn?: string | string[];   // Dependent fields for dynamic queries
-    params?: Record<string, string>; // Query parameters
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; // HTTP method (default: GET)
+    dependsOn?: string[];            // Refetch when one of these fields changes
+    params?: Record<string, string>; // Query parameter name -> fieldId whose value is sent
+    headers?: Record<string, string>;
+    resultPath?: string;             // Dot path to the options in the response, e.g. "data.items"
     transformResponse?: (data: any) => Option[]; // Convert API response
-    fetchOnInit?: boolean;           // Load options on mount
+    fetchOnInit?: boolean;           // Load options on mount (default: false)
+    cacheTime?: number;              // Don't refetch within this time, in ms (default: 30000)
+    pagination?: {                   // Shapes the paging query parameters
+      limit?: number;                // Number of options requested (default: 10)
+      limitKey?: string;             // Default: "limit"
+      pageKey?: string;              // Default: "page"
+    };
   };
   placeholder?: string;             // Default prompt text
 }
@@ -67,6 +75,7 @@ function StaticSelectExample() {
   type: "select",
   dynamicOptions: {
     endpoint: "/api/products",
+    fetchOnInit: true,  // Without it, options load only when a `dependsOn` field changes
     transformResponse: (data) => 
       data.map(product => ({ 
         label: product.name, 
@@ -85,11 +94,12 @@ function StaticSelectExample() {
     endpoint: "/api/cities",
     dependsOn: ["country"],  // Reload when country changes
     params: { 
-      countryId: "{{country}}"  // Template placeholder
+      countryId: "country"  // Sends ?countryId=<value of the country field>
     }
   }
 }
 ```
+You can also put the value straight into the URL: `endpoint: "/api/countries/{{country}}/cities"`.
 
 ### Advanced Features
 
@@ -104,15 +114,17 @@ To let users pick more than one value, use the dedicated [MultiSelect](./multise
 ```
 
 #### Paginated API Results
+Every options request carries paging query parameters, `?page=1&limit=10` by default. The Select field always requests the **first page** and has no "load more", so if your API honours `limit`, set it high enough to get all options:
 ```tsx
 {
   fieldId: "users",
   type: "select",
   dynamicOptions: {
     endpoint: "/api/users",
+    fetchOnInit: true,
     pagination: {
-      pageSize: 20,
-      loadMoreText: "Load more users..."
+      limit: 100,          // Sends ?page=1&per_page=100
+      limitKey: "per_page"
     }
   }
 }
@@ -144,12 +156,13 @@ To let users pick more than one value, use the dedicated [MultiSelect](./multise
 
 ### Performance Tips
 
-1. **Debounce API Calls**<br />
-For searchable selects, add debouncing to dynamic options:
+1. **Cache API Calls**<br />
+Loaded options are reused for `cacheTime` ms (default 30 seconds). A change in a `dependsOn` field always refetches:
 ```tsx
 dynamicOptions: {
-  endpoint: "/api/search?term={{search}}",
-  debounce: 300 // ms delay
+  endpoint: "/api/countries",
+  fetchOnInit: true,
+  cacheTime: 5 * 60 * 1000 // 5 minutes
 }
 ```
 
