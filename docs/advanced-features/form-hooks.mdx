@@ -1,0 +1,150 @@
+---
+sidebar_position: 8
+---
+import { Code22 } from "@site/src/components/Codes"
+
+# Hooks & Form Actions
+
+React-Forminate exposes the form state and actions through hooks. With them you can read values, show errors anywhere on the page, fill or reset the form from outside, and coordinate several forms at once.
+
+## Two Ways to Use the Hooks
+
+**1. Inside the form**<br />
+In components rendered **inside** the form (for example a [custom field](./custom-field.mdx)), call the hooks without a `formId`:
+
+```tsx
+const value = useFormValue("email");
+```
+
+**2. Anywhere, by `formId`**<br />
+Wrap your app (or page) in `FormRegistryProvider` once. Every `DynamicForm` registers itself by its `formId`, and you can reach it from any component by passing that id:
+
+```tsx
+import { FormRegistryProvider } from "react-forminate";
+
+const App = () => (
+  <FormRegistryProvider>
+    <Toolbar />          {/* uses useFormActions("contactForm") */}
+    <DynamicForm formData={contactSchema} />
+  </FormRegistryProvider>
+);
+```
+
+<Code22
+    description="Controlling a React-Forminate form from outside with FormRegistryProvider: fill values with setValue, validate and reset the form with useFormActions."
+    features={[
+      "FormRegistryProvider",
+      "useFormActions by formId",
+      "setValue from outside the form",
+      "validateForm",
+      "resetForm",
+      "useFormValues and useFormErrors"
+    ]}
+    keywords={[
+      "react-forminate hooks",
+      "useFormActions",
+      "resetForm",
+      "control form from outside",
+      "FormRegistryProvider",
+      "react form state"
+    ]}
+/>
+
+## Values & Errors
+
+| Hook | Returns |
+|------|---------|
+| `useFormValues(formId?)` | All values: `Record<string, any>` |
+| `useFormValue(fieldId, formId?)` | Value of one field |
+| `useFormErrors(formId?)` | All errors: `Record<string, string>` |
+| `useFormError(fieldId, formId?)` | Error message of one field (`""` when valid) |
+
+```tsx
+const email = useFormValue("email", "signupForm");
+const emailError = useFormError("email", "signupForm");
+```
+
+## Actions
+
+`useFormActions(formId?)` returns:
+
+| Action | Description |
+|--------|-------------|
+| `setValue(fieldId, value)` | Updates a field. Visibility and dependent fields update right away; the field is re-validated if it was already blurred (or when `validateFieldsOnBlur` is `false`). |
+| `validateField(fieldId, value)` | Validates a single field. |
+| `validateForm(formSchema)` | Validates every visible field. Returns `Promise<boolean>`. |
+| `resetForm()` | Resets values to their initial (`_defaultValue`) state and clears errors and touched state. |
+| `setTouched(fieldId, boolean)` | Marks a field as touched. |
+| `setBlurred(fieldId, boolean)` | Marks a field as blurred (used by on-blur validation). |
+| `getFieldSchema(fieldId)` | The field's schema with functional props resolved. |
+| `shouldShowField(fieldSchema)` | `true` if the field is currently visible. |
+| `fetchDynamicOptions(fieldId, values)` | Re-fetches the `dynamicOptions` of a field. |
+
+### Reset the Form
+```tsx
+const { resetForm } = useFormActions("checkoutForm");
+
+<button type="button" onClick={() => resetForm()}>Start over</button>
+```
+
+### Fill the Form Programmatically
+```tsx
+const { setValue } = useFormActions("profileForm");
+const filled = useRef(false);
+
+useEffect(() => {
+  // On the first render the form is not registered yet, so setValue is undefined.
+  // Keeping it in the deps re-runs the effect once the form is ready;
+  // the ref makes sure the profile is fetched only once.
+  if (typeof setValue !== "function" || filled.current) return;
+  filled.current = true;
+
+  fetchProfile().then((profile) => {
+    setValue("firstName", profile.firstName);
+    setValue("lastName", profile.lastName);
+  });
+}, [setValue]);
+```
+
+## Form Meta
+
+`useFormMeta(formId?)` returns `{ formSchema, formOptions, touched, blurred, dynamicOptions }`. Each one also has its own shortcut hook:
+
+| Hook | Returns |
+|------|---------|
+| `useFormSchema(formId?)` | The form schema |
+| `useFormOptions(formId?)` | `formSchema.options` |
+| `useFormTouched(formId?)` | `Record<fieldId, boolean>` |
+| `useFormBlurred(formId?)` | `Record<fieldId, boolean>` |
+| `useFormDynamicOptions(formId?)` | Loaded options per field |
+| `useFormFieldSchema(fieldId, formId?)` | Resolved schema of one field |
+| `useShouldShowField(fieldId, formId?)` | `true` if the field is visible |
+
+## Working With Several Forms
+
+Because every form registers under its own `formId`, one component can read one form and write another. For example, "same as billing address":
+
+```tsx
+const CopyAddressButton = () => {
+  const billing = useFormValues("billingForm");
+  const { setValue } = useFormActions("shippingForm");
+
+  const copy = () => {
+    setValue("shippingStreet", billing.billingStreet);
+    setValue("shippingCity", billing.billingCity);
+  };
+
+  return <button type="button" onClick={copy}>Same as billing</button>;
+};
+```
+
+## Tips
+
+1. **Pass the `formId` outside the form**<br />
+Without a `formId`, the hooks read the nearest form *above* the component. Outside a form, `useFormActions()` has nothing to talk to, so always pass the `formId` there.
+
+2. **Wait for registration**<br />
+A form registers after its first render. Until then, `useFormActions(formId)` returns an empty object, so call actions from event handlers or effects, or check first: `if (typeof setValue === "function")`.
+
+3. **`useForm()`**<br />
+The older `useForm()` hook still works and returns everything in one object. Inside a form, the specific hooks above re-render less, because values, errors and actions live in separate contexts.

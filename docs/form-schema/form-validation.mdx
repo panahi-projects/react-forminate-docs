@@ -211,6 +211,85 @@ validation: [
 ]
 ``` */}
 
+### Email, URL and Password Validation
+
+#### Email
+```tsx
+{
+  fieldId: "email",
+  type: "text",
+  validation: [{ type: "email", message: "Please enter a valid email" }]
+}
+```
+
+#### URL
+```tsx
+{
+  fieldId: "website",
+  type: "text",
+  validation: [{
+    type: "url",
+    requireHttps: true,      // Only https:// URLs
+    requireAbsolute: true,   // Must be a full address with a host name (use requireHttps to force the protocol)
+    allowRelative: false,    // Reject paths like "/about"
+    message: "Please enter a secure URL"
+  }]
+}
+```
+
+The same rule can check IP addresses with `validateAs`:
+```tsx
+{ type: "url", validateAs: "ip" }      // 192.168.1.1
+{ type: "url", validateAs: "ipPort" }  // 192.168.1.1:8080 (port 1-65535)
+```
+
+#### Password Strength
+```tsx
+{
+  fieldId: "password",
+  type: "password",
+  validation: [{
+    type: "password",
+    minLength: 10,             // Default: 8
+    requireUpperCase: true,    // Default: true
+    requireLowerCase: true,    // Default: true
+    requireNumber: true,       // Default: true
+    requireSpecialChar: true,  // Default: true
+    specialCharsPattern: /[!@#$%^&*]/ // Which characters count as "special"
+  }]
+}
+```
+Without a custom `message`, the error lists exactly what is missing, e.g. *"Password must contain at least 10 characters, one uppercase letter."*
+
+### Comparing Fields (equalTo)
+
+Use `equalTo` for "confirm password" or "confirm email" fields. Reference the other field with **`{{fieldId}}`**:
+```tsx
+{
+  fieldId: "confirmPassword",
+  type: "password",
+  label: "Confirm Password",
+  required: true,
+  validation: [{
+    type: "equalTo",
+    equalTo: "{{password}}",  // Value of the "password" field
+    message: "Passwords must match"
+  }]
+}
+```
+
+Without the curly braces the value is compared to the **text itself**: `equalTo: "password"` only matches when the user types the word "password".
+
+Set `caseSensitive: false` to ignore letter case (e.g. for emails), or pass a function to compute the value to compare with:
+```tsx
+validation: [{
+  type: "equalTo",
+  equalTo: (values) => values.email,
+  caseSensitive: false,
+  message: "Emails must match"
+}]
+```
+
 ### Custom Validation
 Implement complex validation logic:
 
@@ -261,6 +340,10 @@ validation: [
 | `minItems`  | Array fields   | Minimum selected items        |
 | `maxItems`  | Array fields   | Maximum selected items        |
 | `required`  | All fields     | Field is mandatory            |
+| `email`     | Text fields    | Valid email address           |
+| `url`       | Text fields    | URL, IP or IP:port            |
+| `password`  | Password fields| Password strength rules       |
+| `equalTo`   | All fields     | Must equal another value      |
 | `custom`    | All fields     | Custom validation function    |
 
 

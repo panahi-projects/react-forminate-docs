@@ -17,6 +17,8 @@ interface RadioFieldType extends BaseField {
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes for each radio item
   itemsStyles?: CSSProperties;  // Inline styles for radio items
+  innerItemsClassName?: string; // CSS classes for the option label text (needs disableDefaultStyling)
+  innerItemsStyles?: CSSProperties; // Inline styles for the option label text (needs disableDefaultStyling)
 }
 ```
 
@@ -86,6 +88,19 @@ function BasicRadioExample() {
   className: "p-4 border rounded-lg",
   itemsClassName: "p-2 hover:bg-gray-100 rounded",
   labelClassName: "font-medium text-lg"
+}
+```
+
+#### Styling the Option Text
+`itemsClassName` styles the whole option (radio + text). To style only the text next to the radio, use `innerItemsClassName` / `innerItemsStyles`. They only apply together with `disableDefaultStyling: true`:
+```tsx
+{
+  fieldId: "plan",
+  type: "radio",
+  options: ["Basic", "Pro"],
+  disableDefaultStyling: true,
+  itemsClassName: "p-2 rounded hover:bg-gray-100",
+  innerItemsClassName: "font-medium text-gray-800"
 }
 ```
 

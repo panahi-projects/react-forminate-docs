@@ -29,6 +29,26 @@ export interface BaseField {
   styles?: React.CSSProperties; // Inline styles for input element (e.g., { backgroundColor: '#f8f9fa' })
   containerStyles?: React.CSSProperties; // Inline styles for wrapper (e.g., { backgroundColor: '#f8f9fa' })
   labelStyles?: React.CSSProperties; // Inline styles for label (e.g., { backgroundColor: '#f8f9fa' })
+  disableDefaultStyling?: boolean; // Render the plain HTML element without the built-in styles
+
+  // Error & description customization
+  errorClassName?: string; // CSS classes for the error message
+  errorStyles?: React.CSSProperties; // Inline styles for the error message
+  errorComponent?: React.ComponentType<{ error: string }>; // Render your own error message
+  descriptionClassName?: string; // CSS classes for the description text
+  descriptionStyles?: React.CSSProperties; // Inline styles for the description text
+  descriptionComponent?: React.ComponentType<{ description: string }>; // Render your own description
+
+  // Grid layout (see "Grid Layout")
+  gridColumn?: number | string; // Columns the field spans (default: 12)
+  gridRow?: number | string; // Rows the field spans (default: 1)
+  offsetColumnStart?: number | string; // Empty columns before the field
+  offsetColumnEnd?: number | string; // Empty columns after the field
+
+  // Accessibility
+  ariaLabel?: string; // Defaults to the label
+  ariaDescribedby?: string; // Defaults to the description
+  ariaDisabled?: boolean; // Defaults to `disabled`
 
   // Behavior
   visibility?: FieldVisibilityType; // Conditional display rules
@@ -47,6 +67,42 @@ export interface BaseField {
   // Advanced
   fields?: FormFieldType[]; // Child fields (for group/container types)
   _defaultValue?: SupportedTypes; // Initial value (internal use)
+}
+```
+
+### Customizing Errors and Descriptions
+
+Style the built-in error and description text with classes or inline styles:
+
+```tsx
+{
+  fieldId: "email",
+  type: "email",
+  label: "Email",
+  description: "We never share your email.",
+  descriptionClassName: "text-xs text-gray-500",
+  errorClassName: "text-sm text-red-600"
+}
+```
+
+Or render them with your own components. The component receives the message as a prop:
+
+```tsx
+const ErrorBadge = ({ error }) => (
+  <span className="error-badge" role="alert">⚠ {error}</span>
+);
+
+const HelpText = ({ description }) => (
+  <small className="help-text">ℹ {description}</small>
+);
+
+{
+  fieldId: "iban",
+  type: "text",
+  label: "IBAN",
+  description: "22 characters, starting with the country code",
+  errorComponent: ErrorBadge,
+  descriptionComponent: HelpText
 }
 ```
 

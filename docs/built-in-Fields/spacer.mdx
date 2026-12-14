@@ -1,0 +1,63 @@
+---
+sidebar_position: 14
+---
+
+# Spacer
+
+## Spacer Field Component
+
+The Spacer field adds empty space between fields, so you don't need extra CSS for simple vertical or horizontal gaps. It holds no value and is skipped by validation.
+
+### Core Properties
+
+```tsx
+interface SpacerFieldType extends BaseField {
+  type: "spacer";
+  as: "div" | "section" | "article" | "main" | "header" | "footer"; // Wrapper tag
+  width?: string | number;   // Default: "100%"
+  height?: string | number;  // Default: 16 (px)
+  className?: string;
+  children?: React.ReactNode; // Optional content inside the space (e.g. a divider)
+}
+```
+
+### Basic Usage
+
+```tsx
+{
+  fieldId: "gap1",
+  type: "spacer",
+  as: "div",
+  height: 32 // 32px of vertical space
+}
+```
+
+### Divider Line
+```tsx
+{
+  fieldId: "divider",
+  type: "spacer",
+  as: "div",
+  height: 24,
+  children: <hr />
+}
+```
+
+### Horizontal Space in a Grid
+Inside a [Grid Layout](../advanced-features/grid-layout.mdx), use `gridColumn` to leave empty columns:
+```tsx
+{
+  fieldId: "emptyColumns",
+  type: "spacer",
+  as: "div",
+  gridColumn: 3
+}
+```
+
+### Tips
+
+1. **Spacer vs. CSS**<br />
+For one-off gaps a spacer is quicker. For consistent spacing across the whole form, prefer `containerClassName` / `containerStyles` on the fields.
+
+2. **Offsets**<br />
+To push a single field to the right or centre it, use `offsetColumnStart` / `offsetColumnEnd` instead of a spacer. See [Grid Layout](../advanced-features/grid-layout.mdx#offsets).

@@ -1,0 +1,142 @@
+---
+sidebar_position: 7
+---
+import { Code20 } from "@site/src/components/Codes"
+
+# Grid Layout
+
+React-Forminate can lay out your fields on a **12-column grid** (or with flexbox) straight from the schema, so multi-column forms need no extra CSS. You turn it on once in the form options, then tell each field how many columns it takes.
+
+## Enabling the Layout
+
+```ts
+interface FormOptions {
+  layout?: {
+    layoutType: "grid" | "flex" | "block"; // Default: "block" (one field per row)
+    layoutConfig?: React.CSSProperties;   // Any grid/flex CSS, applied to the fields wrapper
+  };
+}
+```
+
+```tsx
+const schema = {
+  formId: "addressForm",
+  options: {
+    layout: {
+      layoutType: "grid",
+      layoutConfig: {
+        gridTemplateColumns: "repeat(12, 1fr)", // Default
+        columnGap: "1rem",                      // Default
+        rowGap: "0rem"                          // Default
+      }
+    }
+  },
+  fields: [ /* ... */ ]
+};
+```
+
+## Field Placement Properties
+
+These properties are available on every field:
+
+```ts
+interface BaseField {
+  gridColumn?: number | string;       // Columns the field spans (default: 12 = full row)
+  gridRow?: number | string;          // Rows the field spans (default: 1)
+  offsetColumnStart?: number | string; // Empty columns before the field
+  offsetColumnEnd?: number | string;   // Empty columns after the field
+  offsetColumnStartStyles?: React.CSSProperties; // Styles of the empty start area
+  offsetColumnEndStyles?: React.CSSProperties;   // Styles of the empty end area
+  offsetStartChildren?: React.ReactNode; // Content rendered in the empty start area
+  offsetEndChildren?: React.ReactNode;   // Content rendered in the empty end area
+}
+```
+
+## Basic Usage
+
+```tsx
+fields: [
+  { fieldId: "firstName", type: "text", label: "First Name", gridColumn: 6 },
+  { fieldId: "lastName",  type: "text", label: "Last Name",  gridColumn: 6 },
+  { fieldId: "city",      type: "text", label: "City",       gridColumn: 4 },
+  { fieldId: "zip",       type: "text", label: "ZIP Code",   gridColumn: 4 },
+  { fieldId: "country",   type: "text", label: "Country",    gridColumn: 4 }
+]
+```
+
+<Code20
+    description="React-Forminate grid layout: a 12-column form with half-width, third-width and centered fields using gridColumn and column offsets."
+    features={[
+      "12-column grid layout",
+      "gridColumn per field",
+      "Column offsets",
+      "Centered field",
+      "No extra CSS"
+    ]}
+    keywords={[
+      "react form grid layout",
+      "multi column form",
+      "react-forminate layout",
+      "form field columns",
+      "css grid form"
+    ]}
+/>
+
+## Offsets
+
+Offsets reserve empty columns before or after a field. A 6-column field with 3 empty columns on each side is centered:
+
+```tsx
+{
+  fieldId: "promoCode",
+  type: "text",
+  label: "Promo code",
+  gridColumn: 6,
+  offsetColumnStart: 3,
+  offsetColumnEnd: 3
+}
+```
+
+You can also put something into the empty area:
+
+```tsx
+{
+  fieldId: "phone",
+  type: "tel",
+  label: "Phone",
+  gridColumn: 8,
+  offsetColumnStart: 4,
+  offsetStartChildren: <span>+49</span>,
+  offsetColumnStartStyles: { display: "flex", alignItems: "end" }
+}
+```
+
+## Flex Layout
+
+With `layoutType: "flex"`, the `layoutConfig` values are passed to the fields wrapper as flexbox CSS:
+
+```tsx
+options: {
+  layout: {
+    layoutType: "flex",
+    layoutConfig: {
+      flexWrap: "wrap",
+      columnGap: "1rem",
+      alignItems: "flex-start"
+    }
+  }
+}
+```
+
+`gridColumn`, `gridRow` and the offsets only have an effect with `layoutType: "grid"`.
+
+## Tips
+
+1. **Think in 12ths**<br />
+Halves are `6`, thirds are `4`, quarters are `3`. A row is full when the spans (plus offsets) add up to 12.
+
+2. **Mobile**<br />
+`layoutConfig` is plain CSS, so it can't change per screen size. For a responsive form, set `gridColumn` from your own breakpoint hook, or keep `layoutType: "block"` on small screens.
+
+3. **Groups and containers**<br />
+A [Container](../built-in-Fields/container.mdx) has its own `columns` option for the fields inside it. The form layout only places the top-level fields.

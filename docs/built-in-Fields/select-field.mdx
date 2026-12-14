@@ -6,7 +6,7 @@ sidebar_position: 3
 
 ## Select Field Component
 
-The Select field provides dropdown selection functionality, supporting both static options and dynamic data loaded from APIs. It's ideal for single or multi-select scenarios with large option sets.
+The Select field provides dropdown selection functionality, supporting both static options and dynamic data loaded from APIs. It's ideal for single-choice scenarios with large option sets. For multiple values, use the [MultiSelect](./multiselect-field.mdx) field.
 
 ### Core Properties
 
@@ -23,7 +23,6 @@ interface SelectFieldType extends BaseField {
     fetchOnInit?: boolean;           // Load options on mount
   };
   placeholder?: string;             // Default prompt text
-  isMulti?: boolean;                // Enable multi-select
 }
 ```
 
@@ -95,11 +94,11 @@ function StaticSelectExample() {
 ### Advanced Features
 
 #### Multi-Select
+To let users pick more than one value, use the dedicated [MultiSelect](./multiselect-field.mdx) field:
 ```tsx
 {
   fieldId: "skills",
-  type: "select",
-  isMulti: true, //add this to enable the multi-select
+  type: "multiSelect",
   options: ["JavaScript", "TypeScript", "React", "Node.js"]
 }
 ```
@@ -135,8 +134,7 @@ function StaticSelectExample() {
 ```tsx
 {
   fieldId: "languages",
-  type: "select",
-  isMulti: true,
+  type: "multiSelect",
   validation: [{
     minItems: 2,
     message: "Select at least 2 languages"

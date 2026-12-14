@@ -15,3 +15,8 @@ export { Code14 } from "./Code14";
 export { Code15 } from "./Code15";
 export { Code16 } from "./Code16";
 export { Code17 } from "./Code17";
+export { Code18 } from "./Code18";
+export { Code19 } from "./Code19";
+export { Code20 } from "./Code20";
+export { Code21 } from "./Code21";
+export { Code22 } from "./Code22";

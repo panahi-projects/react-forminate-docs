@@ -1,0 +1,96 @@
+---
+sidebar_position: 13
+---
+
+# Content
+
+## Content Field Component
+
+The Content field renders **any JSX** inside your form: a paragraph of terms, a hint box, an image, a link, or a live summary of what the user typed. It doesn't hold a value, has no label, and is skipped by validation.
+
+### Core Properties
+
+```tsx
+interface ContentFieldType extends BaseField {
+  type: "content";
+  as?: React.ElementType;   // Wrapper element or component (default: "div")
+  content?: React.ReactNode // Static JSX
+    | { fn: (context) => React.ReactNode, dependsOn?: string[] }; // Functional content
+}
+```
+
+### Basic Usage
+
+```tsx
+{
+  fieldId: "termsText",
+  type: "content",
+  content: (
+    <p>
+      By creating an account you agree to our <a href="/terms">Terms of Service</a>.
+    </p>
+  )
+}
+```
+
+### Custom Wrapper Element
+```tsx
+{
+  fieldId: "intro",
+  type: "content",
+  as: "section",
+  content: <h3>Personal details</h3>
+}
+```
+
+`as` also accepts your own component:
+```tsx
+const InfoBox = ({ children }) => <div className="info-box">{children}</div>;
+
+{
+  fieldId: "hint",
+  type: "content",
+  as: InfoBox,
+  content: "Your password must be at least 8 characters."
+}
+```
+
+### Content Based on Other Fields
+Like other [functional props](../advanced-features/functional-props.mdx), `content` can be computed from the current form values:
+```tsx
+{
+  fieldId: "summary",
+  type: "content",
+  content: {
+    fn: ({ values }) => (
+      <p>You are ordering <strong>{values.quantity || 0}</strong> item(s).</p>
+    ),
+    dependsOn: ["quantity"] // Re-render when quantity changes
+  }
+}
+```
+
+### Showing Content Conditionally
+`visibility` works the same as on any field:
+```tsx
+{
+  fieldId: "studentNotice",
+  type: "content",
+  content: <p>Students get 50% off. Please upload your student ID below.</p>,
+  visibility: {
+    dependsOn: ["occupation"],
+    condition: "equals",
+    value: "student"
+  }
+}
+```
+
+**Note:** in `1.1.0-beta.15`, a `content` field at the top level of `fields` can keep the whole form in its loading state. Until the next release, give the field `visibility: true`.
+
+### Tips
+
+1. **Keep it presentational**<br />
+Content fields don't store values. To collect input, use a real field next to it.
+
+2. **Accessibility**<br />
+Use semantic elements (`as: "section"`, headings, lists) so screen readers can follow the form structure.

@@ -25,7 +25,7 @@ The `container` field type allows you to group and arrange other fields in a gri
 
 | Prop                   | Type           | Description                                     | Default     |
 |------------------------|----------------|-------------------------------------------------|-------------|
-| `as`                   | `string`       | HTML element to use as container                | `"div"`     |
+| `as`                   | `string \| ComponentType` | HTML element or your own component to use as container | `"div"` |
 | `columns`              | `number`       | Number of columns in the grid                   | `1`         |
 | `gap`                  | `number`       | Gap between grid items in pixels                | `16`        |
 | `fields`               | `array`        | Array of fields to render inside container      | `[]`        |
@@ -70,6 +70,27 @@ const MyFooter = () => <p>Section notes</p>;
   footer: <MyFooter />,
   fields: [
     // your fields
+  ]
+}
+```
+
+### Custom Container Component
+Besides an HTML tag, `as` accepts any React component. It receives the fields as `children`, so you can wrap them in your own card, panel or design-system component.
+
+**Important:** forward the `ref` it receives to a DOM element. React-Forminate uses that ref to know the container has loaded. A component that drops it keeps the form in its loading state.
+```tsx
+// React 19: ref is a normal prop. On React 18, wrap Card in forwardRef.
+const Card = ({ children, ref }) => (
+  <div ref={ref} className="rounded-xl border p-4 shadow-sm">{children}</div>
+);
+
+{
+  fieldId: "billingCard",
+  type: "container",
+  as: Card,
+  fields: [
+    { fieldId: "cardName", type: "text", label: "Name on card" },
+    { fieldId: "cardNumber", type: "text", label: "Card number" }
   ]
 }
 ```

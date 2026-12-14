@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 ---
+import { Code21 } from "@site/src/components/Codes"
 
 # Form Schema Structure
 
@@ -23,7 +24,134 @@ interface FormDataCollectionType {
 
 ```ts
 interface FormOptions {
-  validateFieldsOnBlur?: boolean; // Default: true
-  // Additional global options...
+  validateFieldsOnBlur?: boolean;     // Default: true
+  scrollOnErrorValidation?: boolean;  // Default: false
+  submit?: {
+    visible?: boolean;                // Default: true
+    text?: string;                    // Default: "Submit"
+    containerClassName?: string;      // Classes of the button wrapper
+    containerStyles?: React.CSSProperties;
+    component?: React.ReactNode;      // Replace the default button completely
+  };
+  loading?: {
+    visible?: boolean;                // Show the overlay while fields load. Default: true
+    component?: React.ReactElement | React.ComponentType; // Custom loader
+  };
+  skeleton?: {
+    visible?: boolean;                // Show a skeleton per field while it loads
+    component?: React.ReactNode;      // Custom skeleton
+  };
+  layout?: {
+    layoutType: "grid" | "flex" | "block";
+    layoutConfig?: React.CSSProperties;
+  };
 }
+```
+
+#### validateFieldsOnBlur
+By default a field is validated after the user leaves it (blur), then again on every change. Set it to `false` to validate while typing, from the first keystroke (debounced by 500ms):
+```tsx
+options: {
+  validateFieldsOnBlur: false
+}
+```
+
+#### scrollOnErrorValidation
+For long forms: when the user submits an invalid form, the page smoothly scrolls to the **first field with an error**.
+```tsx
+options: {
+  scrollOnErrorValidation: true
+}
+```
+
+<Code21
+    description="React-Forminate scrollOnErrorValidation option: submitting an invalid long form scrolls to the first field with an error."
+    features={[
+      "Auto-scroll to first error",
+      "Long form UX",
+      "One option, no extra code"
+    ]}
+    keywords={[
+      "react form scroll to error",
+      "scrollOnErrorValidation",
+      "form validation UX",
+      "react-forminate options",
+      "long form"
+    ]}
+/>
+
+#### submit
+Change or hide the built-in submit button:
+```tsx
+options: {
+  submit: {
+    text: "Create account",
+    containerClassName: "flex justify-end"
+  }
+}
+```
+Hide it when you use a [Button field](../built-in-Fields/button-field.mdx) or your own button:
+```tsx
+options: {
+  submit: { visible: false }
+}
+```
+Or render your own element in its place:
+```tsx
+options: {
+  submit: {
+    component: <button type="submit" className="btn-primary">Send</button>
+  }
+}
+```
+
+#### loading
+While the field components are being loaded, the form shows a spinner overlay. Replace or hide it:
+```tsx
+options: {
+  loading: {
+    component: <MyBrandSpinner />
+  }
+}
+```
+
+#### skeleton
+Each field shows a skeleton placeholder while its component loads. Turn it off, or use your own skeleton for every field:
+```tsx
+options: {
+  skeleton: {
+    visible: true,                        // Default: true. Set false to disable
+    component: <div className="my-skeleton" />
+  }
+}
+```
+
+#### layout
+Lay out the fields on a 12-column grid or with flexbox. See [Grid Layout](../advanced-features/grid-layout.mdx).
+
+### DynamicForm props
+
+```ts
+interface DynamicFormProps {
+  formData: FormDataCollectionType;                 // The schema
+  formId?: string;                                  // Defaults to formData.formId
+  onSubmit?: (values: any, isValid: boolean) => void;
+  isLoading?: boolean;                              // Disables the submit button and shows "Submitting..."
+  customProvider?: React.FC<FormProviderType>;      // Use your own provider instead of the default one
+}
+```
+
+#### isLoading
+Use it to block double submits while your request is running:
+```tsx
+const [isSaving, setIsSaving] = useState(false);
+
+const handleSubmit = async (values, isValid) => {
+  if (!isValid) return;
+  setIsSaving(true);
+  await api.save(values);
+  setIsSaving(false);
+};
+
+<DynamicForm formData={schema} onSubmit={handleSubmit} isLoading={isSaving} />
 ```
