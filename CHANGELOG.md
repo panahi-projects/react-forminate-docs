@@ -1,0 +1,63 @@
+# Changelog
+
+Changes to the react-forminate documentation site.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Library changes are listed in the library repo's `CHANGELOG.md`.
+
+## [Unreleased]
+
+### Changed
+
+- **Library version.** The live demos now run `react-forminate` **1.1.0-beta.15**; before, the lockfile pinned beta.8.
+  - The default library styles are now loaded with `customCss` in `docusaurus.config.ts`. Since 1.1.0-beta.10 they ship as a separate CSS file.
+  - `Code13` uses the renamed `submit.visible` option.
+- **Getting Started → Installation:** a new "🎨 Import the Default Styles" step.
+- **Form Schema Structure** (`global-options`):
+  - a full `FormOptions` reference: `validateFieldsOnBlur`, `scrollOnErrorValidation`, `submit`, `loading`, `skeleton` and `layout`;
+  - the `DynamicForm` props, including `isLoading`;
+  - a new live demo, `Code21`.
+- **Common Field Properties:** `disableDefaultStyling`, error and description customisation, grid placement props, and ARIA props.
+- **Form Validation:** the `email`, `url`, `password` and `equalTo` rules.
+- **Field pages:**
+  - **Field types:** now lists MultiSelect, Button and Content.
+  - **Select:** `isMulti` replaced by `multiSelect`.
+  - **Radio:** documents `innerItemsClassName` and `innerItemsStyles`.
+  - **Container:** `as` can be a custom component.
+- **Skeleton Loading:** rewritten to the real API: `options.skeleton`, `options.loading` and `isLoading`.
+- **Custom Submit:** rewritten to the real API: `options.submit`, the `button` field, and an outside button through `FormProvider`/`useForm`.
+- **Blog** ("Less Code, More Power"): every code-reduction claim now matches the measured line counts (RHF 146, Formik 149, react-forminate 83, about 43% fewer).
+- **Category descriptions:** the Docusaurus template text was replaced.
+- **README:** the file tree no longer lists the removed files.
+
+### Added
+
+- Built-in Fields pages:
+  - **MultiSelect**, with the `Code18` demo;
+  - **Button**, with the `Code19` demo;
+  - **Content**;
+  - **Spacer**.
+- Advanced Features pages:
+  - **Grid Layout**, with the `Code20` demo;
+  - **Hooks & Form Actions**, with the `Code22` demo using `FormRegistryProvider`.
+- **GridView** pages are now published (they were drafts). They come right after MultiSelect in the sidebar and carry a "Known issues in 1.1.0-beta.15" warning.
+- A text colour for MultiSelect tags, so they're readable on the dark theme.
+
+### Removed
+
+- Documented options that don't exist:
+  - `isMulti`;
+  - the `DynamicForm` `skeleton`/`showSkeletonLoading` props and field-level skeletons;
+  - `submitDetails`;
+  - the select options `pagination.pageSize` and `debounce`.
+- The `docs/api-props/` pages, which duplicated `docs/deployment/`.
+- The four Docusaurus template blog posts and their template tags.
+- The unused `src/components/Examples/`, which broke `tsc`.
+
+### Fixed
+
+- **Select dynamic-options examples.** Readers who copied them got no data:
+  - `params: { countryId: "{{country}}" }` sent nothing; `params` maps a query key to a fieldId (`countryId: "country"`).
+  - The basic fetch example lacked `fetchOnInit: true`, so it never fetched.
+  - The pagination and cache sections now describe what the library actually does.
+- **GridView pages:** claims that are false on beta.15 were corrected or flagged: `dependsOn` refetch, `{{}}` in `params`, the `onCustom*` handlers, `disabled`, `metadataPath` and `startPage`.
+- **Field types table:** Spacer lists `height`/`width` instead of `size`.

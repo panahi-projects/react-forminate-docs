@@ -58,7 +58,7 @@ const config: Config = {
         },
         theme: {
           customCss: [
-            // Since 1.1.0-beta.15 react-forminate ships its default styles as a CSS file
+            // Since 1.1.0-beta.10 react-forminate ships its default styles as a CSS file
             require.resolve("react-forminate/dist/react-forminate.css"),
             "./src/css/custom.css",
           ],
