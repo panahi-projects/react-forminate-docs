@@ -20,6 +20,7 @@ const formData = {
   options: {
     submit: {
       text: "Create account",
+      className: "btn-primary",
       containerClassName: "flex justify-end",
       containerStyles: { marginTop: "1rem" }
     }
@@ -35,12 +36,10 @@ const formData = {
 | `containerClassName` | `string`              | Classes of the button wrapper                    |            |
 | `containerStyles`    | `CSSProperties`       | Inline styles of the button wrapper              |            |
 | `component`          | `ReactNode`           | Rendered instead of the default button           |            |
-| `className`          | `string`              | See the note below                               |            |
-| `styles`             | `CSSProperties`       | See the note below                               |            |
+| `className`          | `string`              | Classes of the button                            |            |
+| `styles`             | `CSSProperties`       | Inline styles of the button                      |            |
 
-:::caution
-`className` and `styles` are part of the type, but in 1.1.0-beta.15 they aren't applied to the button. To style it, target the button's `submit-button` class from your `containerClassName`, or render your own button with `component`.
-:::
+To style the submit buttons of all your forms, use the `submit` and `submitContainer` parts of a [theme](../customization/custom-themes-styling.mdx).
 
 While the `isLoading` prop of `DynamicForm` is `true`, the default button is disabled and shows "Submitting...". See [Skeleton Loading](./skeleton-loading.mdx#submitting-state).
 

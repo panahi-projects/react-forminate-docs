@@ -6,6 +6,24 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### react-forminate 1.1.0
+
+The pages describe **1.1.0**. The live demos still run the published 1.1.0-beta.15 or later; after 1.1.0 is on npm, run `npm install react-forminate@1.1.0` and deploy.
+
+- **New pages** (they were drafts with GridView text):
+  - **Customization → Custom Themes / Styling:** design tokens, themes, `unstyled`, `layered.css`, and examples for Tailwind CSS, Bootstrap and CSS Modules;
+  - **Customization → Overriding Components**, with shadcn/ui and Material UI;
+  - **Customization → Adding a Custom Field**, with `useClassNames`;
+  - **Deployment → Using With Next.js**;
+  - **TypeScript Support → Schema Type Definitions**.
+- **Installation:** `react-forminate/styles.css` and `layered.css`.
+- **Form Schema Structure, Common Field Properties, Custom Submit:** `theme`, `classNames`, and `submit.className`/`styles`.
+- **Functional Props:** `dependsOn` is optional; dependent options.
+- **Checkbox:** real boolean values.
+- **Skeleton Loading:** which fields load on demand.
+- **GridView:** the "Known issues" warning is gone; the limits that remain are marked "yet".
+- **Removed, because the library never supported it:** the `empty`/`not_empty` conditions, `disabled` with a `condition`, and async functional props.
+
 ### Changed
 
 - **Library version.** The live demos now run `react-forminate` **1.1.0-beta.15**; before, the lockfile pinned beta.8.

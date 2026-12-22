@@ -6,10 +6,6 @@ sidebar_position: 2
 
 The `GridViewField` in `react-forminate` supports dynamic API-driven data loading with flexible pagination strategies. This document covers how to configure various real-world scenarios using the `dynamicOptions.pagination` object.
 
-:::warning
-In 1.1.0-beta.15 a GridView placed directly in `fields` keeps the form in its loading state, and a GridView inside a `group` or `container` ignores `pagination.limit` (always 10 per page). The other settings on this page still apply there. See the [known issues](./usage.mdx).
-:::
-
 ---
 
 ## 🔄 Pagination Strategies

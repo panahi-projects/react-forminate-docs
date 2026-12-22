@@ -24,10 +24,18 @@ React Forminate ships its default field styles as a separate CSS file. Import it
 
 ```tsx
 // main.tsx (Vite) or app/layout.tsx (Next.js)
-import "react-forminate/dist/react-forminate.css";
+import "react-forminate/styles.css";
 ```
 
-Without this import the fields still work, but they render as plain, unstyled HTML elements. If you style every field yourself (for example with `disableDefaultStyling: true` and Tailwind classes), you can skip it.
+Without this import the fields still work, but they render as plain, unstyled HTML elements.
+
+| File | When to use it |
+|------|----------------|
+| `react-forminate/styles.css` | The default look. You can recolor it with [design tokens](../customization/custom-themes-styling.mdx#-design-tokens) |
+| `react-forminate/layered.css` | The same styles in a cascade layer, so Tailwind CSS v4 utilities can override them |
+| *None* | You bring your own design with an [`unstyled` theme](../customization/custom-themes-styling.mdx#-a-theme-with-your-own-classes) |
+
+The older path `react-forminate/dist/react-forminate.css` still works.
 
 ### 🔧 Peer Dependencies
 React Forminate requires the following peer dependencies to work properly:
@@ -35,7 +43,7 @@ React Forminate requires the following peer dependencies to work properly:
 - React `^18.0.0` or later
 - TypeScript (optional but strongly recommended)
 
-If you're using a framework like Next.js, you're already good to go!
+Using Next.js? See [Using With Next.js](../deployment/using-with-nextjs.mdx).
 
 ### 🛠️ Project Setup
 Once installed, you're ready to start building forms using the core components:

@@ -26,6 +26,7 @@ export interface BaseField {
   className?: string; // CSS classes for input element (e.g., Tailwind: "mb-4 border rounded")
   containerClassName?: string; // CSS classes for wrapper div (e.g., Tailwind: "mb-4 border rounded")
   labelClassName?: string; // CSS classes for label (e.g., Tailwind: "mb-4 border rounded")
+  classNames?: Partial<Record<FormSlot, string>>; // CSS classes for any part by its name (e.g., { description: "italic" })
   styles?: React.CSSProperties; // Inline styles for input element (e.g., { backgroundColor: '#f8f9fa' })
   containerStyles?: React.CSSProperties; // Inline styles for wrapper (e.g., { backgroundColor: '#f8f9fa' })
   labelStyles?: React.CSSProperties; // Inline styles for label (e.g., { backgroundColor: '#f8f9fa' })
@@ -105,6 +106,8 @@ const HelpText = ({ description }) => (
   descriptionComponent: HelpText
 }
 ```
+
+To give **all** fields the same design, don't repeat the classes: write them once in a [theme](../customization/custom-themes-styling.mdx).
 
 ### Field Example
 

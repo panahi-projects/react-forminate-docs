@@ -58,7 +58,7 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
 
 ## Integration points
 - `react-forminate` npm package: `^1.1.0-beta.15` (bumped from beta.8 on 2026-12-14). Since beta.10 the library's default styles are a separate CSS file, loaded through `customCss` in `docusaurus.config.ts` (`require.resolve("react-forminate/dist/react-forminate.css")`). Without it, every demo is unstyled. beta.10 also renamed `submit.visibility` → `visible` and `skeleton.showSkeletonLoading` → `visible`. `src/css/custom.css` gives `.multiselect-selected-tag` a dark text color because the dark theme otherwise makes it unreadable. Demos Code18–22 cover multiSelect, button, grid layout, scrollOnError, and hooks/FormRegistryProvider.
-- Docs vs. library behaviour: `requiredMessage` is documented on 5 pages but the library ignores it (always "This field is required."). `equalTo` must be written `"{{fieldId}}"`; a bare field name is compared as a literal string.
+- Docs vs. library behaviour: `requiredMessage` works since beta.16. `equalTo` must be written `"{{fieldId}}"`; a bare field name is compared as a literal string.
 - Version policy — docs content must track its API; bump the version when documenting new features (history shows this: "update react-forminate version").
 - Hosting: Netlify (`react-forminate.netlify.app`); GitHub repo `panahi-projects/react-forminate-docs`; library repo `panahi-projects/react-forminate`; CodeSandbox demo `react-forminate--nextjs-demo`.
 - Analytics: Clicky (site id in `src/theme/Layout/index.tsx`). Fonts: Google Fonts (Roboto) via CSS `@import`.
@@ -66,7 +66,8 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
 
 ## Gotchas & house rules
 - The blog post `2025-08-10-less-code-more-power-blog-post` is a lines-of-code and feature comparison, not a runtime benchmark. Measured on the code shown (non-blank, non-comment lines): RHF+Zod 146, Formik+Yup 149, react-forminate 83, about 43% fewer; the post's claims now all say ~43%. Its comparison table still has unmeasured rows ("Performance", "Schema Required", RHF "Built-in Validation ❌") and the conclusion says "3-4x faster"; these are left to the author.
-- GridView pages (`docs/built-in-Fields/tutorial-gridview-field/`) are published since 2026-12-14 (were `draft: true`) with a "Known issues in 1.1.0-beta.15" warning: GridView hangs the form at top level, ignores its pagination inside a container, and its Prev/Next buttons submit the form. `docs/deployment/*` and three `advanced-features` drafts are still placeholder copies of GridView pages.
+- The pages describe react-forminate **1.1.0** (branch `doc-1.1.0`), while `package.json` still installs `^1.1.0-beta.15`: bump it once 1.1.0 is on npm. Styling belongs in `docs/customization/custom-themes-styling.mdx`; link to it instead of repeating it.
+- Still drafts with GridView text (`draft: true`, not published): `docs/deployment/vite-react-setup.md`, `docs/typescript-support/extending-interfaces.md` and `field-dependencies.md`, `pagination-support.md`, `query-params.md` in `advanced-features`.
 - `themeConfig.liveCodeBlock` is configured but `@docusaurus/theme-live-codeblock` isn't installed/registered → setting is inert.
 - Placeholder leftovers: footer copyright says "My Project, Inc.", footer Community links are `#`, blog `editUrl` points at Docusaurus's template repo, blog `tags.yml` has template tags, `docs.editUrl` unset, `MyButton.tsx` and `HomepageFeatures` look like template remnants.
 - `onBrokenLinks` / `onBrokenMarkdownLinks` are `warn`, so broken links won't fail the build — check build output.

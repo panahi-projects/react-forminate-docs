@@ -1,0 +1,87 @@
+---
+sidebar_position: 3
+---
+
+# Adding a Custom Field
+
+Need a field that isn't built in, like a rating or a color picker? Write a component, register it under a name, and use that name as the `type` in your schema.
+
+This page is about giving the field the **look of your forms**. For the full API of `registerField` and `useField`, see [Custom Field Registration](../advanced-features/custom-field.mdx).
+
+## Example: a Rating Field
+
+```tsx
+import { registerField, useClassNames, useField } from "react-forminate";
+
+const RatingField = (props) => {
+  const { fieldId, fieldValue, setValue } = useField(props);
+  const cn = useClassNames(props);
+
+  return (
+    <div id={fieldId} role="radiogroup" className={cn("options")}>
+      {[1, 2, 3, 4, 5].map((stars) => (
+        <button
+          key={stars}
+          type="button"
+          role="radio"
+          aria-checked={fieldValue === stars}
+          aria-label={`${stars} stars`}
+          className={cn("option", "rating-star")}
+          onClick={() => setValue(fieldId, stars)}
+        >
+          {stars <= Number(fieldValue) ? "★" : "☆"}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+registerField("rating", RatingField);
+```
+
+```tsx
+{
+  fieldId: "service",
+  type: "rating",
+  label: "How was our service?",
+  required: true
+}
+```
+
+You don't render the label, the description or the error message. They come from the form, together with visibility and validation.
+
+## Following the Theme
+
+`useClassNames(props)` returns a function that gives you the classes of a part:
+
+```ts
+cn(part, defaultClass?, ownClass?, hasError?)
+```
+
+| Argument | Description |
+|----------|-------------|
+| `part` | Name of the part, e.g. `"input"` or `"option"`. See [the list](./custom-themes-styling.mdx#parts-of-a-form) |
+| `defaultClass` | Your default class. Left out when the theme is `unstyled` |
+| `ownClass` | A class to add, e.g. `props.className` |
+| `hasError` | Pass `true` to add the `inputError` classes |
+
+The theme can also style your new type on its own, under its name:
+
+```tsx
+const theme = {
+  fields: { rating: { option: "text-2xl text-amber-400" } }
+};
+```
+
+Need the theme itself, for example to render its `button` component? `useFormTheme()` returns it.
+
+## Tips
+
+1. **Register once, outside your components**<br />
+Call `registerField` at the top level of a module, before the form renders.
+
+2. **Always set `type="button"`**<br />
+A `<button>` inside a form submits it by default.
+
+3. **Keep the `id`**<br />
+Give the main element `id={fieldId}`, so the label and `scrollOnErrorValidation` can find it.

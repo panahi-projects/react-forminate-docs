@@ -1,0 +1,121 @@
+---
+sidebar_position: 2
+---
+
+# Overriding Components
+
+When your design system has its own components, **React-Forminate** can render them in place of its own. There are three levels:
+
+1. **Replace a native control** with `theme.components`. The field keeps its logic, only the element changes.
+2. **Replace a whole field type** with `registerField`. Use it when the component has its own structure, like a Radix or MUI select.
+3. **Replace one message or button** with a component in the schema.
+
+## Replacing a Native Control
+
+`components` accepts `input`, `textarea`, `select`, `checkbox`, `radio` and `button`. Each component receives the props of the element it replaces:
+
+```tsx
+import { DynamicForm, FormThemeProvider, type FormTheme } from "react-forminate";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+const theme: FormTheme = {
+  components: { input: Input, button: Button }
+};
+
+<FormThemeProvider theme={theme}>
+  <DynamicForm formData={schema} />
+</FormThemeProvider>;
+```
+
+| Name | Rendered for |
+|------|--------------|
+| `input` | Text, email, number, password, date and file fields |
+| `textarea` | Textarea |
+| `select` | Select. The options are passed as `children` |
+| `checkbox`, `radio` | Each option of a checkbox or radio field |
+| `button` | Button fields and the built-in submit button |
+
+:::tip
+Define your components and the theme **outside** the component that renders the form. A component that is created again on every render loses its focus.
+:::
+
+### Components With Other Props
+
+Some components report a new value instead of an event. Wrap them and call `onChange` with the shape of a native event. This is the checkbox of shadcn/ui (Radix):
+
+```tsx
+const theme: FormTheme = {
+  components: {
+    checkbox: ({ checked, onChange, value, type, ...props }) => (
+      <Checkbox
+        {...props}
+        checked={checked}
+        onCheckedChange={(next) =>
+          onChange({ target: { checked: next === true, value } })
+        }
+      />
+    )
+  }
+};
+```
+
+And an input of Material UI, which has an `error` prop:
+
+```tsx
+const TextInput = ({ "aria-invalid": invalid, ...props }) => (
+  <OutlinedInput {...props} fullWidth size="small" error={invalid} />
+);
+```
+
+## Replacing a Field Type
+
+`registerField` with the name of a built-in type replaces that type in every form. `useField` gives you the value and the handlers:
+
+```tsx
+import { MenuItem, Select } from "@mui/material";
+import { registerField, useField } from "react-forminate";
+
+const SelectField = (props) => {
+  const { fieldId, fieldValue, eventHandlers } = useField(props);
+  const { onChange, onBlur, onFocus } = eventHandlers.htmlHandlers;
+
+  return (
+    <Select
+      id={fieldId}
+      value={fieldValue}
+      error={Boolean(props["aria-invalid"])}
+      onChange={onChange}
+      onBlur={onBlur}
+      onFocus={onFocus}
+    >
+      {props.options?.map(({ value, label }) => (
+        <MenuItem key={value} value={value}>{label}</MenuItem>
+      ))}
+    </Select>
+  );
+};
+
+registerField("select", SelectField);
+```
+
+The label, the description and the error are still rendered for you. See [Adding a Custom Field](./adding-custom-field.mdx) for a new type.
+
+## Replacing Messages and the Submit Button
+
+For a single field, use `errorComponent` and `descriptionComponent`:
+
+```tsx
+{
+  fieldId: "iban",
+  type: "text",
+  label: "IBAN",
+  errorComponent: ({ error }) => <Alert variant="destructive">{error}</Alert>
+}
+```
+
+For the submit button, use [`options.submit.component`](../advanced-features/custom-submit.mdx#replacing-the-button).
+
+## Working Examples
+
+The library's playground has complete pages for [shadcn/ui](https://github.com/panahi-projects/react-forminate/blob/main/playground/src/styling/shadcn.tsx) and [Material UI](https://github.com/panahi-projects/react-forminate/blob/main/playground/src/styling/mui.tsx).

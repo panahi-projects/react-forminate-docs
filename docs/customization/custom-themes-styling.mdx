@@ -1,54 +1,294 @@
 ---
 sidebar_position: 1
-draft: true
 ---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
 
 # Custom Themes / Styling
 
-## 📦 GridViewField (type: "gridview")
+**React-Forminate** can take the look of your own design system. Since **1.1.0** you write the design **once**, in a theme, and every form follows it. Your schemas stay clean, and they work with Tailwind CSS, Bootstrap, CSS Modules, shadcn/ui, Material UI or plain CSS.
 
-The `GridViewField` is a powerful visual selector in `react-forminate` that displays items in a responsive grid layout. It supports dynamic API fetching, customizable pagination, image rendering, and user-friendly interaction.
+## 🧭 Which Way Is Yours?
+
+| You want to… | Use |
+|--------------|-----|
+| Keep the default look with your own colors | [Design tokens](#-design-tokens) |
+| Use Tailwind CSS, Bootstrap or CSS Modules | [A theme with `classNames`](#-a-theme-with-your-own-classes) |
+| Keep the default look and adjust it with Tailwind | [`layered.css`](#-default-styles--tailwind-utilities) |
+| Render the components of shadcn/ui, MUI, … | [`components`](#-your-own-components) |
+| Change a single field | [`classNames` on the field](#-styling-a-single-field) |
+
+You can combine them.
 
 ---
 
-### ✨ Features
+## 🎨 Design Tokens
 
-- Displays items in a clean, card-like grid
-- API-driven with advanced pagination
-- Supports image, label, price, and custom fields
-- Dynamic dependencies (dependsOn, placeholders in endpoints)
-- Full customization: styles, classes, and event handlers
-- Built-in loading state and pagination controls
+The default styles are built on CSS variables. Import the stylesheet and set the variables you want to change:
 
-### 📥 Usage
+```tsx
+import "react-forminate/styles.css";
+```
 
-To use GridViewField, define a field in your form schema with type: `"gridview"`.
-
-**Example Field Schema:**
-
-```ts
-{
-  fieldId: "products",
-  label: "Products",
-  type: "gridview",
-  dynamicOptions: {
-    endpoint: "https://dummyjson.com/products",
-    resultPath: "products",
-    transformResponse: (res) =>
-      res.map((item: any) => ({
-        label: item.title,
-        value: item.id,
-        image: item.thumbnail,
-        price: item.price,
-      })),
-    fetchOnInit: true,
-    pagination: {
-      limit: 4,
-      pageMode: "skip",
-      skipKey: "skip",
-      limitKey: "limit",
-      startPage: 1,
-    },
-  }
+```css
+:root {
+  --rf-primary: #7c3aed;
+  --rf-primary-hover: #6d28d9;
+  --rf-radius: 10px;
 }
 ```
+
+Set them on `:root` for the whole app, or on any element around a form. A dark theme is just another set of values:
+
+```css
+[data-theme="dark"] {
+  --rf-background: #1e293b;
+  --rf-background-muted: #334155;
+  --rf-border: #475569;
+  --rf-text: #f1f5f9;
+  --rf-text-muted: #94a3b8;
+}
+```
+
+| Token | Used for |
+|-------|----------|
+| `--rf-primary`, `--rf-primary-hover`, `--rf-on-primary` | Buttons, checked and active states, and the text on them |
+| `--rf-text`, `--rf-text-muted` | Text, placeholders and descriptions |
+| `--rf-background`, `--rf-background-muted` | Controls and dropdowns, disabled and hovered parts |
+| `--rf-border`, `--rf-border-strong` | Borders |
+| `--rf-selected`, `--rf-tag` | Selected options and MultiSelect tags |
+| `--rf-ring` | Focus ring |
+| `--rf-error`, `--rf-error-ring` | Errors |
+| `--rf-radius`, `--rf-height`, `--rf-padding` | Shape and size of the controls |
+| `--rf-font`, `--rf-font-size` | Typography |
+| `--rf-select-arrow` | The arrow of a select (a `url(...)`) |
+
+---
+
+## 🧩 A Theme With Your Own Classes
+
+A **theme** gives classes to the parts of a form, such as `label`, `input` or `error`. With `unstyled: true` all default classes are left out, so you don't need to import the stylesheet at all.
+
+<Tabs>
+  <TabItem value="tailwind" label="Tailwind CSS" default>
+
+```tsx
+import { DynamicForm, FormThemeProvider, type FormTheme } from "react-forminate";
+import { twMerge } from "tailwind-merge";
+
+const theme: FormTheme = {
+  unstyled: true,
+  mergeClassNames: twMerge, // Optional: later classes win over earlier ones
+  classNames: {
+    fields: "grid gap-4 sm:grid-cols-2",
+    container: "flex flex-col gap-1",
+    label: "text-sm font-medium text-slate-700",
+    required: "ml-0.5 text-rose-500",
+    input: "rounded-lg border border-slate-300 px-3 py-2 text-sm",
+    inputError: "border-rose-400",
+    error: "min-h-4 text-xs text-rose-600",
+    errorPlaceholder: "min-h-4",
+    submit: "rounded-lg bg-indigo-600 px-4 py-2 text-white",
+  },
+};
+
+const App = () => (
+  <FormThemeProvider theme={theme}>
+    <DynamicForm formData={schema} />
+  </FormThemeProvider>
+);
+```
+
+  </TabItem>
+  <TabItem value="bootstrap" label="Bootstrap">
+
+```tsx
+import "bootstrap/dist/css/bootstrap.min.css";
+import type { FormTheme } from "react-forminate";
+
+const theme: FormTheme = {
+  unstyled: true,
+  classNames: {
+    fields: "row g-2",
+    container: "col-md-6",
+    label: "form-label",
+    input: "form-control",
+    inputError: "is-invalid",
+    error: "invalid-feedback d-block",
+    description: "form-text",
+    option: "form-check form-check-inline",
+    optionInput: "form-check-input",
+    optionLabel: "form-check-label",
+    submit: "btn btn-primary",
+  },
+  fields: {
+    select: { input: "form-select" },
+  },
+};
+```
+
+  </TabItem>
+  <TabItem value="modules" label="CSS Modules">
+
+```css title="form.module.css"
+.fields { display: grid; gap: 1rem; }
+.label { font-weight: 600; }
+.input { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; }
+.inputError { border-color: #e11d48; }
+.error { color: #e11d48; font-size: 12px; }
+```
+
+```tsx
+import styles from "./form.module.css";
+
+// The classes are named after the parts, so the module fits as it is
+const theme = { unstyled: true, classNames: styles };
+```
+
+  </TabItem>
+</Tabs>
+
+:::tip Tailwind only generates the classes it can find
+Keep the theme in a file that Tailwind scans. Classes that come from your backend inside a JSON schema aren't in your source code, so add them to Tailwind's safelist (`@source inline(...)` in v4).
+:::
+
+### One App or One Form
+
+- **`FormThemeProvider`** styles every form below it.
+- **`options.theme`** in the schema styles one form. It wins over the provider, part by part.
+
+```tsx
+const formData = {
+  formId: "checkout",
+  options: {
+    theme: { classNames: { label: "text-xs uppercase" } }
+  },
+  fields: [/* ... */]
+};
+```
+
+### Different Classes per Field Type
+
+`fields` holds classes for one field type. They are used **in place of** the general ones, so write the full list:
+
+```tsx
+const theme: FormTheme = {
+  unstyled: true,
+  classNames: { container: "flex flex-col gap-1" },
+  fields: {
+    textarea: { container: "flex flex-col gap-1 sm:col-span-2" }
+  }
+};
+```
+
+### Parts of a Form
+
+| Belongs to | Parts |
+|------------|-------|
+| Form | `form`, `fields`, `submitContainer`, `submit` |
+| Every field | `container`, `label`, `required`, `description`, `error`, `errorPlaceholder` |
+| Text, number, date, file, select, textarea, MultiSelect | `input`, `inputError` |
+| Checkbox and radio | `options`, `option`, `optionInput`, `optionLabel` |
+| Button | `button` |
+| Group | `group`, `legend` |
+| MultiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
+| GridView | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
+| File | `filePreview`, `fileRemove` |
+
+- **`inputError`** is added to `input` while the field has an error.
+- **`errorPlaceholder`** fills the place of the error while there is none. Give it the same height as `error`, otherwise the form jumps when an error appears.
+- **`submit`** falls back to the classes of `button`.
+
+### Theme Options
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `classNames` | `Partial<Record<FormSlot, string>>` | Classes per part |
+| `fields` | `Record<string, FormClassNames>` | Classes per part, for one field type |
+| `unstyled` | `boolean` | Leave out all default classes |
+| `mergeClassNames` | `(...classNames) => string` | Joins the classes. Default: with a space |
+| `components` | See [below](#-your-own-components) | Components in place of the native controls |
+
+---
+
+## 🌊 Default Styles + Tailwind Utilities
+
+Do you like the default look and only want to adjust some parts with Tailwind CSS v4? Its utilities live in a cascade layer, and plain CSS always wins over a layer. So load the default styles in a layer of their own:
+
+```css title="app.css"
+@layer theme, base, react-forminate, components, utilities;
+@import "tailwindcss";
+@import "react-forminate/layered.css";
+```
+
+```tsx
+// No "unstyled" here: these classes adjust the default look
+const theme = { classNames: { input: "rounded-full px-5" } };
+```
+
+Use `layered.css` **instead of** `styles.css`, not together with it.
+
+---
+
+## 🧱 Your Own Components
+
+`components` replaces the native controls. Your component receives the props of the control it replaces, including `className`, `value`, `onChange` and the ARIA attributes:
+
+```tsx
+import { Input } from "@/components/ui/input";       // shadcn/ui
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+
+const theme: FormTheme = {
+  unstyled: true,
+  components: { input: Input, textarea: Textarea, button: Button }
+};
+```
+
+You can replace `input`, `textarea`, `select`, `checkbox`, `radio` and `button`. For components that report changes in another way, see [Overriding Components](./overriding-components.mdx).
+
+---
+
+## 🔍 Styling a Single Field
+
+A field adds its own classes to those of the theme:
+
+```tsx
+{
+  fieldId: "coupon",
+  type: "text",
+  label: "Coupon",
+  className: "uppercase tracking-widest",      // The input
+  containerClassName: "sm:col-span-2",         // The wrapper
+  classNames: { description: "italic" }        // Any part by its name
+}
+```
+
+With `mergeClassNames: twMerge` the field's classes win when two of them conflict. Without it, the order of the rules in your CSS decides.
+
+## 🎯 Styling With Data Attributes
+
+Every field's wrapper has `data-field` with its type, and `data-invalid` while it has an error. You can use them in your CSS or as Tailwind variants:
+
+```css
+[data-field="textarea"] { grid-column: 1 / -1; }
+[data-invalid] label { color: #e11d48; }
+```
+
+```tsx
+classNames: { container: "group", label: "group-data-invalid:text-rose-600" }
+```
+
+A MultiSelect also has `data-open`, and its options have `data-focused`. A button field has `data-variant` and `data-size`.
+
+## ❓ `unstyled` or `disableDefaultStyling`?
+
+- **`unstyled`** (theme) leaves out **all** default classes: labels, errors, buttons, dropdowns, the grid.
+- **`disableDefaultStyling`** (form options or a field) is the older option. It only affects the controls and works as before.
+
+For a new design system, use `unstyled`.
+
+## 👀 See All of Them
+
+The library's [playground](https://github.com/panahi-projects/react-forminate/tree/main/playground/src/styling) renders **one schema** in seven designs: design tokens, Tailwind CSS (with and without the default look), CSS Modules, Bootstrap, shadcn/ui and Material UI. Copy the theme that is closest to yours and start from there.

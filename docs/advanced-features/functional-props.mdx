@@ -14,6 +14,11 @@ Several field properties can be either static values or dynamic functions:
 - requiredMessage
 - visibility
 - disabled
+- options
+- placeholder
+- className
+- validation
+- content
 
 ### Value Types
 Each prop can accept:
@@ -28,26 +33,35 @@ label: "First Name"
 label: ({ values }) => values.showLabels ? "First Name" : ""
 ```
 
-3. **ComputedValue Object**: Recommended approach for complex cases
+3. **ComputedValue Object**: A function with its dependencies
 ```tsx
 label: {
   fn: ({ values }) => `${values.title}'s Name`,
-  dependsOn: ["title"],
-  defaultValue: "Name"
+  dependsOn: ["title"]
 }
 ```
 
 ## ComputedValue Structure
-The recommended way to use functional props is through the `ComputedValue` type:
+To name the dependencies yourself, use the `ComputedValue` type:
 
 ```ts
 type ComputedValue<T> = {
   fn: (context: FieldPropContext) => T;
   dependsOn?: string[];
-  defaultValue?: T;
-  isAsync?: boolean;
 };
 ```
+
+### Do I Need `dependsOn`?
+Usually not. Since **1.1.0** the form remembers which values your function reads and runs it again when one of them changes. These two are equal:
+```tsx
+label: ({ values }) => `${values.title}'s Name`
+
+label: {
+  fn: ({ values }) => `${values.title}'s Name`,
+  dependsOn: ["title"]
+}
+```
+When you write `dependsOn`, it is used **as written**: the function runs again only when one of those fields changes. So list every field that the function reads.
 
 ### FieldPropContext
 The function receives a context object with:
@@ -68,8 +82,7 @@ The function receives a context object with:
   label: {
     fn: ({ values }) => 
       `Hello ${values.name || 'there'}`,
-    dependsOn: ["name"],
-    defaultValue: "Hello"
+    dependsOn: ["name"]
   },
   type: "text"
 }
@@ -100,22 +113,19 @@ The function receives a context object with:
 }
 ```
 
-### Async Disabled State
+### Dependent Options
 ```tsx
 {
-  fieldId: "premiumFeature",
-  disabled: {
-    fn: async ({ values }) => {
-      const status = await checkSubscription(values.userId);
-      return !status.isPremium;
-    },
-    dependsOn: ["userId"],
-    isAsync: true,
-    defaultValue: true
-  },
-  type: "checkbox"
+  fieldId: "city",
+  type: "select",
+  options: ({ values }) => citiesByCountry[String(values.country)] ?? []
 }
 ```
+A selected option that is no longer offered is cleared in the same step. For options from an API, use [`dynamicOptions`](./dynamic-options.mdx).
+
+:::note
+Functional props must return their value directly. An `async` function doesn't work here: load the data first, then put the result in a field with `setValue` or in your schema.
+:::
 
 ## Complete Example
 ```tsx
@@ -187,11 +197,8 @@ const UserProfileForm = {
     {
       fieldId: "submit",
       type: "button",
-      label: {
-        fn: ({ values }) => 
-          `Submit as ${values.userType || 'user'}`,
-        dependsOn: ["userType"]
-      }
+      buttonType: "submit",
+      text: "Save profile"
     }
   ]
 };

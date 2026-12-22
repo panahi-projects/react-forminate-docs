@@ -16,12 +16,13 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | -------------------- | --------------------- | ----------------------------------- |
 | `fieldId`            | `string`              | Unique identifier for the field.    |
 | `label`              | `string`              | Label for the field.                |
-| `disabled`           | `boolean`             | Not applied by GridView in 1.1.0-beta.15. |
+| `disabled`           | `boolean`             | Not applied by GridView yet.        |
 | `required`           | `boolean`             | Whether the field is required       |
 | `className`          | `string`              | Class for the grid container        |
 | `styles`             | `React.CSSProperties` | Inline styles for grid container    |
 | `itemsClassName`     | `string`              | Class for individual grid items     |
 | `itemsStyles`        | `React.CSSProperties` | Inline styles for grid items        |
+| `classNames`         | `object`              | Classes for the parts `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination` and `pageButton` |
 | `containerClassName` | `string`              | Class for the entire field wrapper  |
 | `containerStyles`    | `React.CSSProperties` | Styles for field wrapper            |
 
@@ -31,7 +32,7 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | ------------------- | ----------------------------- | ------------------------------------------------------------------- |
 | `endpoint`          | `string`                      | API endpoint to fetch data. Can include `{{fieldId}}` placeholders. |
 | `method`            | `"GET"`, `"POST"`, `"PUT"`, `"PATCH"` or `"DELETE"` | HTTP method (default: `"GET"`).                   |
-| `dependsOn`         | `string` or `string[]`        | Not used by GridView in 1.1.0-beta.15: a change doesn't re-fetch.   |
+| `dependsOn`         | `string` or `string[]`        | Not used by GridView yet: a change doesn't re-fetch.                |
 | `params`            | `Record<string, string>`      | Query parameter name → `fieldId` whose current value is sent.       |
 | `headers`           | `Record<string, string>`      | Optional custom headers.                                            |
 | `transformResponse` | `(res) => { label, value }[]` | Function to transform API response.                                 |
@@ -49,4 +50,4 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | `skipKey`      | `string`             | If using skip-based pagination                       |
 | `pageMode`     | `"page"` or `"skip"` | Whether to use page or skip mode                     |
 | `startPage`    | `number`             | Starting page (default: 1)                           |
-| `metadataPath` | `string`             | Typed, but not used in 1.1.0-beta.15                 |
+| `metadataPath` | `string`             | Typed, but not used yet                              |

@@ -28,7 +28,7 @@ dynamicOptions: {
 }
 ```
 
-The placeholders are filled in when the GridView fetches: on mount and when the user changes the page. In 1.1.0-beta.15, `dependsOn` doesn't make a GridView re-fetch.
+The placeholders are filled in when the GridView fetches: on mount and when the user changes the page. `dependsOn` doesn't make a GridView re-fetch yet.
 
 ### 🔁 Response Transformation
 
@@ -51,7 +51,7 @@ resultPath: "data.items";
 
 ### 🧭 Event Handling
 
-In 1.1.0-beta.15 the GridView doesn't call the `onCustom*` event handlers of `BaseField`.
+The GridView doesn't call the `onCustom*` event handlers of `BaseField` yet.
 
 ### ✅ Validation
 

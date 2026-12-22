@@ -26,9 +26,13 @@ interface FormDataCollectionType {
 interface FormOptions {
   validateFieldsOnBlur?: boolean;     // Default: true
   scrollOnErrorValidation?: boolean;  // Default: false
+  theme?: FormTheme;                  // Your design system: classes and components per part
+  disableDefaultStyling?: boolean;    // Render the controls without the default styles
   submit?: {
     visible?: boolean;                // Default: true
     text?: string;                    // Default: "Submit"
+    className?: string;               // Classes of the button
+    styles?: React.CSSProperties;
     containerClassName?: string;      // Classes of the button wrapper
     containerStyles?: React.CSSProperties;
     component?: React.ReactNode;      // Replace the default button completely
@@ -80,12 +84,29 @@ options: {
     ]}
 />
 
+#### theme
+Style all parts of the form from one place:
+```tsx
+options: {
+  theme: {
+    unstyled: true,
+    classNames: {
+      label: "text-sm font-medium",
+      input: "rounded-md border px-3 py-2",
+      error: "text-xs text-red-600"
+    }
+  }
+}
+```
+To use the same theme in **all** your forms, wrap your app in `FormThemeProvider`. See [Custom Themes / Styling](../customization/custom-themes-styling.mdx).
+
 #### submit
 Change or hide the built-in submit button:
 ```tsx
 options: {
   submit: {
     text: "Create account",
+    className: "btn-primary",
     containerClassName: "flex justify-end"
   }
 }
@@ -106,7 +127,7 @@ options: {
 ```
 
 #### loading
-While the field components are being loaded, the form shows a spinner overlay. Replace or hide it:
+Text inputs, date, select, radio, checkbox and textarea are ready at once. Other field types are loaded the first time a form uses them, and meanwhile the form shows a spinner overlay. Replace or hide it:
 ```tsx
 options: {
   loading: {

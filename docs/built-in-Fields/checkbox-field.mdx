@@ -19,8 +19,8 @@ interface CheckboxFieldType extends BaseField {
   itemsStyles?: CSSProperties;  // Inline styles per checkbox
   
   // For single checkbox mode:
-  singlePositiveAnswerValue?: string; // Value when checked (default: "true")
-  singleNegativeAnswerValue?: string; // Value when unchecked (default: "false")
+  singlePositiveAnswerValue?: string | boolean; // Value when checked (default: "true")
+  singleNegativeAnswerValue?: string | boolean; // Value when unchecked (default: "")
 }
 ```
 
@@ -95,6 +95,19 @@ function CheckboxGroupExample() {
 }
 ```
 
+#### Single Checkbox With Real Booleans
+By default a checked box stores the text `"true"`. Since **1.1.0** you can store booleans:
+```tsx
+{
+  fieldId: "newsletter",
+  type: "checkbox",
+  description: "Send me the newsletter",
+  singlePositiveAnswerValue: true,
+  singleNegativeAnswerValue: false
+}
+```
+A `required` checkbox must be **checked**; the unchecked value doesn't count as an answer.
+
 ### Layout Options
 
 #### Inline Checkbox Group
@@ -165,6 +178,7 @@ function CheckboxGroupExample() {
   }
 }
 ```
+When the options change, selected items that are no longer offered are removed from the value.
 
 #### Validation Examples
 ```tsx

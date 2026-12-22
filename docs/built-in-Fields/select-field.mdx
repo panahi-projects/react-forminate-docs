@@ -101,6 +101,18 @@ function StaticSelectExample() {
 ```
 You can also put the value straight into the URL: `endpoint: "/api/countries/{{country}}/cities"`.
 
+### Options That Depend on Another Field
+When you already have the options, you don't need an API. Compute them from the current values:
+```tsx
+{
+  fieldId: "city",
+  type: "select",
+  label: "City",
+  options: ({ values }) => citiesByCountry[String(values.country)] ?? []
+}
+```
+When the user changes the country, a selected city that is no longer in the list is **cleared in the same step**. The form never submits a city that it doesn't show. The same is true for `multiSelect`, `radio` and `checkbox`.
+
 ### Advanced Features
 
 #### Multi-Select

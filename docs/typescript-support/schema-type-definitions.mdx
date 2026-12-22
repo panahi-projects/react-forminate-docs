@@ -1,54 +1,94 @@
 ---
 sidebar_position: 1
-draft: true
 ---
 
 # Schema Type Definitions
 
-## 📦 GridViewField (type: "gridview")
+**React-Forminate** is written in TypeScript and exports the type of everything you put in a schema. With them your editor completes the options, and typos are found before you run the form.
 
-The `GridViewField` is a powerful visual selector in `react-forminate` that displays items in a responsive grid layout. It supports dynamic API fetching, customizable pagination, image rendering, and user-friendly interaction.
+## Typing a Form
 
----
+Give your schema the type `FormDataCollectionType`:
 
-### ✨ Features
+```tsx
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
 
-- Displays items in a clean, card-like grid
-- API-driven with advanced pagination
-- Supports image, label, price, and custom fields
-- Dynamic dependencies (dependsOn, placeholders in endpoints)
-- Full customization: styles, classes, and event handlers
-- Built-in loading state and pagination controls
-
-### 📥 Usage
-
-To use GridViewField, define a field in your form schema with type: `"gridview"`.
-
-**Example Field Schema:**
-
-```ts
-{
-  fieldId: "products",
-  label: "Products",
-  type: "gridview",
-  dynamicOptions: {
-    endpoint: "https://dummyjson.com/products",
-    resultPath: "products",
-    transformResponse: (res) =>
-      res.map((item: any) => ({
-        label: item.title,
-        value: item.id,
-        image: item.thumbnail,
-        price: item.price,
-      })),
-    fetchOnInit: true,
-    pagination: {
-      limit: 4,
-      pageMode: "skip",
-      skipKey: "skip",
-      limitKey: "limit",
-      startPage: 1,
-    },
-  }
-}
+const formData: FormDataCollectionType = {
+  formId: "signup",
+  fields: [
+    { fieldId: "email", type: "email", label: "Email", required: true },
+    { fieldId: "bio", type: "textarea", label: "Bio", rows: 4 }
+  ]
+};
 ```
+
+## Typing a Single Field
+
+`FormFieldType` accepts any field. To get exact completion for one type, use its own interface:
+
+```tsx
+import type { FormFieldType, SelectFieldType } from "react-forminate";
+
+const country: SelectFieldType = {
+  fieldId: "country",
+  type: "select",
+  label: "Country",
+  options: ["Germany", "Iran", "Japan"]
+};
+
+export const addressFields: FormFieldType[] = [
+  country,
+  { fieldId: "street", type: "text", label: "Street" }
+];
+```
+
+| Type | Field |
+|------|-------|
+| `BaseField` | Properties that all fields share |
+| `TextFieldType` | `text`, `email`, `number`, `password`, `tel`, `url`, `search` |
+| `DateFieldType` | `date` |
+| `SelectFieldType`, `MultiSelectFieldType` | `select`, `multiSelect` |
+| `RadioFieldType`, `CheckboxFieldType` | `radio`, `checkbox` |
+| `TextareaFieldType` | `textarea` |
+| `InputFileType` | `file` |
+| `GroupFieldType`, `ContainerFieldType`, `SpacerFieldType` | `group`, `container`, `spacer` |
+| `ButtonFieldType`, `ContentFieldType`, `GridViewFieldType` | `button`, `content`, `gridview` |
+| `ComputedOptionsFieldType` | `select`, `multiSelect`, `radio` or `checkbox` with computed `options` |
+
+## Computed Options
+
+Since **1.1.0** computed `options` have a type, so you don't need `@ts-expect-error` for them:
+
+```tsx
+const cities: Record<string, string[]> = {
+  Germany: ["Berlin", "Munich"],
+  Japan: ["Osaka", "Tokyo"]
+};
+
+const formData: FormDataCollectionType = {
+  formId: "address",
+  fields: [
+    { fieldId: "country", type: "select", options: Object.keys(cities) },
+    {
+      fieldId: "city",
+      type: "select",
+      options: ({ values }) => cities[String(values.country)] ?? []
+    }
+  ]
+};
+```
+
+The values of a form can be text, numbers, booleans, lists or files, so convert a value before you use it as a key, like `String(values.country)` above.
+
+## Typing a Theme
+
+```tsx
+import type { FormTheme } from "react-forminate";
+
+export const theme: FormTheme = {
+  unstyled: true,
+  classNames: { label: "text-sm font-medium" }
+};
+```
+
+`FormSlot` is the list of all the [parts you can style](../customization/custom-themes-styling.mdx#parts-of-a-form), and `FormControl` the list of the controls you can replace.

@@ -69,7 +69,7 @@ The useField hook provides essential functionality for your custom fields:
 | `fieldParams`  | `object` | Processed field properties             |
 | `values`       | `object` | All form values                        |
 | `errors`       | `object` | Form validation errors                 |
-| `isVisible`    | `boolean`| Whether field should be visible        |
+| `setValue`     | `function`| Updates a field: `setValue(fieldId, value)` |
 | `isTouched`    | `boolean`| Whether field has been touched         |
 
 
@@ -109,7 +109,6 @@ const CustomColorPicker = (props: any) => {
 
   return (
     <div className="color-picker-container">
-      <label>{props.label}</label>
       <ChromePicker
         color={fieldValue || '#ffffff'}
         onChangeComplete={handleColorChange}
@@ -148,6 +147,9 @@ const formData = {
   ]
 };
 ```
+
+## Matching the Look of Your Forms
+Use `useClassNames` to give your field the classes of the form's theme. See [Adding a Custom Field](../customization/adding-custom-field.mdx).
 
 ## Best Practices
 1. Unique Type Names: Choose unique, descriptive type names for your custom fields

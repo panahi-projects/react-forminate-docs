@@ -4,22 +4,24 @@ sidebar_position: 3
 
 # Skeleton Loading
 
-React-Forminate loads each field component lazily. While the fields are loading:
+Text inputs, date, select, radio, checkbox and textarea are part of the main bundle. A form that uses only these appears **at once**, without a skeleton.
+
+The other types (`group`, `container`, `multiSelect`, `file`, `gridview`, `content`, `button`, `spacer`) are loaded the first time a form uses them. While they are loading:
 
 - **Loading overlay** — a spinner covers the form until all fields are ready. The submit button is shown only after that.
-- **Skeleton** — every field renders a placeholder in its own place, so the form roughly reserves the space the real fields will take.
+- **Skeleton** — every field that is still loading renders a placeholder in its own place, so the form roughly reserves the space the real fields will take.
 
 Both are controlled from the `options` of your schema. The full `FormOptions` reference is on the [Form Schema Structure](../form-schema/global-options.mdx#global-options) page.
 
 :::note
-In 1.1.0-beta.15 the fields area stays transparent until every field has loaded. The skeletons hold the space, but what the user sees is the overlay. The overlay is absolutely positioned, so give the form's wrapper `position: relative` to keep it over the form.
+The overlay is absolutely positioned, so give the form's wrapper `position: relative` to keep it over the form.
 :::
 
 ## Basic Usage
 
 ### Default Skeleton Loading
 
-You don't need to do anything. By default, every field shows a skeleton and the form shows the spinner overlay:
+You don't need to do anything. By default, a field that is loading shows a skeleton and the form shows the spinner overlay:
 
 ```tsx
 <DynamicForm formData={formData} />

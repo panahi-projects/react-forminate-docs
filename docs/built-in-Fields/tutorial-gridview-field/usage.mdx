@@ -8,12 +8,6 @@ sidebar_position: 1
 
 The `GridViewField` is a powerful visual selector in `react-forminate` that displays items in a responsive grid layout. It supports dynamic API fetching, customizable pagination, image rendering, and user-friendly interaction.
 
-:::warning Known issues in 1.1.0-beta.15
-- A `gridview` placed directly in `fields` keeps the form in its loading state: the fields stay hidden behind the loading overlay and the submit button never appears.
-- Inside a `group` or `container` the form loads, but the GridView ignores `pagination.limit` (it always requests 10 items per page) and `fetchOnInit` (it always fetches on mount). The other pagination settings (`pageMode`, `pageKey`, `skipKey`, `limitKey`, `startPage`) still apply.
-- Its **Previous**/**Next** buttons also submit the form.
-:::
-
 ---
 
 ### ✨ Features
@@ -22,7 +16,8 @@ The `GridViewField` is a powerful visual selector in `react-forminate` that disp
 - API-driven with advanced pagination
 - Supports image, label and price
 - Placeholders in endpoints (`{{fieldId}}`)
-- Customization with styles and classes
+- Keyboard support: Tab to an item, Enter or Space to select it
+- Customization with styles, classes and [themes](../../customization/custom-themes-styling.mdx)
 - Built-in loading state and pagination controls
 
 ### 📥 Usage

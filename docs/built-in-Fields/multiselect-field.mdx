@@ -123,8 +123,5 @@ Use `type: "select"` when only one value is allowed, and `type: "multiSelect"` w
 2. **Large option lists**<br />
 Keep `debounceSearch` low (150–300ms) so filtering feels instant, and enable `showClearAll` so users can start over in one click.
 
-3. **Don't mix option formats**<br />
-Use either all strings or all `{ value, label }` objects in one `options` list. The field checks the first option to decide the format, so a mixed list breaks rendering.
-
-4. **Checkbox vs. MultiSelect**<br />
+3. **Checkbox vs. MultiSelect**<br />
 For 2–6 options a [Checkbox group](./checkbox-field.mdx) is easier to scan. For longer lists, MultiSelect saves space.

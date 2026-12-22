@@ -35,8 +35,10 @@ sidebar_position: 4
 
 - `equals` / `not_equals`
 - `contains` / `not_contains`
-- `greater_than` / `less_than` (for numbers)
-- `empty` / `not_empty`
+- `in` / `not_in` (one of a list)
+- `greater_than` / `greater_than_or_equal` / `less_than` / `less_than_or_equal` (for numbers)
+
+To check whether a field is filled, use a function: `visibility: ({ values }) => Boolean(values.email)`.
 
 ### Function-Based Visibility
 ```tsx
@@ -60,19 +62,6 @@ sidebar_position: 4
 }
 ```
 
-### Condition-Based Disabling
-```tsx
-{
-  fieldId: "email",
-  type: "email",
-  disabled: {
-    dependsOn: "userType",
-    condition: "equals",
-    value: "admin"
-  }
-}
-```
-
 ### Function-Based Disabling
 ```tsx
 {
@@ -84,6 +73,8 @@ sidebar_position: 4
   }
 }
 ```
+
+A hidden or disabled field is not validated. The same is true for the fields inside a hidden or disabled `group` or `container`, so they never block the submit.
 
 ## Dynamic Labels & Messages
 ### Conditional Labels

@@ -1,54 +1,88 @@
 ---
 sidebar_position: 1
-draft: true
 ---
 
-# Using with Next.js
+# Using With Next.js
 
-## 📦 GridViewField (type: "gridview")
-
-The `GridViewField` is a powerful visual selector in `react-forminate` that displays items in a responsive grid layout. It supports dynamic API fetching, customizable pagination, image rendering, and user-friendly interaction.
+**React-Forminate** works with the App Router and the Pages Router. Forms are rendered on the server too, so users see the fields before your JavaScript loads.
 
 ---
 
-### ✨ Features
+### 📦 Install and Import the Styles
 
-- Displays items in a clean, card-like grid
-- API-driven with advanced pagination
-- Supports image, label, price, and custom fields
-- Dynamic dependencies (dependsOn, placeholders in endpoints)
-- Full customization: styles, classes, and event handlers
-- Built-in loading state and pagination controls
+```bash
+npm install react-forminate
+```
 
-### 📥 Usage
+```tsx title="app/layout.tsx"
+import "react-forminate/styles.css";
 
-To use GridViewField, define a field in your form schema with type: `"gridview"`.
-
-**Example Field Schema:**
-
-```ts
-{
-  fieldId: "products",
-  label: "Products",
-  type: "gridview",
-  dynamicOptions: {
-    endpoint: "https://dummyjson.com/products",
-    resultPath: "products",
-    transformResponse: (res) =>
-      res.map((item: any) => ({
-        label: item.title,
-        value: item.id,
-        image: item.thumbnail,
-        price: item.price,
-      })),
-    fetchOnInit: true,
-    pagination: {
-      limit: 4,
-      pageMode: "skip",
-      skipKey: "skip",
-      limitKey: "limit",
-      startPage: 1,
-    },
-  }
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
 }
 ```
+
+With the Pages Router, put the import in `pages/_app.tsx`. If you style the forms yourself, skip it: see [Custom Themes / Styling](../customization/custom-themes-styling.mdx).
+
+### ✨ Create the Form
+
+A schema usually contains functions (`onSubmit`, `custom` validation, functional props), and Next.js can't send functions from a server component to a client component. So put the form in a **client component**:
+
+```tsx title="app/contact/ContactForm.tsx"
+"use client";
+
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+const formData: FormDataCollectionType = {
+  formId: "contact",
+  fields: [
+    { fieldId: "email", type: "email", label: "Email", required: true },
+    { fieldId: "message", type: "textarea", label: "Message", required: true }
+  ]
+};
+
+export const ContactForm = () => (
+  <DynamicForm
+    formData={formData}
+    onSubmit={async (values, isValid) => {
+      if (!isValid) return;
+      await fetch("/api/contact", {
+        method: "POST",
+        body: JSON.stringify(values)
+      });
+    }}
+  />
+);
+```
+
+```tsx title="app/contact/page.tsx"
+import { ContactForm } from "./ContactForm";
+
+export default function Page() {
+  return <ContactForm />;
+}
+```
+
+### 🗄️ A Schema From Your Server
+
+A schema without functions is plain JSON, so a server component can load it and pass it on:
+
+```tsx title="app/survey/page.tsx"
+import { SurveyForm } from "./SurveyForm"; // "use client"
+
+export default async function Page() {
+  const schema = await getSurveySchema(); // From your database or CMS
+  return <SurveyForm schema={schema} />;
+}
+```
+
+### 💡 Good to Know
+
+- **Since 1.1.0** the package itself carries `"use client"`. Older versions failed to render on the server.
+- **On-demand fields.** Text inputs, date, select, radio, checkbox and textarea are part of the main bundle and appear in the server's HTML. `group`, `container`, `multiSelect`, `file`, `gridview`, `content`, `button` and `spacer` are loaded in the browser when a form uses them; until then the user sees a skeleton.
+- **`dynamicOptions`** are requested in the browser, not on the server.
+- **Validate on the server too.** The form validates in the browser, and requests can be sent without it.
