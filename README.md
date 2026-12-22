@@ -203,8 +203,8 @@ react-forminate-docs
 │     ├─ docusaurus.png
 │     ├─ favicon.ico
 │     ├─ logo.svg
-│     ├─ React-Forminate-Logo-256x256-bg-transparent.webp
-│     ├─ React-Forminate-Logo-800x800-bg-transparent.webp
+│     ├─ react-forminate-logo.svg
+│     ├─ react-forminate-social-card.jpg
 │     ├─ react-forminate-under-the-hood.jpg
 │     ├─ undraw_docusaurus_mountain.svg
 │     ├─ undraw_docusaurus_react.svg

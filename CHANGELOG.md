@@ -6,6 +6,10 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### New logo
+
+- The navbar, the browser tab, the introduction page and the link preview show the new React-Forminate logo.
+
 ### react-forminate 1.1.0
 
 The pages describe **1.1.0**. The live demos still run the published 1.1.0-beta.15 or later; after 1.1.0 is on npm, run `npm install react-forminate@1.1.0` and deploy.

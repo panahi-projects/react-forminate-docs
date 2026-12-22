@@ -85,7 +85,7 @@ const config: Config = {
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:creator", content: "@PanahiProjects" },
     ],
-    ogImage: "img/React-Forminate-Logo-800x800-bg-transparent.webp", // 1200x630px recommended
+    ogImage: "img/react-forminate-social-card.jpg",
     colorMode: {
       defaultMode: "dark",
       disableSwitch: true, // This hides the theme toggle button
@@ -98,13 +98,12 @@ const config: Config = {
        */
       playgroundPosition: "bottom",
     },
-    // Replace with your project's social card
-    image: "img/React-Forminate-Logo-256x256-bg-transparent.webp",
+    image: "img/react-forminate-social-card.jpg",
     navbar: {
       title: "React-Forminate",
       logo: {
         alt: "React-Forminate Logo",
-        src: "img/React-Forminate-Logo-256x256-bg-transparent.webp",
+        src: "img/react-forminate-logo.svg",
       },
       items: [
         {
