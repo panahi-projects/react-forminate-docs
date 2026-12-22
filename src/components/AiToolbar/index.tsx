@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import useBaseUrl from "@docusaurus/useBaseUrl";
+import Translate from "@docusaurus/Translate";
 import source from "!!raw-loader!@site/src/pages/ai.md";
 import { toPlainMarkdown } from "@site/src/ai/toPlainMarkdown";
 import styles from "./styles.module.css";
@@ -8,8 +8,6 @@ const text = toPlainMarkdown(source);
 
 export default function AiToolbar() {
   const [copied, setCopied] = useState(false);
-  const fullUrl = useBaseUrl("/llms-full.txt");
-  const indexUrl = useBaseUrl("/llms.txt");
 
   const copy = async () => {
     await navigator.clipboard.writeText(text);
@@ -20,16 +18,24 @@ export default function AiToolbar() {
   return (
     <div className={styles.toolbar}>
       <button type="button" className="button button--primary" onClick={copy}>
-        {copied ? "Copied" : "Copy page as Markdown"}
+        {copied ? (
+          <Translate id="ai.copied">Copied</Translate>
+        ) : (
+          <Translate id="ai.copy">Copy page as Markdown</Translate>
+        )}
       </button>
-      <a className="button button--outline button--primary" href={fullUrl} target="_blank" rel="noopener">
+      <a className="button button--outline button--primary" href="/llms-full.txt" target="_blank" rel="noopener">
         llms-full.txt
       </a>
-      <a className="button button--outline button--primary" href={indexUrl} target="_blank" rel="noopener">
+      <a className="button button--outline button--primary" href="/llms.txt" target="_blank" rel="noopener">
         llms.txt
       </a>
       <span className={styles.status} role="status">
-        {copied ? "The cheat sheet is in your clipboard." : ""}
+        {copied && (
+          <Translate id="ai.copiedStatus">
+            The cheat sheet is in your clipboard.
+          </Translate>
+        )}
       </span>
     </div>
   );

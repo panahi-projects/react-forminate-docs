@@ -29,7 +29,11 @@ const config: Config = {
   // may want to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: "en",
-    locales: ["en"],
+    locales: ["en", "fa"],
+    localeConfigs: {
+      en: { label: "En", htmlLang: "en" },
+      fa: { label: "Fa", htmlLang: "fa-IR", direction: "rtl" },
+    },
   },
 
   presets: [
@@ -91,8 +95,8 @@ const config: Config = {
     ogImage: "img/react-forminate-social-card.jpg",
     colorMode: {
       defaultMode: "dark",
-      disableSwitch: true, // This hides the theme toggle button
-      respectPrefersColorScheme: false, // Force dark mode regardless of user's system preference
+      disableSwitch: false,
+      respectPrefersColorScheme: false, // Dark until the visitor picks light
     },
     liveCodeBlock: {
       /**
@@ -117,10 +121,13 @@ const config: Config = {
         },
         { to: "/blog", label: "Blog", position: "left" },
         { to: "/ai", label: "AI", position: "left" },
+        { type: "localeDropdown", position: "right" },
         {
           href: "https://github.com/panahi-projects/react-forminate",
           label: "GitHub",
           position: "right",
+          className: "navbar-github",
+          "aria-label": "GitHub repository",
         },
       ],
     },

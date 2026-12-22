@@ -38,7 +38,7 @@ export default function NavbarLayout({ children }: Props): ReactNode {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 200); // adjust threshold as needed
+      setScrolled(window.scrollY > 10);
     };
 
     handleScroll(); // initial check
@@ -66,7 +66,7 @@ export default function NavbarLayout({ children }: Props): ReactNode {
           "navbar--dark": style === "dark",
           "navbar--primary": style === "primary",
           "navbar-sidebar--show": mobileSidebar.shown,
-          [styles.navbarScrolled]: scrolled,
+          "navbar--scrolled": scrolled,
         }
       )}
     >

@@ -1,0 +1,216 @@
+---
+sidebar_position: 9
+---
+
+# کانتینر
+
+## ویژگی‌های فیلد کانتینر {#container-field-properties}
+
+نوع فیلد `container` به شما امکان می‌دهد فیلدهای دیگر را در یک چیدمان گرید با ستون‌ها، فاصله‌ها و گزینه‌های استایل‌دهی قابل تنظیم گروه‌بندی و مرتب کنید.
+
+### استفادهٔ پایه {#basic-usage}
+
+```tsx
+{
+  fieldId: "basic_container",
+  type: "container",
+  columns: 2,
+  fields: [
+    // your fields here
+  ]
+}
+```
+
+### Props {#props}
+
+| Prop                   | نوع            | توضیحات                                         | پیش‌فرض     |
+|------------------------|----------------|-------------------------------------------------|-------------|
+| `as`                   | `string \| ComponentType` | عنصر HTML یا کامپوننت خودتان که به‌عنوان کانتینر استفاده می‌شود | `"div"` |
+| `columns`              | `number`       | تعداد ستون‌های گرید                             | `1`         |
+| `gap`                  | `number`       | فاصلهٔ بین آیتم‌های گرید بر حسب پیکسل           | `16`        |
+| `fields`               | `array`        | آرایهٔ فیلدهایی که درون کانتینر رندر می‌شوند    | `[]`        |
+| `containerStyles`      | `CSSProperties`| استایل‌های کانتینر بیرونی                       | `undefined` |
+| `containerClassName`   | `string`       | نام کلاس کانتینر بیرونی                         | `undefined` |
+| `styles`               | `CSSProperties`| استایل‌های کانتینر گرید                         | `undefined` |
+| `className`            | `string`       | نام کلاس کانتینر گرید                           | `undefined` |
+| `itemsStyles`          | `CSSProperties`| استایل‌های پایهٔ همهٔ آیتم‌های گرید             | `undefined` |
+| `itemsClassName`       | `string`       | نام کلاس پایهٔ همهٔ آیتم‌های گرید               | `undefined` |
+| `header`               | `ReactNode`    | محتوای سرآیند که بالای گرید رندر می‌شود         | `undefined` |
+| `footer`               | `ReactNode`    | محتوای پاورقی که پایین گرید رندر می‌شود         | `undefined` |
+| `itemsParentAttributes`| `object`       | صفت‌های سفارشی برای آیتم‌های مشخصی از گرید      | `undefined` |
+| `children`             | `ReactNode`    | فرزندان اضافی که در گرید رندر می‌شوند           | `undefined` |
+
+### امکانات {#features}
+#### چیدمان گرید {#grid-layout}
+تعداد ستون‌ها و فاصله‌ها را تنظیم کنید:
+
+```tsx
+{
+  fieldId: "grid_container",
+  type: "container",
+  columns: 3,
+  gap: 24,
+  fields: [
+    // fields will be arranged in 3 columns with 24px gap
+  ]
+}
+```
+
+### سرآیند و پاورقی {#header-and-footer}
+کامپوننت‌های سرآیند و پاورقی سفارشی اضافه کنید:
+
+```tsx
+const MyHeader = () => <h2>Section Title</h2>;
+const MyFooter = () => <p>Section notes</p>;
+
+{
+  fieldId: "container_with_header_footer",
+  type: "container",
+  header: <MyHeader />,
+  footer: <MyFooter />,
+  fields: [
+    // your fields
+  ]
+}
+```
+
+### کامپوننت کانتینر سفارشی {#custom-container-component}
+علاوه بر تگ HTML، ‏`as` هر کامپوننت React را می‌پذیرد. این کامپوننت فیلدها را به‌صورت `children` دریافت می‌کند، پس می‌توانید آن‌ها را درون کارت، پنل یا کامپوننت سیستم طراحی خودتان قرار دهید.
+
+**مهم:** مقدار `ref` دریافتی را به یک عنصر DOM منتقل کنید. React-Forminate از این ref برای تشخیص بارگذاری کانتینر استفاده می‌کند. کامپوننتی که آن را نادیده بگیرد، فرم را در حالت بارگذاری نگه می‌دارد.
+```tsx
+// React 19: ref is a normal prop. On React 18, wrap Card in forwardRef.
+const Card = ({ children, ref }) => (
+  <div ref={ref} className="rounded-xl border p-4 shadow-sm">{children}</div>
+);
+
+{
+  fieldId: "billingCard",
+  type: "container",
+  as: Card,
+  fields: [
+    { fieldId: "cardName", type: "text", label: "Name on card" },
+    { fieldId: "cardNumber", type: "text", label: "Card number" }
+  ]
+}
+```
+
+### استایل‌دهی سفارشی {#custom-styling}
+استایل‌ها را در سطوح مختلف اعمال کنید:
+```tsx
+{
+  fieldId: "styled_container",
+  type: "container",
+  containerClassName: "bg-gray-100 p-4 rounded-lg",
+  styles: { border: "1px solid #e2e8f0" },
+  itemsClassName: "p-2 bg-white",
+  itemsStyles: { borderRadius: "4px" },
+  fields: [
+    // your fields
+  ]
+}
+```
+
+### اشغال چند ستون {#column-spanning}
+با استفاده از itemsParentAttributes تعیین کنید فیلدها چند ستون را اشغال کنند:
+
+```tsx
+{
+  fieldId: "spanning_container",
+  type: "container",
+  columns: 3,
+  itemsParentAttributes: {
+    "full_width_field": {
+      colSpan: 3 // spans all 3 columns
+    },
+    "half_width_field": {
+      colSpan: 2 // spans 2 of 3 columns
+    }
+  },
+  fields: [
+    {
+      fieldId: "full_width_field",
+      // field definition
+    },
+    {
+      fieldId: "half_width_field",
+      // field definition
+    }
+  ]
+}
+```
+
+### صفت‌های HTML سفارشی {#custom-html-attributes}
+به آیتم‌های گرید صفت‌های سفارشی اضافه کنید:
+```tsx
+{
+  fieldId: "container_with_attrs",
+  type: "container",
+  itemsParentAttributes: {
+    "special_field": {
+      "data-testid": "special-field",
+      "aria-label": "Important field"
+    }
+  },
+  fields: [
+    {
+      fieldId: "special_field",
+      // field definition
+    }
+  ]
+}
+```
+
+### نمونهٔ کامل {#complete-example}
+```tsx
+import React from "react";
+
+const SectionHeader = () => (
+  <h2 className="text-xl font-bold mb-4">Personal Information</h2>
+);
+
+const SectionFooter = () => (
+  <p className="text-sm text-gray-500 mt-4">All fields are required</p>
+);
+
+{
+  fieldId: "personal_info_section",
+  type: "container",
+  as: "section",
+  columns: 2,
+  gap: 20,
+  containerClassName: "p-6 bg-gray-50 rounded-lg",
+  header: <SectionHeader />,
+  footer: <SectionFooter />,
+  itemsParentAttributes: {
+    full_name: { colSpan: 2 },
+    bio: { colSpan: 2 }
+  },
+  fields: [
+    {
+      fieldId: "full_name",
+      type: "text",
+      label: "Full Name",
+      // field config
+    },
+    {
+      fieldId: "email",
+      type: "text",
+      label: "Email",
+      // field config
+    },
+    {
+      fieldId: "phone",
+      type: "text",
+      label: "Phone",
+      // field config
+    },
+    {
+      fieldId: "bio",
+      type: "textarea",
+      label: "Biography",
+      // field config
+    }
+  ]
+}
+```

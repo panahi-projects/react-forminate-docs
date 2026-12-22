@@ -69,6 +69,10 @@ export default function llmsTxtPlugin(context: LoadContext): Plugin {
     },
 
     async postBuild({ outDir, siteConfig }) {
+      // The files are English and live at the site root, not under /fa.
+      const { currentLocale, defaultLocale } = context.i18n;
+      if (currentLocale !== defaultLocale) return;
+
       const site = siteConfig.url.replace(/\/$/, "") + siteConfig.baseUrl;
       const url = (permalink: string) => site + permalink.replace(/^\//, "");
 

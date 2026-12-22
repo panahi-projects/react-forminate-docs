@@ -20,7 +20,7 @@
 
 .btn_default_primary {
   background-color: var(--ifm-color-primary);
-  color: var(--ifm-color-tertiary);
+  color: var(--on-brand, var(--ifm-color-tertiary));
 }
 
 .btn_default_secondary {

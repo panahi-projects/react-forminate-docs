@@ -1,0 +1,150 @@
+---
+sidebar_position: 8
+---
+import { Code22 } from "@site/src/components/Codes"
+
+# هوک‌ها و اکشن‌های فرم
+
+React-Forminate وضعیت (state) و اکشن‌های فرم را از طریق هوک‌ها در اختیار شما می‌گذارد. با آن‌ها می‌توانید مقدارها را بخوانید، خطاها را در هر جای صفحه نمایش دهید، فرم را از بیرون پر یا بازنشانی کنید و چند فرم را هم‌زمان با یکدیگر هماهنگ کنید.
+
+## دو روش استفاده از هوک‌ها {#two-ways-to-use-the-hooks}
+
+**۱. داخل فرم**<br />
+در کامپوننت‌هایی که **داخل** فرم رندر می‌شوند (برای مثال یک [فیلد سفارشی](./custom-field.mdx))، هوک‌ها را بدون `formId` فراخوانی کنید:
+
+```tsx
+const value = useFormValue("email");
+```
+
+**۲. هر جای دیگر، با `formId`**<br />
+برنامه (یا صفحه) خود را یک بار داخل `FormRegistryProvider` قرار دهید. هر `DynamicForm` خودش را با `formId` خود ثبت می‌کند و می‌توانید از هر کامپوننتی، با دادن همین شناسه، به آن دسترسی پیدا کنید:
+
+```tsx
+import { FormRegistryProvider } from "react-forminate";
+
+const App = () => (
+  <FormRegistryProvider>
+    <Toolbar />          {/* uses useFormActions("contactForm") */}
+    <DynamicForm formData={contactSchema} />
+  </FormRegistryProvider>
+);
+```
+
+<Code22
+    description="Controlling a React-Forminate form from outside with FormRegistryProvider: fill values with setValue, validate and reset the form with useFormActions."
+    features={[
+      "FormRegistryProvider",
+      "useFormActions by formId",
+      "setValue from outside the form",
+      "validateForm",
+      "resetForm",
+      "useFormValues and useFormErrors"
+    ]}
+    keywords={[
+      "react-forminate hooks",
+      "useFormActions",
+      "resetForm",
+      "control form from outside",
+      "FormRegistryProvider",
+      "react form state"
+    ]}
+/>
+
+## مقدارها و خطاها {#values--errors}
+
+| هوک | خروجی |
+|------|---------|
+| `useFormValues(formId?)` | همه مقدارها: `Record<string, any>` |
+| `useFormValue(fieldId, formId?)` | مقدار یک فیلد |
+| `useFormErrors(formId?)` | همه خطاها: `Record<string, string>` |
+| `useFormError(fieldId, formId?)` | پیام خطای یک فیلد (وقتی معتبر باشد `""`) |
+
+```tsx
+const email = useFormValue("email", "signupForm");
+const emailError = useFormError("email", "signupForm");
+```
+
+## اکشن‌ها {#actions}
+
+`useFormActions(formId?)` این موارد را برمی‌گرداند:
+
+| اکشن | توضیحات |
+|--------|-------------|
+| `setValue(fieldId, value)` | یک فیلد را به‌روزرسانی می‌کند. نمایش فیلدها و فیلدهای وابسته بلافاصله به‌روز می‌شوند؛ اگر فیلد قبلاً فوکوس را از دست داده باشد (یا وقتی `validateFieldsOnBlur` برابر `false` است)، دوباره اعتبارسنجی می‌شود. |
+| `validateField(fieldId, value)` | یک فیلد را اعتبارسنجی می‌کند. |
+| `validateForm(formSchema)` | همه فیلدهای قابل مشاهده را اعتبارسنجی می‌کند. `Promise<boolean>` برمی‌گرداند. |
+| `resetForm()` | مقدارها را به حالت اولیه (`_defaultValue`) برمی‌گرداند و خطاها و وضعیت touched را پاک می‌کند. |
+| `setTouched(fieldId, boolean)` | یک فیلد را به‌عنوان touched (دست‌خورده) علامت می‌زند. |
+| `setBlurred(fieldId, boolean)` | یک فیلد را به‌عنوان blurred (فوکوس از دست داده) علامت می‌زند (در اعتبارسنجی هنگام blur استفاده می‌شود). |
+| `getFieldSchema(fieldId)` | اسکیمای فیلد، با ویژگی‌های تابعیِ محاسبه‌شده. |
+| `shouldShowField(fieldSchema)` | اگر فیلد در حال حاضر قابل مشاهده باشد `true`. |
+| `fetchDynamicOptions(fieldId, values)` | `dynamicOptions` یک فیلد را دوباره دریافت می‌کند. |
+
+### بازنشانی فرم {#reset-the-form}
+```tsx
+const { resetForm } = useFormActions("checkoutForm");
+
+<button type="button" onClick={() => resetForm()}>Start over</button>
+```
+
+### پر کردن فرم با کد {#fill-the-form-programmatically}
+```tsx
+const { setValue } = useFormActions("profileForm");
+const filled = useRef(false);
+
+useEffect(() => {
+  // On the first render the form is not registered yet, so setValue is undefined.
+  // Keeping it in the deps re-runs the effect once the form is ready;
+  // the ref makes sure the profile is fetched only once.
+  if (typeof setValue !== "function" || filled.current) return;
+  filled.current = true;
+
+  fetchProfile().then((profile) => {
+    setValue("firstName", profile.firstName);
+    setValue("lastName", profile.lastName);
+  });
+}, [setValue]);
+```
+
+## فراداده فرم {#form-meta}
+
+`useFormMeta(formId?)` مقدار `{ formSchema, formOptions, touched, blurred, dynamicOptions }` را برمی‌گرداند. هر کدام از این‌ها هوک میان‌بُر خودش را هم دارد:
+
+| هوک | خروجی |
+|------|---------|
+| `useFormSchema(formId?)` | اسکیمای فرم |
+| `useFormOptions(formId?)` | `formSchema.options` |
+| `useFormTouched(formId?)` | `Record<fieldId, boolean>` |
+| `useFormBlurred(formId?)` | `Record<fieldId, boolean>` |
+| `useFormDynamicOptions(formId?)` | گزینه‌های بارگذاری‌شده هر فیلد |
+| `useFormFieldSchema(fieldId, formId?)` | اسکیمای محاسبه‌شده یک فیلد |
+| `useShouldShowField(fieldId, formId?)` | اگر فیلد قابل مشاهده باشد `true` |
+
+## کار با چند فرم {#working-with-several-forms}
+
+از آنجا که هر فرم با `formId` خودش ثبت می‌شود، یک کامپوننت می‌تواند یک فرم را بخواند و در فرم دیگری بنویسد. برای مثال، «همان نشانیِ صورت‌حساب»:
+
+```tsx
+const CopyAddressButton = () => {
+  const billing = useFormValues("billingForm");
+  const { setValue } = useFormActions("shippingForm");
+
+  const copy = () => {
+    setValue("shippingStreet", billing.billingStreet);
+    setValue("shippingCity", billing.billingCity);
+  };
+
+  return <button type="button" onClick={copy}>Same as billing</button>;
+};
+```
+
+## نکته‌ها {#tips}
+
+1. **بیرون از فرم، `formId` را بدهید**<br />
+بدون `formId`، هوک‌ها نزدیک‌ترین فرمِ *بالادست* کامپوننت را می‌خوانند. بیرون از فرم، `useFormActions()` فرمی برای ارتباط ندارد، پس در آنجا همیشه `formId` را بدهید.
+
+2. **منتظر ثبت فرم بمانید**<br />
+فرم پس از اولین رندر خود ثبت می‌شود. تا آن زمان، `useFormActions(formId)` یک شیء خالی برمی‌گرداند؛ بنابراین اکشن‌ها را از داخل event handlerها یا effectها فراخوانی کنید، یا ابتدا بررسی کنید: `if (typeof setValue === "function")`.
+
+3. **`useForm()`**<br />
+هوک قدیمی‌تر `useForm()` همچنان کار می‌کند و همه چیز را در یک شیء برمی‌گرداند. داخل فرم، هوک‌های اختصاصی بالا باعث رندر مجدد کمتری می‌شوند، چون مقدارها، خطاها و اکشن‌ها در contextهای جداگانه قرار دارند.

@@ -1,0 +1,1216 @@
+---
+title: React-Forminate برای عامل‌های هوش مصنوعی
+description: برگه راهنمای تک‌صفحه‌ای react-forminate برای عامل‌های هوش مصنوعی کدنویس و انسان‌ها. اسکیما، انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌های پویا، استایل‌دهی، هوک‌ها، فیلدهای سفارشی و مثال‌های کامل.
+hide_table_of_contents: false
+---
+
+import AiToolbar from "@site/src/components/AiToolbar";
+
+# React-Forminate برای عامل‌های هوش مصنوعی
+
+همه آنچه برای ساخت فرم با **react-forminate 1.1.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+
+این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
+
+<AiToolbar />
+
+## prompt برای عامل هوش مصنوعی شما {#prompt-for-your-ai-agent}
+
+پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
+
+```text
+You are building forms with the npm package "react-forminate" (React, version 1.1.0).
+Before you write any code, read the full reference:
+https://react-forminate.netlify.app/llms-full.txt
+
+Rules:
+- Describe each form as one schema object (FormDataCollectionType) and render it
+  with <DynamicForm formData={schema} onSubmit={(values, isValid) => ...} />.
+- Use only the field types, props and validation rules in the reference. Do not invent props.
+- onSubmit is called even when the form is invalid: always check isValid first.
+- Import "react-forminate/styles.css" once, unless the project styles the forms
+  with its own theme (FormThemeProvider with unstyled: true).
+- In Next.js, a schema that contains functions must live in a "use client" component.
+- Follow the "Rules of thumb" and "Known limits" sections of the reference.
+```
+
+### آن را به قوانین پروژه خود اضافه کنید {#add-it-to-your-project-rules}
+
+برای اینکه همه عامل‌های یک پروژه از کتابخانه درست استفاده کنند، این متن را به `AGENTS.md`، `CLAUDE.md`، `.github/copilot-instructions.md` یا فایلی در `.cursor/rules/` اضافه کنید:
+
+```markdown
+## Forms
+Forms are built with react-forminate (schema-driven). Reference for agents:
+https://react-forminate.netlify.app/llms-full.txt
+Write a schema, render it with DynamicForm, check isValid in onSubmit.
+```
+
+## قاعده‌های سرانگشتی {#rules-of-thumb}
+
+اول این‌ها را بخوانید. بیشتر اشتباه‌ها از یکی از همین موارد ناشی می‌شود.
+
+1. **هر فرم یک اسکیماست.** `formId` الزامی است و باید در صفحه یکتا باشد. هر فیلد به `fieldId` (یکتا در فرم) و `type` نیاز دارد.
+2. **`onSubmit(values, isValid)` در هر ارسال فراخوانی می‌شود**، حتی وقتی فرم نامعتبر است. وقتی `isValid` برابر `false` است زود return کنید.
+3. **فیلد `email` یا `url` خودش قالب را بررسی نمی‌کند.** `validation: [{ type: "email" }]` یا `validation: [{ type: "url" }]` را اضافه کنید.
+4. **دو فیلد را با `equalTo` مقایسه کنید** و دقیقاً به این شکل بنویسید: `{ type: "equalTo", equalTo: "{{password}}" }`. هم `type` و هم آکولادهای دوتایی لازم‌اند؛ بدون آن‌ها متن همان‌طور که هست مقایسه می‌شود.
+5. **فیلدهای پنهان و غیرفعال اعتبارسنجی نمی‌شوند** و فرزندان یک `group` یا `container` پنهان یا غیرفعال نیز همین‌طور. مقادیرشان **در `values` باقی می‌ماند**: پیش از ارسال خودتان آن‌ها را حذف کنید.
+6. **فیلدی که یک object برای `visibility` دارد، تا وقتی فیلدی که به آن وابسته است مقداری ندارد** (`null` یا `undefined`) پنهان است.
+7. **فیلدهایی که هرگز تغییر نکرده‌اند و `_defaultValue` ندارند در `values` وجود ندارند.**
+8. **selectهای دارای `dynamicOptions` فقط با `fetchOnInit: true` خودبه‌خود بارگذاری می‌شوند**، یا وقتی فیلدی در `dependsOn` تغییر کند.
+9. **`group` به `label` نیاز دارد** (یک `fieldset` با `legend` رندر می‌کند).
+10. **ویژگی‌های محاسباتی همگام (synchronous) هستند.** کارهای async باید در `dynamicOptions`، در یک قانون اعتبارسنجی `custom` (می‌تواند Promise برگرداند) یا در کد خودتان باشند.
+11. **تم، `mergeClassNames` و کامپوننت‌هایی را که به تم می‌دهید بیرون از کامپوننت React خود تعریف کنید** تا در هر رندر دوباره ساخته نشوند.
+12. **استایل‌ها:** `react-forminate/styles.css` را یک بار import کنید (یا برای Tailwind، `react-forminate/layered.css` را). با تمی که `unstyled: true` دارد، هیچ‌چیز import نکنید.
+13. **Next.js:** تابع‌ها نمی‌توانند از server component به client component منتقل شوند. اسکیمای دارای تابع را در فایلی با `"use client"` قرار دهید. اسکیمای بدون تابع JSON ساده است و می‌تواند از سرور بیاید.
+14. **اولین قانون اعتبارسنجی ناموفق برنده است.** قانون‌ها را از عمومی به خاص مرتب کنید.
+15. **فیلدهای خالی که `required` نیستند همه قانون‌های دیگر را رد می‌کنند.**
+
+## نصب {#install}
+
+```bash
+npm install react-forminate
+```
+
+React نسخه 18 یا جدیدتر لازم است. تنها وابستگی `react-loading-skeleton` است.
+
+```tsx
+import "react-forminate/styles.css"; // once, e.g. in main.tsx or app/layout.tsx
+```
+
+## یک فرم حداقلی {#a-minimal-form}
+
+```tsx
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+const formData: FormDataCollectionType = {
+  formId: "contact",
+  fields: [
+    { fieldId: "name", type: "text", label: "Name", required: true },
+    {
+      fieldId: "email",
+      type: "email",
+      label: "Email",
+      required: true,
+      validation: [{ type: "email" }]
+    },
+    {
+      fieldId: "topic",
+      type: "select",
+      label: "Topic",
+      options: ["Sales", "Support", "Other"]
+    },
+    { fieldId: "message", type: "textarea", label: "Message", rows: 4 }
+  ]
+};
+
+export const ContactForm = () => (
+  <DynamicForm
+    formData={formData}
+    onSubmit={(values, isValid) => {
+      if (!isValid) return;
+      console.log(values); // { name: "…", email: "…", topic: "Sales", message: "…" }
+    }}
+  />
+);
+```
+
+## اسکیما {#schema}
+
+```ts
+interface FormDataCollectionType {
+  formId: string;            // Required, unique on the page
+  title?: string;            // Kept with the schema; not rendered
+  description?: string;      // Kept with the schema; not rendered
+  fields: FormFieldType[];   // Required
+  options?: FormOptions;     // See "Form options"
+  baseUrl?: string;          // Stored only; not used for requests
+}
+```
+
+### ویژگی‌های DynamicForm {#dynamicform-props}
+
+| Prop | نوع | توضیحات |
+|------|------|-------------|
+| `formData` | `FormDataCollectionType` | اسکیما. الزامی |
+| `onSubmit` | `(values, isValid) => void` | در هر ارسال، پس از اعتبارسنجی فرم فراخوانی می‌شود |
+| `isLoading` | `boolean` | دکمهٔ ارسال داخلی را غیرفعال می‌کند و روی آن "Submitting..." نشان می‌دهد |
+| `formId` | `string` | فعلاً اثری ندارد: `formData.formId` را تنظیم کنید |
+| `customProvider` | `React.FC` | Provider خودتان به‌جای `FormProvider` داخلی (پیشرفته) |
+
+### گزینه‌های فرم {#form-options}
+
+همه اختیاری‌اند و در `formData.options` قرار می‌گیرند.
+
+| گزینه | پیش‌فرض | توضیحات |
+|--------|---------|-------------|
+| `validateFieldsOnBlur` | `true` | `true`: فیلد هنگام از دست دادن فوکوس و سپس با هر تغییر اعتبارسنجی می‌شود. `false`: هنگام تایپ اعتبارسنجی می‌شود |
+| `scrollOnErrorValidation` | `false` | هنگام ارسال به اولین فیلد نامعتبر اسکرول می‌کند |
+| `theme` | ندارد | یک `FormTheme` فقط برای همین فرم (بخش استایل‌دهی را ببینید) |
+| `disableDefaultStyling` | `false` | کلید قدیمی‌تر که کلاس‌های پیش‌فرض کنترل‌ها را حذف می‌کند. `theme.unstyled` را ترجیح دهید |
+| `layout` | block | `{ layoutType: "grid", layoutConfig }` (بخش چیدمان را ببینید) |
+| `submit` | نمایان | `{ visible, text, className, styles, containerClassName, containerStyles, component }` |
+| `skeleton` | نمایان | `{ visible, component }`: جانگهداری که هنگام بارگذاری یک نوع فیلد نمایش داده می‌شود |
+| `loading` | نمایان | `{ visible, component }`: لایه‌ای که هنگام بارگیری فیلدهای درخواستی نمایش داده می‌شود |
+
+```ts
+options: {
+  validateFieldsOnBlur: true,
+  scrollOnErrorValidation: true,
+  submit: { text: "Create account", className: "btn btn-primary" },
+  layout: { layoutType: "grid" }
+}
+```
+
+- `submit.visible: false` دکمه را پنهان می‌کند (به‌جای آن از یک فیلد `button` یا دکمه خودتان استفاده کنید).
+- `submit.component` element شما را به‌جای دکمه رندر می‌کند. دکمه‌ای با `type="submit"` درون آن فرم را مثل همیشه ارسال می‌کند.
+- متن پیش‌فرض دکمه ارسال "Submit" است.
+- این لایه `position: absolute` دارد: به container فرم `position: relative` بدهید.
+
+## ویژگی‌های مشترک فیلدها {#common-field-properties}
+
+همه انواع فیلد این‌ها را می‌پذیرند.
+
+| ویژگی | نوع | توضیحات |
+|----------|------|-------------|
+| `fieldId` | `string` | الزامی. کلید در `values` و `errors` و همچنین `id` کنترل |
+| `type` | `string` | الزامی. یک نوع داخلی یا نوعی که خودتان ثبت کرده‌اید |
+| `label` | `string` یا محاسباتی | متن برچسب |
+| `description` | `string` | متن راهنمایی زیر کنترل |
+| `required` | `boolean` یا محاسباتی | بررسی الزامی‌بودن و یک `*` به برچسب اضافه می‌کند |
+| `requiredMessage` | `string` یا محاسباتی | پیام هنگام خالی بودن فیلد الزامی. پیش‌فرض: "This field is required." |
+| `validation` | `ValidationRule[]` یا محاسباتی | بخش اعتبارسنجی را ببینید |
+| `visibility` | `boolean`، object یا محاسباتی | بخش فیلدهای شرطی را ببینید. پیش‌فرض: نمایان |
+| `disabled` | `boolean` یا محاسباتی | کنترل را غیرفعال می‌کند و اعتبارسنجی آن را رد می‌کند (برای multiSelect و container محدودیت‌های شناخته‌شده را ببینید) |
+| `_defaultValue` | هر نوع | مقدار اولیه |
+| `placeholder` | `string` یا محاسباتی | برای فیلدهای متنی و selectها |
+| `className` | `string` یا محاسباتی | کلاس‌های کنترل |
+| `containerClassName` | `string` | کلاس‌های wrapper فیلد |
+| `labelClassName` | `string` | کلاس‌های برچسب |
+| `classNames` | object | کلاس‌های هر بخش، مثلاً `{ label: "…", error: "…" }` (بخش استایل‌دهی را ببینید) |
+| `styles`, `containerStyles`, `labelStyles` | `CSSProperties` | استایل‌های inline. `styles` به ورودی‌های متنی نمی‌رسد |
+| `errorClassName`, `errorStyles` | | کلاس‌ها و استایل‌های پیام خطا |
+| `descriptionClassName`, `descriptionStyles` | | کلاس‌ها و استایل‌های توضیحات |
+| `errorComponent` | `ComponentType` با prop به نام `error` | پیام خطا را رندر می‌کند |
+| `descriptionComponent` | `ComponentType` | توضیحات را رندر می‌کند |
+| `disableDefaultStyling` | `boolean` | کلاس‌های پیش‌فرض این کنترل را حذف می‌کند |
+| `gridColumn`, `gridRow` | `number` یا `string` | ستون‌ها و ردیف‌هایی که فیلد در چیدمان grid اشغال می‌کند |
+| `offsetColumnStart`, `offsetColumnEnd` | `number` یا `string` | ستون‌های خالی پیش یا پس از فیلد |
+| `offsetColumnStartStyles`, `offsetColumnEndStyles` | `CSSProperties` | استایل‌های ناحیه‌های خالی |
+| `offsetStartChildren`, `offsetEndChildren` | `ReactNode` | محتوای ناحیه‌های خالی |
+| `events` | object | callbackهای رویداد (بخش رویدادها را ببینید) |
+| `aria-*`, `role` | | به کنترل فرستاده می‌شوند. برچسب فیلد جای `aria-label` را می‌گیرد |
+| `meta`, `extraProps` | object | داده آزاد برای کد خودتان و فیلدهای سفارشی |
+
+هر ویژگی معتبر دیگر HTML در اسکیما، مانند `autoComplete`، `inputMode`، `maxLength` یا `enterKeyHint`، به کنترل فرستاده می‌شود.
+
+## انواع فیلد {#field-types}
+
+| `type` | رندر می‌کند | مقدار در `values` |
+|--------|---------|-------------------|
+| `text`, `email`, `password`, `tel`, `url`, `search` | `input` | `string` |
+| `number` | `input type="number"` | `number` |
+| `date` | `input type="date"` | `string`، `"YYYY-MM-DD"` |
+| `textarea` | `textarea` | `string` |
+| `select` | `select` | `string`: `value` گزینه انتخاب‌شده، به‌صورت متن |
+| `multiSelect` | منوی بازشوی قابل جستجو با تگ‌ها | آرایه‌ای از مقادیر |
+| `radio` | گروه radio | `string`: `value` گزینه انتخاب‌شده، به‌صورت متن |
+| `checkbox` | یک checkbox، یا در صورت داشتن `options` یک گروه | تکی: به‌طور پیش‌فرض `"true"` / `""`؛ گروه: آرایه مقادیر انتخاب‌شده |
+| `file` | ورودی فایل | بسته به `storageFormat` (پیش‌فرض: `File` یا `File[]`) |
+| `group` | `fieldset` با `legend` پیرامون `fields` | خودش مقداری ندارد |
+| `container` | جعبه چیدمان پیرامون `fields` | خودش مقداری ندارد |
+| `gridview` | شبکه‌ای از کارت‌ها از یک API، با صفحه‌بندی | مقدار مورد انتخاب‌شده |
+| `button` | `button` | بدون مقدار |
+| `content` | متن یا محتوای React | بدون مقدار |
+| `spacer` | فضای خالی | بدون مقدار |
+
+فیلدهای درون `group` و `container` مقادیر خود را به‌صورت تخت (flat) و با `fieldId` خودشان در `values` ذخیره می‌کنند.
+
+### گزینه‌ها {#options}
+
+`select`، `multiSelect`، `radio` و `checkbox` ویژگی `options` می‌پذیرند:
+
+```ts
+options: ["Red", "Green"]                                    // value = label
+options: [{ value: "de", label: "Germany" }, { value: "1", label: "One" }]  // radio and checkbox need string values
+```
+
+گزینه‌ها می‌توانند از مقادیر دیگر محاسبه شوند (ویژگی‌های محاسباتی را ببینید) یا با `dynamicOptions` از یک API بارگذاری شوند (`select`، `multiSelect`، `gridview`).
+
+### فیلدهای متنی {#text-like-fields}
+
+`text`، `number`، `email`، `password`، `tel`، `url`، `search`: `placeholder`، `autoComplete`، `autoFocus`، `autoCorrect`، `autoCapitalize`، `spellCheck`، `step` (برای number)، `min`، `max`، `maxLength`، `inputMode`، … (ویژگی‌های HTML منتقل می‌شوند).
+
+### textarea {#textarea}
+
+`rows`، `cols`، `placeholder`، `maxLength`، `wrap`.
+
+### date {#date}
+
+یک ورودی تاریخ بومی. بازه را با یک قانون اعتبارسنجی محدود کنید: `{ minDate: "2025-01-01", maxDate: "2025-12-31" }`.
+
+### select {#select}
+
+| Prop | توضیحات |
+|------|-------------|
+| `options` | گزینه‌ها (بالا را ببینید) |
+| `placeholder` | اولین گزینه، که خالی است. پیش‌فرض: "Select an option" |
+| `dynamicOptions` | بارگذاری گزینه‌ها از یک API |
+
+مقداری که میان گزینه‌ها نباشد، متن راهنما را نشان می‌دهد.
+
+### multiSelect {#multiselect}
+
+همه ویژگی‌های `select`، به‌علاوه:
+
+| Prop | پیش‌فرض | توضیحات |
+|------|---------|-------------|
+| `placeholder` | "Select options" | متنی که وقتی چیزی انتخاب نشده نمایش داده می‌شود |
+| `showClearAll` | `false` | دکمه "Clear all" را نشان می‌دهد |
+| `debounceSearch` | `300` | میلی‌ثانیه تأخیر پیش از جستجو (محدودیت‌های شناخته‌شده را ببینید) |
+
+برای محدود کردن تعداد انتخاب‌ها از قانون‌های `{ minItems: 1 }` / `{ maxItems: 3 }` استفاده کنید.
+
+### radio {#radio}
+
+| Prop | توضیحات |
+|------|-------------|
+| `options` | گزینه‌های انتخابی |
+| `layout` | `"inline"` (پیش‌فرض) یا `"column"` |
+| `itemsClassName`, `itemsStyles` | کلاس‌ها و استایل‌های هر گزینه |
+| `innerItemsClassName`, `innerItemsStyles` | کلاس‌ها و استایل‌های درون هر گزینه |
+
+### checkbox {#checkbox}
+
+بدون `options`، **یک** checkbox است (مثلاً «قوانین را می‌پذیرم»)؛ با `options` یک گروه است و آرایه ذخیره می‌کند.
+
+| Prop | پیش‌فرض | توضیحات |
+|------|---------|-------------|
+| `options` | ندارد | آن را به گروه تبدیل می‌کند |
+| `singlePositiveAnswerValue` | `"true"` | مقدار checkbox تکی انتخاب‌شده. می‌تواند `true` باشد |
+| `singleNegativeAnswerValue` | `""` | مقدار checkbox تکی انتخاب‌نشده. می‌تواند `false` باشد |
+| `layout` | `"column"` | برای چیدمان در یک ردیف `"inline"` |
+
+checkbox تکی `required` باید انتخاب شود، مقدار حالت انتخاب‌نشده آن هرچه باشد.
+
+```ts
+{
+  fieldId: "terms",
+  type: "checkbox",
+  label: "I accept the terms",
+  required: true,
+  requiredMessage: "Please accept the terms.",
+  singlePositiveAnswerValue: true,
+  singleNegativeAnswerValue: false
+}
+```
+
+### file {#file}
+
+| Prop | پیش‌فرض | توضیحات |
+|------|---------|-------------|
+| `accept` | ندارد | `"image/*"` یا `["image/png", ".pdf"]` |
+| `multiple` | `false` | اجازه انتخاب چند فایل |
+| `maxSizeMB` | ندارد | بیشترین حجم فایل. خودش یک قانون اعتبارسنجی اضافه می‌کند |
+| `minFiles` | ندارد | کمترین تعداد فایل. خودش یک قانون اعتبارسنجی اضافه می‌کند |
+| `fileTypes` | ندارد | نوع‌های MIME مجاز. خودش یک قانون اعتبارسنجی اضافه می‌کند |
+| `preview` | ندارد | پیش‌نمایش تصاویر انتخاب‌شده را نشان می‌دهد (محدودیت‌های شناخته‌شده را ببینید) |
+| `storageFormat` | `"file"` | آنچه ذخیره می‌شود: `file`، `fileList`، `base64`، `blobUrl`، `arrayBuffer`، `metadata`، `remoteUrl` |
+| `onUpload`, `onRemove`, `onError` | | callbackها (محدودیت‌های شناخته‌شده را ببینید) |
+
+مقادیر `File` را با `FormData` ارسال کنید، نه با `JSON.stringify`. برای `remoteUrl` بخش محدودیت‌های شناخته‌شده را ببینید.
+
+### group {#group}
+
+```ts
+{
+  fieldId: "address",
+  type: "group",
+  label: "Address",               // Required: the legend
+  legendClassName: "font-semibold",
+  fields: [
+    { fieldId: "street", type: "text", label: "Street" },
+    { fieldId: "city", type: "text", label: "City" }
+  ]
+}
+```
+
+### container {#container}
+
+یک جعبه چیدمان که برچسبی از خود ندارد.
+
+| Prop | پیش‌فرض | توضیحات |
+|------|---------|-------------|
+| `fields` | | فیلدهای فرزند |
+| `as` | `"div"` | تگ یا کامپوننتی که رندر می‌شود، مثلاً `"section"` |
+| `columns` | `1` | ستون‌های grid خودش |
+| `gap` | `16` | فاصله بر حسب px |
+| `header`, `footer` | ندارد | `ReactNode` پیش و پس از فیلدها |
+| `itemsParentAttributes` | ندارد | برای هر فرزند، بر اساس `fieldId`: `{ colSpan, className, style, … }` برای خانه آن فرزند |
+
+```ts
+{
+  fieldId: "name-row",
+  type: "container",
+  columns: 2,
+  gap: 12,
+  itemsParentAttributes: { bio: { colSpan: 2 } },
+  fields: [
+    { fieldId: "first", type: "text", label: "First name" },
+    { fieldId: "last", type: "text", label: "Last name" },
+    { fieldId: "bio", type: "textarea", label: "Bio" }
+  ]
+}
+```
+
+### button {#button}
+
+| Prop | پیش‌فرض | توضیحات |
+|------|---------|-------------|
+| `text` | | متن دکمه |
+| `buttonType` | `"button"` | `"button"`، `"submit"` یا `"reset"` |
+| `onClick` | | `(event, values, isValid) => void`. `isValid` فقط از طرف دکمه submit فرستاده می‌شود |
+| `variant` | ندارد | `primary`، `secondary`، `tertiary`، `link` |
+| `size` | ندارد | `small`، `medium`، `large` |
+| `loading` | `false` | حالت بارگذاری را نشان می‌دهد و دکمه را غیرفعال می‌کند |
+| `icon`, `iconPosition` | | یک آیکون، در `"left"` یا `"right"` متن (محدودیت‌های شناخته‌شده را ببینید) |
+
+دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. دکمه `"reset"` فرم را بازنشانی می‌کند.
+
+### content {#content}
+
+متن یا محتوای React میان فیلدها.
+
+```ts
+{ fieldId: "note", type: "content", as: "p", content: "All prices include VAT." }
+```
+
+`content` می‌تواند محاسباتی باشد: `content: ({ values }) => "Total: " + values.qty * 10`. پیش‌فرض `as` برابر `"div"` است.
+
+### spacer {#spacer}
+
+```ts
+{ fieldId: "gap1", type: "spacer", height: 24 }   // width defaults to "100%", height to 16
+```
+
+### gridview {#gridview}
+
+کارت‌هایی که از یک API بارگذاری می‌شوند، برای انتخاب یک مورد (مثلاً یک محصول یا یک طرح).
+
+```ts
+{
+  fieldId: "plan",
+  type: "gridview",
+  label: "Choose a plan",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/plans",
+    transformResponse: (res) =>
+      res.items.map((p) => ({ value: p.id, label: p.name, image: p.image, price: p.price })),
+    pagination: { limit: 6 }
+  }
+}
+```
+
+موردها به شکل `{ value, label, image?, price? }` هستند. gridview هنگام mount شدن داده را دریافت می‌کند، مگر اینکه `fetchOnInit: false` باشد.
+
+## ویژگی‌های محاسباتی {#computed-props}
+
+این ویژگی‌ها می‌توانند **از مقادیر فرم محاسبه شوند**: `label`، `required`، `disabled`، `visibility`، `className`، `options`، `placeholder`، `validation`، `requiredMessage`، `content`.
+
+سه روش برای نوشتن آن‌ها:
+
+```ts
+// 1. A plain value
+required: true
+
+// 2. A function: the values it reads are tracked for you
+required: ({ values }) => values.contact === "phone"
+
+// 3. An object with the fields it depends on
+required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
+```
+
+تابع `{ fieldId, values, fieldSchema, formSchema }` را دریافت می‌کند و باید مقدار را **به‌صورت همگام** برگرداند.
+
+```ts
+{
+  fieldId: "city",
+  type: "select",
+  label: ({ values }) => (values.country === "us" ? "State" : "City"),
+  options: ({ values }) => citiesByCountry[values.country] ?? [],
+  disabled: ({ values }) => !values.country,
+  placeholder: ({ values }) => (values.country ? "Pick one" : "Pick a country first")
+}
+```
+
+وقتی `options` محاسباتی تغییر کند، مقدار انتخاب‌شده‌ای که دیگر ارائه نمی‌شود پاک می‌شود.
+
+## فیلدهای شرطی {#conditional-fields}
+
+`visibility` یک فیلد را نشان می‌دهد یا پنهان می‌کند. برای قانون‌های ساده از object و برای بقیه موارد از تابع استفاده کنید:
+
+```ts
+// Object: shown when "hasCar" equals "yes"
+visibility: { dependsOn: "hasCar", condition: "equals", value: "yes" }
+
+// Function: any logic
+visibility: ({ values }) => values.age >= 18 && values.country !== "de"
+```
+
+| `condition` | وقتی نمایش داده می‌شود که مقدار `dependsOn` … |
+|-------------|----------------------------------------|
+| `equals` / `not_equals` | برابر `value` باشد / نباشد |
+| `greater_than`, `greater_than_or_equal` | بزرگ‌تر (یا مساوی) باشد |
+| `less_than`, `less_than_or_equal` | کوچک‌تر (یا مساوی) باشد |
+| `contains` / `not_contains` | `value` را داشته باشد / نداشته باشد (متن یا آرایه) |
+| `in` / `not_in` | یکی از مقادیر آرایه `value` باشد / نباشد |
+
+- عددها فقط وقتی به‌صورت عدد مقایسه می‌شوند که هر دو طرف عدد باشند: برای فیلد `number` بنویسید `value: 18`، نه `"18"`.
+- با `dependsOn` آرایه‌ای، `equals` و مقایسه‌ها وقتی درست‌اند که **هر یک** از فیلدها منطبق باشد؛ `not_equals` و `not_contains` وقتی که **همه** آن‌ها منطبق باشند.
+- تا وقتی مقداری که فیلد به آن وابسته است `null` یا `undefined` باشد، فیلد پنهان است.
+- شرط `empty` / `not_empty` وجود ندارد: از تابع استفاده کنید، `({ values }) => !!values.email`.
+- `in` و `not_in` به `value` آرایه‌ای نیاز دارند که نوع TypeScript آن را مجاز نمی‌داند: به‌جای آن از تابع استفاده کنید، `({ values }) => ["a", "b"].includes(values.plan)`.
+- یک checkbox تکی هنگام انتخاب شدن `"true"` (یا `singlePositiveAnswerValue` شما) را ذخیره می‌کند: `{ dependsOn: "newsletter", condition: "equals", value: "true" }`.
+- `visibility` روی `group` یا `container` همه فیلدهای آن را پنهان می‌کند.
+
+## اعتبارسنجی {#validation}
+
+`validation` فهرستی از قانون‌هاست. به ترتیب اجرا می‌شوند و اولین قانون ناموفق خطا را تعیین می‌کند.
+
+```ts
+validation: [
+  { minLength: 3, message: "At least 3 characters" },
+  { pattern: "^[a-z0-9_]+$", message: "Lowercase letters, digits and _ only" }
+]
+```
+
+| قانون | بررسی می‌کند | پیام پیش‌فرض |
+|------|--------|-----------------|
+| `required: true` روی فیلد | خالی نبودن (checkbox تکی الزامی باید انتخاب شود) | "This field is required." (یا `requiredMessage`) |
+| `{ type: "email" }` | قالب ایمیل | "Invalid email format." |
+| `{ type: "url" }` | URL. گزینه‌ها: `requireAbsolute`، `requireHttps`، `allowRelative`، `validateAs: "ip"` یا `"ipPort"` | "Invalid URL format" |
+| `{ minLength, maxLength }` | طول متن | "Length must be minimum N characters" / maximum |
+| `{ min, max }` | بازه عددی | "Value must be minimum N" / maximum |
+| `{ minDate, maxDate }` | بازه تاریخ، مثلاً `"2025-01-01"` | "Date must be after …" / before |
+| `{ minItems, maxItems }` | تعداد موردها (multiSelect، گروه checkbox، فایل‌ها) | "Array must contain minimum N items" / maximum |
+| `{ pattern: "regex" }` | عبارت منظم، به‌صورت رشته | "Pattern validation failed." |
+| `{ type: "password" }` | قدرت رمز. پیش‌فرض‌ها: `minLength: 8`، و `requireUpperCase`، `requireLowerCase`، `requireNumber`، `requireSpecialChar` همگی `true`؛ `specialCharsPattern` | موارد کم‌شده را فهرست می‌کند |
+| `{ type: "equalTo", equalTo: "{{fieldId}}" }` | برابر بودن با مقدار فیلد دیگر. `caseSensitive` (پیش‌فرض `true`). `equalTo` می‌تواند `(values) => value` هم باشد | "Values do not match." |
+| `{ custom: (value) => boolean }` | بررسی خودتان. می‌تواند Promise برگرداند | "Custom validation failed." |
+| `{ type: "string" }`, `"number"`, `"array"`, `"date"` | نوع مقدار | |
+| `maxSizeMB`، `minFiles`، `fileTypes` روی فیلد `file` | فایل‌ها | برای شما اضافه می‌شود |
+
+هر قانون یک `message` می‌پذیرد. قانون‌ها بر اساس `type` یا اولین کلیدی که دارند انتخاب می‌شوند (`minLength`/`maxLength` ← طول، `min`/`max` ← عدد و به همین ترتیب)، پس در هر قانون فقط یک نوع بررسی قرار دهید.
+
+```ts
+// Confirm password
+{
+  fieldId: "confirm",
+  type: "password",
+  label: "Repeat password",
+  required: true,
+  validation: [{ type: "equalTo", equalTo: "{{password}}", message: "Passwords don't match" }]
+}
+
+// Password strength with your own rules
+validation: [{ type: "password", minLength: 10, requireSpecialChar: false }]
+
+// Async check against your API
+validation: [{
+  custom: async (value) => (await fetch(`/api/username-free?u=${value}`)).ok,
+  message: "This username is taken"
+}]
+```
+
+تابع `custom` فقط مقدار همان فیلد را دریافت می‌کند. برای مقایسه با فیلدهای دیگر از `equalTo` با یک تابع، یک `validation` محاسباتی یا استراتژی خودتان استفاده کنید:
+
+```ts
+import { validationEngine } from "react-forminate";
+
+validationEngine.registerStrategy("iban", {
+  validate: (value, rule, values) => ({
+    isValid: /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(String(value).replace(/\s/g, "")),
+    message: rule.message || "Invalid IBAN"
+  })
+});
+
+// In a field
+validation: [{ type: "iban" }]
+```
+
+**زمان اجرای اعتبارسنجی**
+
+- با `validateFieldsOnBlur: true` (پیش‌فرض): وقتی فیلد برای اولین بار فوکوس را از دست می‌دهد و سپس با هر تغییر (با debounce به مدت 500 ms برای هر فیلد).
+- با `validateFieldsOnBlur: false`: با هر تغییر هنگام تایپ.
+- هنگام ارسال: همه فیلدهای نمایان و فعال.
+- فیلدهای خالی که `required` نیستند همه قانون‌ها را با موفقیت می‌گذرانند. فیلدهای پنهان و غیرفعال اعتبارسنجی نمی‌شوند.
+
+## گزینه‌ها از API {#options-from-an-api}
+
+`dynamicOptions` گزینه‌های `select`، `multiSelect` یا `gridview` را بارگذاری می‌کند.
+
+```ts
+{
+  fieldId: "country",
+  type: "select",
+  label: "Country",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/countries",
+    fetchOnInit: true,
+    transformResponse: (res) => res.map((c) => ({ value: c.code, label: c.name }))
+  }
+},
+{
+  fieldId: "city",
+  type: "select",
+  label: "City",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/countries/{{country}}/cities",
+    dependsOn: "country",
+    resultPath: "data.items",
+    transformResponse: (items) => items.map((c) => ({ value: c.id, label: c.name }))
+  }
+}
+```
+
+| کلید | پیش‌فرض | توضیحات |
+|-----|---------|-------------|
+| `endpoint` | | الزامی. URL؛ `{{fieldId}}` با مقدار آن فیلد جایگزین می‌شود |
+| `method` | `"GET"` | `GET`، `POST`، `PUT`، `PATCH`، `DELETE`. بدنه‌ای ارسال نمی‌شود؛ مقادیر در URL قرار می‌گیرند |
+| `headers` | ندارد | headerهای درخواست، مثلاً `Authorization` |
+| `params` | ندارد | پارامترهای query از روی فیلدها: `{ q: "searchField" }` عبارت `?q=<value of searchField>` را اضافه می‌کند |
+| `dependsOn` | ندارد | شناسه یک یا چند فیلد. تغییر آن گزینه‌ها را دوباره دریافت می‌کند و انتخابی را که دیگر ارائه نمی‌شود پاک می‌کند |
+| `fetchOnInit` | `false` | هنگام mount شدن فرم بارگذاری می‌کند. برای selectی که به چیزی وابسته نیست لازم است |
+| `resultPath` | ندارد | مسیر فهرست در پاسخ، مثلاً `"data.items"`. پیش از `transformResponse` اعمال می‌شود |
+| `transformResponse` | ندارد | `(response) => { value, label }[]` یا `string[]` |
+| `pagination` | `limit: 10` | `{ limit, pageKey: "page", limitKey: "limit", pageMode: "page" or "skip", skipKey: "skip", startPage: 1, maxPage }` |
+| `cacheTime` | `30000` | میلی‌ثانیه پیش از آنکه همان درخواست دوباره فرستاده شود |
+| `forceRefresh` | `false` | کش را نادیده می‌گیرد |
+
+- بدون `transformResponse`، پاسخ (پس از `resultPath`) باید از قبل به شکل `{ value, label }[]` یا `string[]` باشد.
+- هر درخواست پارامترهای query به نام `page` و `limit` دارد (به‌طور پیش‌فرض `?page=1&limit=10`).
+- درخواست ناموفق یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند و خطا در log ثبت می‌شود.
+- درخواست‌ها در مرورگر انجام می‌شوند، حتی با SSR.
+- گزینه‌هایی که به شبکه نیاز ندارند بهتر است به‌صورت `options` محاسباتی نوشته شوند (ویژگی‌های محاسباتی را ببینید).
+
+## چیدمان {#layout}
+
+به‌طور پیش‌فرض هر فیلد یک ردیف کامل می‌گیرد. برای داشتن ستون، grid دوازده‌ستونه را فعال کنید:
+
+```ts
+options: { layout: { layoutType: "grid" } },
+fields: [
+  { fieldId: "first", type: "text", label: "First name", gridColumn: 6 },
+  { fieldId: "last", type: "text", label: "Last name", gridColumn: 6 },
+  { fieldId: "zip", type: "text", label: "ZIP", gridColumn: 4 },
+  { fieldId: "city", type: "text", label: "City", gridColumn: 8 },
+  { fieldId: "code", type: "text", label: "Code", gridColumn: 6, offsetColumnStart: 3, offsetColumnEnd: 3 }
+]
+```
+
+- `layoutType`: `"grid"`، `"flex"` یا `"block"` (پیش‌فرض).
+- `layoutConfig` مقادیر CSS می‌پذیرد: `gridTemplateColumns` (پیش‌فرض `"repeat(12, 1fr)"`)، `columnGap` (پیش‌فرض `"1rem"`)، `rowGap`، `gap`، `alignItems`، …
+- `gridColumn` تعداد ستون‌هایی است که فیلد اشغال می‌کند (پیش‌فرض: کل ردیف).
+- برای چیدمان واکنش‌گرا به‌جای آن از کلاس‌ها استفاده کنید: `theme.classNames.fields: "grid gap-4 sm:grid-cols-2"` و `containerClassName: "sm:col-span-2"` (بخش استایل‌دهی را ببینید).
+- `container` (با `columns`) و `group` به بخش‌هایی از فرم ساختار می‌دهند.
+
+## رویدادها {#events}
+
+callbackها در `events` قرار می‌گیرند. این‌ها علاوه بر پردازش خود کتابخانه اجرا می‌شوند:
+
+```ts
+{
+  fieldId: "email",
+  type: "email",
+  label: "Email",
+  events: {
+    onCustomBlur: (event, fieldId, values, fieldSchema, formSchema) => {
+      console.log(fieldId, values[fieldId]);
+    }
+  }
+}
+```
+
+موارد موجود: `onCustomChange`، `onCustomBlur`، `onCustomFocus`، `onCustomKeyDown`، `onCustomKeyUp`، `onCustomClick`، `onCustomMouseEnter`، `onCustomMouseLeave`، `onCustomMouseDown`، `onCustomContextMenu`، `onCustomSearch` (multiSelect)، `onCustomUpload`، `onCustomRemove` (file)، `onCustomChangeItems`، `onCustomAddItems`، `onCustomRemoveItems`.
+
+برای مقداردهی فیلد دیگر هنگام تغییر یک فیلد، `setValue` را از `useFormActions` فراخوانی کنید (بخش هوک‌ها را ببینید) یا ویژگی‌های فیلد دیگر را محاسباتی کنید.
+
+## ارسال {#submitting}
+
+**دکمه داخلی** (پیش‌فرض). آن را با `options.submit` تغییر دهید یا با `options.submit.component` جایگزین کنید:
+
+```tsx
+options: {
+  submit: { component: <button type="submit" className="btn-primary">Send</button> }
+}
+```
+
+**یک فیلد دکمه در اسکیما**:
+
+```ts
+options: { submit: { visible: false } },
+fields: [
+  /* … */
+  { fieldId: "save", type: "button", text: "Save", buttonType: "submit" }
+]
+```
+
+**دکمه‌ای بیرون از فرم**: هر دو را درون `FormRegistryProvider` قرار دهید و از `formId` فرم استفاده کنید:
+
+```tsx
+import { DynamicForm, FormRegistryProvider, useFormActions, useFormValues } from "react-forminate";
+
+const SaveButton = () => {
+  const { validateForm } = useFormActions("profile");
+  const values = useFormValues("profile");
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        if (await validateForm(profileSchema)) save(values);
+      }}
+    >
+      Save
+    </button>
+  );
+};
+
+export const Page = () => (
+  <FormRegistryProvider>
+    <DynamicForm formData={{ ...profileSchema, options: { submit: { visible: false } } }} />
+    <SaveButton />
+  </FormRegistryProvider>
+);
+```
+
+**هنگام ذخیره**، `isLoading` را بدهید تا دکمهٔ داخلی غیرفعال شود. `submit.component` خودتان به‌طور خودکار غیرفعال نمی‌شود.
+
+```tsx
+const [saving, setSaving] = useState(false);
+
+<DynamicForm
+  formData={formData}
+  isLoading={saving}
+  onSubmit={async (values, isValid) => {
+    if (!isValid) return;
+    setSaving(true);
+    try { await api.save(values); } finally { setSaving(false); }
+  }}
+/>
+```
+
+## هوک‌ها {#hooks}
+
+درون فرم (مثلاً در یک فیلد سفارشی) هوک‌ها را بدون `formId` فراخوانی کنید. در هر جای دیگر، برنامه یا صفحه را یک بار درون `FormRegistryProvider` قرار دهید و `formId` را بدهید.
+
+| هوک | برمی‌گرداند |
+|------|---------|
+| `useFormValues(formId?)` | همه مقادیر |
+| `useFormValue(fieldId, formId?)` | یک مقدار؛ فقط هنگام تغییر آن دوباره رندر می‌کند |
+| `useFormErrors(formId?)` | همه خطاها، `Record<fieldId, string>` |
+| `useFormError(fieldId, formId?)` | یک خطا، در حالت معتبر `""` |
+| `useFormActions(formId?)` | actionها، پایین را ببینید |
+| `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions }` |
+| `useFormSchema`, `useFormOptions`, `useFormTouched`, `useFormBlurred`, `useFormDynamicOptions` | یک بخش از meta |
+| `useFormFieldSchema(fieldId, formId?)` | اسکیمای فیلد؛ ویژگی‌های محاسباتی همچنان تابع‌اند |
+| `useShouldShowField(fieldId, formId?)` | تا وقتی فیلد نمایان است `true` |
+| `useFormTheme()` | تم فعلی |
+| `useForm()` | هوک قدیمی همه‌کاره: مقادیر، خطاها، actionها، … |
+
+**actionهای** `useFormActions`:
+
+| Action | توضیحات |
+|--------|-------------|
+| `setValue(fieldId, value)` | مقداری را تنظیم می‌کند، گویی کاربر آن را تایپ کرده است |
+| `validateField(fieldId, value)` | یک فیلد را اعتبارسنجی می‌کند |
+| `validateForm(schema)` | همه فیلدها را اعتبارسنجی می‌کند؛ `Promise<boolean>` |
+| `resetForm()` | بازگشت به مقادیر اولیه و پاک شدن خطاها |
+| `setTouched(fieldId, bool)`, `setBlurred(fieldId, bool)` | وضعیت touched / blurred |
+| `getFieldSchema(fieldId)` | اسکیمای یک فیلد |
+| `shouldShowField(field)` | نمایان بودن یک اسکیمای فیلد |
+| `fetchDynamicOptions(fieldId, values?, { page, limit }?)` | گزینه‌های یک فیلد را همین حالا بارگذاری می‌کند |
+
+فرم پس از اولین رندر خود ثبت می‌شود: تا آن زمان `useFormActions(formId)` یک object خالی برمی‌گرداند. actionها را از event handlerها یا effectها فراخوانی کنید.
+
+## استایل‌دهی {#styling}
+
+یک روش را انتخاب کنید یا آن‌ها را ترکیب کنید:
+
+| می‌خواهید | این کار را بکنید |
+|----------|---------|
+| ظاهر پیش‌فرض با رنگ‌های خودتان | `react-forminate/styles.css` را import کنید و متغیرهای CSS با پیشوند `--rf-*` را مقداردهی کنید |
+| Tailwind، Bootstrap، CSS Modules یا CSS خودتان | تمی با `unstyled: true` و `classNames` |
+| ظاهر پیش‌فرض، تنظیم‌شده با Tailwind v4 | `react-forminate/layered.css` را import کنید و در تم کلاس بدهید |
+| shadcn/ui، MUI یا کامپوننت‌های دیگر | `theme.components` |
+| یک فیلد | `className`، `containerClassName`، `classNames` روی آن فیلد |
+
+### توکن‌های طراحی {#design-tokens}
+
+```css
+:root {
+  --rf-primary: #7c3aed;
+  --rf-primary-hover: #6d28d9;
+  --rf-radius: 10px;
+}
+```
+
+توکن‌ها: `--rf-primary`، `--rf-primary-hover`، `--rf-on-primary`، `--rf-text`، `--rf-text-muted`، `--rf-background`، `--rf-background-muted`، `--rf-border`، `--rf-border-strong`، `--rf-selected`، `--rf-tag`، `--rf-ring`، `--rf-error`، `--rf-error-ring`، `--rf-radius`، `--rf-height`، `--rf-padding`، `--rf-font`، `--rf-font-size`، `--rf-select-arrow`.
+
+### تم {#theme}
+
+```tsx
+import { DynamicForm, FormThemeProvider, type FormTheme } from "react-forminate";
+import { twMerge } from "tailwind-merge";
+
+const theme: FormTheme = {
+  unstyled: true,              // No default classes: no stylesheet needed
+  mergeClassNames: twMerge,    // Optional: later classes win
+  classNames: {
+    fields: "grid gap-4 sm:grid-cols-2",
+    container: "flex flex-col gap-1",
+    label: "text-sm font-medium text-slate-700",
+    required: "ml-0.5 text-rose-500",
+    input: "rounded-lg border border-slate-300 px-3 py-2 text-sm",
+    inputError: "border-rose-400",
+    error: "min-h-4 text-xs text-rose-600",
+    errorPlaceholder: "min-h-4",
+    submit: "rounded-lg bg-indigo-600 px-4 py-2 text-white"
+  },
+  fields: {
+    textarea: { container: "flex flex-col gap-1 sm:col-span-2" }
+  }
+};
+
+export const App = () => (
+  <FormThemeProvider theme={theme}>
+    <DynamicForm formData={formData} />
+  </FormThemeProvider>
+);
+```
+
+| کلید تم | توضیحات |
+|-----------|-------------|
+| `classNames` | کلاس‌های هر بخش، برای همه انواع فیلد |
+| `fields` | کلاس‌های هر بخش برای یک نوع فیلد، مثلاً `fields.select.input`. برای آن بخش **به‌جای** `classNames` استفاده می‌شود |
+| `unstyled` | همه کلاس‌های پیش‌فرض را کنار می‌گذارد |
+| `mergeClassNames` | `(...classNames) => string`، مثلاً `twMerge`. پیش‌فرض: پیوستن با فاصله |
+| `components` | کامپوننت‌های شما برای `input`، `textarea`، `select`، `checkbox`، `radio`، `button` |
+
+- `FormThemeProvider` همه فرم‌های زیرمجموعه خود را استایل‌دهی می‌کند؛ `options.theme` یک فرم را استایل‌دهی می‌کند و بخش به بخش بر Provider اولویت دارد. `fields[type]` هر کجا که نوشته شوند بر `classNames` غلبه می‌کند.
+- `className`، `containerClassName` و `classNames` خود فیلد به کلاس‌های تم اضافه می‌شوند.
+- `submit` در صورت نبود از کلاس‌های `button` استفاده می‌کند.
+- `inputError` تا وقتی فیلد خطا دارد به `input` اضافه می‌شود. `errorPlaceholder` تا وقتی خطایی نیست جای آن را می‌گیرد؛ ارتفاع خطا را به آن بدهید تا فرم نپرد.
+- Tailwind فقط کلاس‌هایی را تولید می‌کند که در کد منبع شما پیدا کند. کلاس‌هایی که در یک اسکیمای JSON از سرور می‌رسند به safelist نیاز دارند (`@source inline(...)` در Tailwind v4).
+
+### بخش‌های یک فرم {#parts-of-a-form}
+
+| متعلق به | بخش‌ها |
+|------------|-------|
+| فرم | `form`, `fields`, `submitContainer`, `submit` |
+| همه فیلدها | `container`, `label`, `required`, `description`, `error`, `errorPlaceholder` |
+| متن، عدد، تاریخ، فایل، select، textarea، multiSelect | `input`, `inputError` |
+| Checkbox و radio | `options`, `option`, `optionInput`, `optionLabel` |
+| دکمه | `button` |
+| Group | `group`, `legend` |
+| multiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
+| gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
+| file | `filePreview`, `fileRemove` |
+
+### Tailwind v4 روی ظاهر پیش‌فرض {#tailwind-v4-on-top-of-the-default-look}
+
+```css
+@layer theme, base, react-forminate, components, utilities;
+@import "tailwindcss";
+@import "react-forminate/layered.css";   /* instead of styles.css, not together */
+```
+
+```ts
+const theme = { classNames: { input: "rounded-full px-5" } };   // no unstyled here
+```
+
+### کامپوننت‌های خودتان {#your-own-components}
+
+هر کامپوننت ویژگی‌های elementی را که جایگزینش شده دریافت می‌کند (`className`، `value`، `onChange`، `aria-*`، …):
+
+```tsx
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+const theme: FormTheme = { unstyled: true, components: { input: Input, button: Button } };
+```
+
+| کامپوننت | برای چه چیزی رندر می‌شود |
+|-----------|--------------|
+| `input` | فیلدهای text، email، number، password، date و file |
+| `textarea` | textarea |
+| `select` | select؛ گزینه‌ها به‌صورت `children` می‌رسند |
+| `checkbox`, `radio` | هر گزینه از یک فیلد checkbox یا radio |
+| `button` | فیلدهای button و دکمه ارسال داخلی |
+
+کامپوننتی که به‌جای رویداد مقدار گزارش می‌دهد، به یک wrapper نیاز دارد که `onChange` را با یک object شبیه رویداد فراخوانی کند:
+
+```tsx
+checkbox: ({ checked, onChange, value, type, ...props }) => (
+  <Checkbox
+    {...props}
+    checked={checked}
+    onCheckedChange={(next) => onChange({ target: { checked: next === true, value } })}
+  />
+)
+```
+
+برای کامپوننتی که ساختار خودش را دارد (مثلاً select در Radix یا MUI)، نوع فیلد را با `registerField` جایگزین کنید (بخش فیلدهای سفارشی را ببینید).
+
+### data attributeها {#data-attributes}
+
+wrapper هر فیلد `data-field="<type>"` دارد و تا وقتی خطا دارد `data-invalid`. یک multiSelect ویژگی `data-open` و گزینه‌هایش `data-focused` دارند؛ دکمه `data-variant` و `data-size` دارد.
+
+```css
+[data-invalid] label { color: #e11d48; }
+```
+
+## فیلدهای سفارشی {#custom-fields}
+
+یک کامپوننت را با یک نام ثبت کنید و آن نام را به‌عنوان `type` به کار ببرید. برچسب، توضیحات، خطا، نمایان بودن و اعتبارسنجی برای شما مدیریت می‌شوند.
+
+```tsx
+import { registerField, useClassNames, useField } from "react-forminate";
+
+const RatingField = (props) => {
+  const { fieldId, fieldValue, setValue } = useField(props);
+  const cn = useClassNames(props);
+
+  return (
+    <div id={fieldId} role="radiogroup" className={cn("options")}>
+      {[1, 2, 3, 4, 5].map((stars) => (
+        <button
+          key={stars}
+          type="button"
+          role="radio"
+          aria-checked={fieldValue === stars}
+          aria-label={`${stars} stars`}
+          className={cn("option")}
+          onClick={() => setValue(fieldId, stars)}
+        >
+          {stars <= Number(fieldValue) ? "★" : "☆"}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+registerField("rating", RatingField);   // once, at module level, before the form renders
+
+// In a schema
+{ fieldId: "service", type: "rating", label: "How was our service?", required: true }
+```
+
+- `registerField(type, Component)` با یک نام داخلی (مثلاً `"select"`) آن نوع را در همه فرم‌ها جایگزین می‌کند. `unregisterField(type)` ثبت را حذف می‌کند.
+- به element اصلی `id={fieldId}` بدهید تا برچسب و `scrollOnErrorValidation` آن را پیدا کنند، و به دکمه‌ها `type="button"`.
+- ویژگی‌های سفارشی اسکیمای خود را از `props` بخوانید (مثلاً `props.max`) یا آن‌ها را در `meta` قرار دهید.
+
+`useField(props)` این‌ها را برمی‌گرداند:
+
+| کلید | توضیحات |
+|-----|-------------|
+| `fieldId`, `fieldValue` | شناسه و مقدار فعلی |
+| `setValue(fieldId, value)` | تغییر یک مقدار |
+| `validateField(fieldId, value)` | اعتبارسنجی |
+| `fieldErrors` | خطای این فیلد، یا خالی |
+| `eventHandlers.htmlHandlers` | `onChange`، `onBlur`، `onFocus` و … برای spread کردن روی یک کنترل بومی |
+| `fieldParams` | ویژگی‌های آماده برای یک کنترل بومی |
+| `isDisable`, `isTouched`, `hasBeenFocused` | وضعیت |
+| `values`, `errors`, `dynamicOptions` | کل فرم (خواندن آن‌ها با هر تغییر دوباره رندر می‌کند) |
+| `processedProps`, `formSchema` | اسکیمای فیلد و فرم |
+
+`useClassNames(props)` تابع `cn(part, defaultClass?, ownClass?, hasError?)` را برمی‌گرداند: کلاس‌های یک بخش، با پیروی از تم. تم می‌تواند نوع شما را با نامش استایل‌دهی کند: `fields: { rating: { option: "text-amber-400" } }`.
+
+## TypeScript {#typescript}
+
+همه چیز دارای نوع است. مفیدترین نوع‌ها:
+
+مثال‌های این صفحه برای کوتاهی بدون type نوشته شده‌اند. با `strict` پارامترهای callback را تایپ کنید، مثلاً `(response: any)`، و مقدارهایی را که با آن‌ها اندیس می‌گیرید یا محاسبه می‌کنید cast کنید، مثلاً `values.brand as string`.
+
+```ts
+import type {
+  FormDataCollectionType,   // A schema
+  FormFieldType,            // Any field
+  FormOptions,
+  FormTheme,
+  ValidationRule
+} from "react-forminate";
+```
+
+نوع‌های فیلد مانند `TextFieldType`، `SelectFieldType`، `CheckboxFieldType`، `InputFileType`، `ContainerFieldType` و `GroupFieldType` هم export می‌شوند. اسکیمایی با نوع `FormDataCollectionType` بررسی می‌شود و تکمیل خودکار دارد.
+
+## Next.js و SSR {#nextjs-and-ssr}
+
+- پکیج `"use client"` را دارد، پس در App Router کار می‌کند.
+- فیلدهای متنی، date، select، radio، checkbox و textarea در bundle اصلی‌اند و روی سرور رندر می‌شوند.
+- `group`، `container`، `multiSelect`، `file`، `gridview`، `content`، `button` و `spacer` در مرورگر بارگذاری می‌شوند. تا زمان بارگذاری (و همچنین در حین hydration) اسکلتون نشان می‌دهند.
+- فایل استایل را در `app/layout.tsx` (در App Router) یا `pages/_app.tsx` (در Pages Router) import کنید.
+- روی سرور هم اعتبارسنجی کنید: درخواست‌ها می‌توانند بدون فرم ارسال شوند.
+
+```tsx title="app/contact/ContactForm.tsx"
+"use client";
+
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+const formData: FormDataCollectionType = {
+  formId: "contact",
+  fields: [
+    { fieldId: "email", type: "email", label: "Email", required: true, validation: [{ type: "email" }] },
+    { fieldId: "message", type: "textarea", label: "Message", required: true }
+  ]
+};
+
+export const ContactForm = () => (
+  <DynamicForm
+    formData={formData}
+    onSubmit={async (values, isValid) => {
+      if (!isValid) return;
+      await fetch("/api/contact", { method: "POST", body: JSON.stringify(values) });
+    }}
+  />
+);
+```
+
+## دستورالعمل‌های آماده {#recipes}
+
+### فرم ثبت‌نام با تأیید رمز عبور {#sign-up-form-with-password-confirmation}
+
+```tsx
+const signUp: FormDataCollectionType = {
+  formId: "sign-up",
+  options: { layout: { layoutType: "grid" }, submit: { text: "Create account" } },
+  fields: [
+    { fieldId: "firstName", type: "text", label: "First name", required: true, gridColumn: 6 },
+    { fieldId: "lastName", type: "text", label: "Last name", required: true, gridColumn: 6 },
+    {
+      fieldId: "email",
+      type: "email",
+      label: "Email",
+      required: true,
+      autoComplete: "email",
+      validation: [{ type: "email", message: "Enter a valid email" }]
+    },
+    {
+      fieldId: "password",
+      type: "password",
+      label: "Password",
+      required: true,
+      gridColumn: 6,
+      autoComplete: "new-password",
+      validation: [{ type: "password" }]
+    },
+    {
+      fieldId: "confirm",
+      type: "password",
+      label: "Repeat password",
+      required: true,
+      gridColumn: 6,
+      validation: [{ type: "equalTo", equalTo: "{{password}}", message: "Passwords don't match" }]
+    },
+    {
+      fieldId: "terms",
+      type: "checkbox",
+      label: "I accept the terms",
+      required: true,
+      requiredMessage: "Please accept the terms"
+    }
+  ]
+};
+```
+
+### پرسش‌های شرطی {#conditional-questions}
+
+```ts
+fields: [
+  { fieldId: "employed", type: "radio", label: "Are you employed?", options: ["yes", "no"], layout: "inline" },
+  {
+    fieldId: "company",
+    type: "text",
+    label: "Company",
+    required: true,
+    visibility: { dependsOn: "employed", condition: "equals", value: "yes" }
+  },
+  {
+    fieldId: "since",
+    type: "date",
+    label: "Employed since",
+    visibility: { dependsOn: "employed", condition: "equals", value: "yes" },
+    validation: [{ maxDate: "2026-12-31" }]
+  },
+  {
+    fieldId: "reason",
+    type: "textarea",
+    label: "What are you looking for?",
+    visibility: ({ values }) => values.employed === "no"
+  }
+]
+```
+
+### کشور و شهر از یک API {#country-and-city-from-an-api}
+
+```ts
+fields: [
+  {
+    fieldId: "country",
+    type: "select",
+    label: "Country",
+    required: true,
+    dynamicOptions: {
+      endpoint: "https://api.example.com/countries",
+      fetchOnInit: true,
+      transformResponse: (list) => list.map((c) => ({ value: c.code, label: c.name }))
+    }
+  },
+  {
+    fieldId: "city",
+    type: "select",
+    label: "City",
+    required: true,
+    disabled: ({ values }) => !values.country,
+    dynamicOptions: {
+      endpoint: "https://api.example.com/countries/{{country}}/cities",
+      dependsOn: "country",
+      transformResponse: (list) => list.map((c) => ({ value: c.id, label: c.name }))
+    }
+  }
+]
+```
+
+### گزینه‌های وابسته به فیلد دیگر، بدون API {#options-that-depend-on-another-field-without-an-api}
+
+```ts
+const models = { audi: ["A3", "A4", "Q5"], bmw: ["X1", "X3", "M3"] };
+
+fields: [
+  { fieldId: "brand", type: "select", label: "Brand", options: [{ value: "audi", label: "Audi" }, { value: "bmw", label: "BMW" }] },
+  { fieldId: "model", type: "select", label: "Model", options: ({ values }) => models[values.brand] ?? [] }
+]
+```
+
+### بخش‌بندی با group و container {#sections-with-group-and-container}
+
+```ts
+fields: [
+  {
+    fieldId: "personal",
+    type: "group",
+    label: "Personal details",
+    fields: [
+      {
+        fieldId: "name-row",
+        type: "container",
+        columns: 2,
+        fields: [
+          { fieldId: "first", type: "text", label: "First name", required: true },
+          { fieldId: "last", type: "text", label: "Last name", required: true }
+        ]
+      },
+      { fieldId: "birthday", type: "date", label: "Birthday" }
+    ]
+  },
+  {
+    fieldId: "shipping",
+    type: "group",
+    label: "Shipping address",
+    visibility: ({ values }) => values.delivery === "ship",
+    fields: [
+      { fieldId: "street", type: "text", label: "Street", required: true },
+      { fieldId: "zip", type: "text", label: "ZIP", required: true, validation: [{ pattern: "^\\d{5}$", message: "5 digits" }] }
+    ]
+  }
+]
+```
+
+### اسکیما از بک‌اند شما {#a-schema-from-your-backend}
+
+اسکیمای بدون تابع JSON ساده است، بنابراین می‌توان آن را در پایگاه داده یا CMS ذخیره کرد و از طریق API فرستاد:
+
+```json
+{
+  "formId": "feedback",
+  "fields": [
+    { "fieldId": "rating", "type": "radio", "label": "Rating", "options": ["1", "2", "3", "4", "5"], "layout": "inline", "required": true },
+    { "fieldId": "comment", "type": "textarea", "label": "Comment", "validation": [{ "maxLength": 500 }] },
+    { "fieldId": "contactMe", "type": "checkbox", "label": "You may contact me" },
+    {
+      "fieldId": "email",
+      "type": "email",
+      "label": "Email",
+      "visibility": { "dependsOn": "contactMe", "condition": "equals", "value": "true" },
+      "required": true,
+      "validation": [{ "type": "email" }]
+    }
+  ]
+}
+```
+
+```tsx
+const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
+  <DynamicForm formData={schema} onSubmit={(values, isValid) => isValid && send(values)} />
+);
+```
+
+چیزهایی که به تابع نیاز دارند (قانون‌های `custom`، ویژگی‌های محاسباتی، `transformResponse`، callbackهای رویداد) را می‌توان پیش از رندر در کلاینت اضافه کرد.
+
+### پر کردن و بازنشانی فرم از بیرون {#fill-and-reset-a-form-from-outside}
+
+```tsx
+const Toolbar = () => {
+  const { setValue, resetForm } = useFormActions("profile");
+  return (
+    <>
+      <button type="button" onClick={() => { setValue("first", "Ada"); setValue("last", "Lovelace"); }}>Fill</button>
+      <button type="button" onClick={() => resetForm()}>Reset</button>
+    </>
+  );
+};
+
+// Both inside <FormRegistryProvider> … </FormRegistryProvider>
+```
+
+### مقادیر اولیه {#initial-values}
+
+```ts
+{ fieldId: "country", type: "select", options: ["de", "fr"], _defaultValue: "de" }
+{ fieldId: "tags", type: "multiSelect", options: ["a", "b", "c"], _defaultValue: ["a"] }
+```
+
+## محدودیت‌های شناخته‌شده {#known-limits}
+
+به‌جای اینکه انتظار رفتار دیگری داشته باشید، این‌ها را دور بزنید:
+
+- `onSubmit` وقتی فرم نامعتبر است هم اجرا می‌شود: `isValid` را بررسی کنید.
+- مقادیر فیلدهای پنهان هم ارسال می‌شوند: در صورت نیاز خودتان آن‌ها را حذف کنید.
+- درخواست‌های `dynamicOptions` همیشه پارامترهای query به نام `page` و `limit` دارند، بدنه ندارند و وضعیت پاسخ بررسی نمی‌شود.
+- `dynamicOptions.pagination.metadataPath` استفاده نمی‌شود.
+- درست پس از تغییر یک فیلد والد، لحظه کوتاهی (تا حدود نیم ثانیه) وجود دارد که در آن فیلد وابسته `dynamicOptions` هنوز انتخاب قدیمی را نگه می‌دارد. مقادیر وابسته را روی سرور بررسی کنید.
+- `{ type: "url" }` آدرس‌های نسبی را می‌پذیرد، مگر اینکه `requireAbsolute: true` یا `allowRelative: false` را تنظیم کنید.
+- `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` در نوع‌ها وجود دارند اما هنوز کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند و یک URL ساختگی ذخیره می‌کند. در عوض آپلود را در `onSubmit` خودتان انجام دهید. یک `File` انتخاب‌شده (بدون `multiple`) پیش‌نمایش ندارد.
+- `styles` یک فیلد به ورودی‌های متنی نمی‌رسد: از `className` یا تم استفاده کنید.
+- گروه‌های `radio` و `checkbox` به مقدار رشته‌ای برای گزینه‌ها نیاز دارند: با عدد، انتخاب علامت‌خورده نشان داده نمی‌شود.
+- `multiSelect` ویژگی `disabled` را نادیده می‌گیرد و رویدادهای `onCustomChange`، `onCustomBlur`، `onCustomFocus` و `onCustomAddItems` آن اجرا نمی‌شوند. `debounceSearch` اثری ندارد.
+- `container` غیرفعال اعتبارسنجی فرزندانش را رد می‌کند ولی آن‌ها را غیرفعال نمی‌کند: `disabled` را روی هر فرزند بگذارید.
+- `file`: با `preview: false` هم پیش‌نمایش نشان داده می‌شود و `onUpload` و `onRemove` صدا زده نمی‌شوند.
+- `button`: `iconPosition` نادیده گرفته می‌شود و آیکون همیشه اول می‌آید.
+- خالی‌کردن فیلد `number` مقدار `0` ذخیره می‌کند که از `required` عبور می‌کند: اگر صفر پاسخ معتبری نیست `{ min: 1 }` اضافه کنید.
+- `resetForm()` برچسب‌های `multiSelect` را روی صفحه باقی می‌گذارد.
+- فیلد `file` با `multiple` و یک فایل انتخابی، `File` ذخیره می‌کند نه آرایه؛ پس `minItems` خطا می‌دهد: از `minFiles` استفاده کنید.
+- TypeScript مقدار محاسباتی `placeholder`، `className` و `validation` را رد می‌کند، هرچند کار می‌کنند: در صورت نیاز فیلد را cast کنید.
+- `gridview` ویژگی‌های `dependsOn`، `disabled` و رویدادهای `onCustom*` را نادیده می‌گیرد و با `fetchOnInit: false` خالی می‌ماند.
+- اسکلتون‌ها `gridColumn` / `gridRow` را نادیده می‌گیرند.
+- متن‌های داخلی ("Submit"، "Select an option"، "Clear all"، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder` و `submit.text` را تنظیم کنید.
+- ویژگی‌های محاسباتی نمی‌توانند async باشند.
+
+## پیوندها {#links}
+
+- مستندات: https://react-forminate.netlify.app/docs/intro
+- راهنمای استایل‌دهی: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
+- npm: https://www.npmjs.com/package/react-forminate
+- کد منبع و issueها: https://github.com/panahi-projects/react-forminate
+- مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
+- تغییرات نسخه‌ها: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
+
+این صفحه react-forminate 1.1.0 را توصیف می‌کند.

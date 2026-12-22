@@ -1,0 +1,181 @@
+---
+sidebar_position: 6
+---
+
+# مدیریت رویدادها (Event Handlers)
+
+**`React-Forminate`** event handlerهای پیشرفته‌ای ارائه می‌دهد که هنگام رسیدگی به تعامل‌های کاربر، کل context فرم را در اختیار شما می‌گذارند. این رویدادهای سفارشی، ضمن حفظ الگوهای آشنا، امکانات بیشتری نسبت به رویدادهای استاندارد React دارند.
+
+## رویدادهای موجود {#available-events}
+
+| رویداد | توضیحات | رویداد معادل در DOM |
+|-------|-------------|----------------------|
+| `onCustomChange` | هنگام تغییر مقدار فیلد اجرا می‌شود | `onChange` |
+| `onCustomBlur` | هنگام از دست رفتن فوکوس فیلد اجرا می‌شود | `onBlur` |
+| `onCustomFocus` | هنگام گرفتن فوکوس توسط فیلد اجرا می‌شود | `onFocus` |
+| `onCustomClick` | با کلیک ماوس اجرا می‌شود | `onClick` |
+| `onCustomKeyDown` | هنگام فشردن کلید اجرا می‌شود | `onKeyDown` |
+| `onCustomKeyUp` | هنگام رها کردن کلید اجرا می‌شود | `onKeyUp` |
+| `onCustomMouseEnter` | وقتی ماوس وارد فیلد می‌شود اجرا می‌شود | `onMouseEnter` |
+| `onCustomMouseLeave` | وقتی ماوس از فیلد خارج می‌شود اجرا می‌شود | `onMouseLeave` |
+| `onCustomMouseDown` | هنگام فشردن دکمه ماوس اجرا می‌شود | `onMouseDown` |
+| `onCustomContextMenu` | با راست‌کلیک اجرا می‌شود | `onContextMenu` |
+| `onCustomUpload` | handler ویژه آپلود فایل | - |
+| `onCustomRemove` | handler ویژه حذف فایل | - |
+
+## امضای Event Handler {#event-handler-signature}
+
+همه event handlerهای سفارشی این پارامترها را دریافت می‌کنند:
+
+```ts
+(
+  event: React.SyntheticEvent, 
+  fieldId: string,
+  values: Record<string, any>,
+  fieldSchema: FormFieldType,
+  formSchema: FormDataCollectionType
+) => void
+```
+
+## نمونه‌های استفاده {#usage-examples}
+### handler پایه برای تغییر مقدار {#basic-change-handler}
+```tsx
+{
+  fieldId: "username",
+  type: "text",
+  events: {
+    onCustomChange: (e, fieldId, values) => {
+      console.log(`${fieldId} changed to:`, values[fieldId]);
+    }
+  }
+}
+```
+
+### مدیریت آپلود فایل {#file-upload-handling}
+```tsx
+{
+  fieldId: "documents",
+  type: "file",
+  multiple: true,
+  events: {
+    onCustomUpload: (files, fieldId) => {
+      // Process uploaded files
+      uploadToServer(files).then(() => {
+        console.log(`${files.length} files uploaded`);
+      });
+    },
+    onCustomRemove: (file) => {
+      // Handle file removal
+      removeFromServer(file);
+    }
+  }
+}
+```
+
+### تعامل با صفحه‌کلید {#keyboard-interactions}
+```tsx
+{
+  fieldId: "search",
+  type: "text",
+  events: {
+    onCustomKeyDown: (e, fieldId, values) => {
+      if (e.key === "Enter") {
+        searchProducts(values[fieldId]);
+      }
+    }
+  }
+}
+```
+
+### مدیریت منوی راست‌کلیک {#context-menu-handling}
+```tsx
+{
+  fieldId: "notes",
+  type: "textarea",
+  events: {
+    onCustomContextMenu: (e, fieldId) => {
+      e.preventDefault();
+      showCustomMenu(fieldId, e.clientX, e.clientY);
+    }
+  }
+}
+```
+
+## مثال کامل {#complete-example}
+```tsx
+const ProductForm = {
+  formId: "productForm",
+  fields: [
+    {
+      fieldId: "productName",
+      type: "text",
+      label: "Product Name",
+      events: {
+        onCustomChange: (e, fieldId, values) => {
+          analytics.trackFieldChange(fieldId, values[fieldId]);
+        },
+        onCustomBlur: () => {
+          console.log("Product name field lost focus");
+        }
+      }
+    },
+    {
+      fieldId: "price",
+      type: "number",
+      label: "Price",
+      events: {
+        onCustomKeyDown: (e) => {
+          // Prevent non-numeric input
+          if (!/[0-9.]/.test(e.key) && e.key !== "Backspace") {
+            e.preventDefault();
+          }
+        }
+      }
+    },
+    {
+      fieldId: "images",
+      type: "file",
+      multiple: true,
+      accept: "image/*",
+      events: {
+        onCustomUpload: (files) => {
+          // Optimize images before upload
+          optimizeImages(files).then(optimized => {
+            uploadImages(optimized);
+          });
+        },
+        onCustomRemove: (file) => {
+          removeImage(file.name);
+        }
+      }
+    },
+    {
+      fieldId: "description",
+      type: "textarea",
+      events: {
+        onCustomFocus: () => {
+          help.showTooltip("descriptionHelp");
+        },
+        onCustomMouseEnter: () => {
+          preview.showDescriptionPreview();
+        },
+        onCustomMouseLeave: () => {
+          preview.hideDescriptionPreview();
+        }
+      }
+    },
+    {
+      fieldId: "submit",
+      type: "button",
+      events: {
+        onCustomClick: (e, _, values) => {
+          e.preventDefault();
+          if (validateForm(values)) {
+            submitForm(values);
+          }
+        }
+      }
+    }
+  ]
+};
+```

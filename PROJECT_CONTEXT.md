@@ -1,7 +1,7 @@
 # Project Context — react-forminate-docs
 
 > Auto-generated onboarding map for Claude. Human edits welcome — they're preserved on refresh.
-> Basis: npm (package-lock.json) · key deps: @docusaurus/core@3.7.0, react@^19, react-forminate@^1.1.0-beta.15, typescript@~5.6.2, tailwindcss@^4.1.11 · generated 2026-12-14 · commit 9533abb (last commit 2025-08-11)
+> Basis: npm (package-lock.json) · key deps: @docusaurus/core@3.7.0, react@^19, react-forminate@^1.1.0, typescript@~5.6.2, tailwindcss@^4.1.11 · generated 2026-12-14 · commit 9533abb (last commit 2025-08-11)
 
 ## What this is
 The documentation + marketing site for **react-forminate**, a JSON-schema-driven React form library (`DynamicForm` renders a form from a `formData` schema). Built with Docusaurus; deployed to Netlify (`url` in config). Library source lives in a separate repo (`panahi-projects/react-forminate`); this repo only documents it. Maintainer: Saeed Panahi.
@@ -29,9 +29,9 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
 ## Front-end specifics
 - Routing: Docusaurus file-based — `docs/` → `/docs/...`, `blog/` → `/blog`, `src/pages/` → custom pages. Navbar items: Document (docSidebar `tutorialSidebar`), Blog, GitHub.
 - State: local `useState` only; no global store.
-- Styling & design system: three layers coexist — Infima + CSS variables in `src/css/custom.css` (brand primary `#85e81c`, secondary `#0a0f1d`), CSS Modules per component, and Tailwind utility classes. **Dark mode is forced** (`defaultMode: "dark"`, toggle disabled, `respectPrefersColorScheme: false`). Note `custom.css` `[data-theme="dark"]` block still sets light background values — verify before touching colors.
+- Styling & design system: three layers coexist — Infima + CSS variables in `src/css/custom.css` (brand primary `#85e81c`, secondary `#0a0f1d`), CSS Modules per component, and Tailwind utility classes. Dark is the default (`defaultMode: "dark"`), light is switchable. Note `custom.css` `[data-theme="dark"]` block still sets light background values — verify before touching colors.
 - Forms/validation: the docs' own forms are all `react-forminate` `DynamicForm` demos; RHF/Formik/Yup/Zod appear only in the comparison blog.
-- i18n / direction: single locale `en`, LTR. No i18n work.
+- i18n / direction: `en` (default, LTR) and `fa` (RTL, under `i18n/fa/`).
 - Search: `@docusaurus/theme-search-algolia` is a dependency and `src/theme/Navbar/Search` is swizzled; no `algolia` block in `themeConfig` seen → search appears inactive/unconfigured.
 - SEO: `themeConfig.metadata` keywords/OG/Twitter tags, `plugin-sitemap`, `static/robots.txt`, microdata inside `CodePreview`.
 
@@ -57,7 +57,7 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
 - `CodePreview` — this repo's own component for live demo + source display.
 
 ## Integration points
-- `react-forminate` npm package: `^1.1.0-beta.15` (bumped from beta.8 on 2026-12-14). Since beta.10 the library's default styles are a separate CSS file, loaded through `customCss` in `docusaurus.config.ts` (`require.resolve("react-forminate/dist/react-forminate.css")`). Without it, every demo is unstyled. beta.10 also renamed `submit.visibility` → `visible` and `skeleton.showSkeletonLoading` → `visible`. `src/css/custom.css` gives `.multiselect-selected-tag` a dark text color because the dark theme otherwise makes it unreadable. Demos Code18–22 cover multiSelect, button, grid layout, scrollOnError, and hooks/FormRegistryProvider.
+- `react-forminate` npm package: `^1.1.0` (released 2026-12-22). Since beta.10 the library's default styles are a separate CSS file, loaded through `customCss` in `docusaurus.config.ts` (`require.resolve("react-forminate/dist/react-forminate.css")`). Without it, every demo is unstyled. beta.10 also renamed `submit.visibility` → `visible` and `skeleton.showSkeletonLoading` → `visible`. `src/css/custom.css` gives `.multiselect-selected-tag` a dark text color because the dark theme otherwise makes it unreadable. Demos Code18–22 cover multiSelect, button, grid layout, scrollOnError, and hooks/FormRegistryProvider.
 - Docs vs. library behaviour: `requiredMessage` works since beta.16. `equalTo` must be written `"{{fieldId}}"`; a bare field name is compared as a literal string.
 - Version policy — docs content must track its API; bump the version when documenting new features (history shows this: "update react-forminate version").
 - Hosting: Netlify (`react-forminate.netlify.app`); GitHub repo `panahi-projects/react-forminate-docs`; library repo `panahi-projects/react-forminate`; CodeSandbox demo `react-forminate--nextjs-demo`.
@@ -65,12 +65,15 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
 - Algolia: dependency present, not configured (see above).
 
 ## Gotchas & house rules
+- **Two languages.** Every English docs, blog or `ai.md` change needs the same change under `i18n/fa/` (same relative path). Persian headings keep the English anchor as `{#slug}`. UI strings use `<Translate>`, with values in `i18n/fa/*.json` (`npm run write-translations -- --locale fa` adds new keys). `npm start` serves one locale at a time (`-- --locale fa`).
+- **Themes.** Dark is the default, light is switchable. `.rf-demo` (the CodePreview widget) is always dark and left to right.
+- The minifier also reorders CSS; scope theme variables with `html[data-theme=…]`.
 - Tailwind comes only from the CDN script in `docusaurus.config.ts`. Don't `@import "tailwindcss"` in `custom.css`: nothing processes it, and the minifier turns its layered reset into one that overrides headings and links.
 - The minifier also reorders rules of equal specificity. Theme-specific variables need `html[data-theme="light"]` (see `custom.css`), not source order.
 - **Owner's standing rule: every change in the library that a user could notice is documented here in the same task, always including the AI cheat sheet.** That covers props, field types, defaults, validation rules and messages, hooks, exports, styling parts and tokens, fixed bugs and known limits.
 - **AI cheat sheet:** `src/pages/ai.md` is the only source. It renders `/ai` (navbar "AI") and `plugins/llmsTxtPlugin.ts` writes it to `build/llms-full.txt` in `postBuild`, through `src/ai/toPlainMarkdown.ts` (drops the front matter, and the `import` lines and self-closing JSX lines such as `<AiToolbar />` outside code blocks). The same plugin writes `build/llms.txt`: the docs in sidebar order, drafts and unlisted pages left out. Both files exist only after `npm run build`, not under `npm start`. `ai.md` is parsed as MDX: keep `{`, `}` and `<` inside code, and no `|` inside table cells. Its links are absolute URLs so that they still work in the text files.
 - The blog post `2025-08-10-less-code-more-power-blog-post` is a lines-of-code and feature comparison, not a runtime benchmark. Measured on the code shown (non-blank, non-comment lines): RHF+Zod 146, Formik+Yup 149, react-forminate 83, about 43% fewer; the post's claims now all say ~43%. Its comparison table still has unmeasured rows ("Performance", "Schema Required", RHF "Built-in Validation ❌") and the conclusion says "3-4x faster"; these are left to the author.
-- The pages describe react-forminate **1.1.0** (branch `doc-1.1.0`), while `package.json` still installs `^1.1.0-beta.15`: bump it once 1.1.0 is on npm. Styling belongs in `docs/customization/custom-themes-styling.mdx`; link to it instead of repeating it.
+- The pages describe react-forminate **1.1.0**. Styling belongs in `docs/customization/custom-themes-styling.mdx`; link to it instead of repeating it.
 - Still drafts with GridView text (`draft: true`, not published): `docs/deployment/vite-react-setup.md`, `docs/typescript-support/extending-interfaces.md` and `field-dependencies.md`, `pagination-support.md`, `query-params.md` in `advanced-features`.
 - `themeConfig.liveCodeBlock` is configured but `@docusaurus/theme-live-codeblock` isn't installed/registered → setting is inert.
 - Placeholder leftovers: footer copyright says "My Project, Inc.", footer Community links are `#`, blog `editUrl` points at Docusaurus's template repo, blog `tags.yml` has template tags, `docs.editUrl` unset, `MyButton.tsx` and `HomepageFeatures` look like template remnants.

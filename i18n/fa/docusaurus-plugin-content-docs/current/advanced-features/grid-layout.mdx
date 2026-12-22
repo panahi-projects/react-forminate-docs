@@ -1,0 +1,142 @@
+---
+sidebar_position: 7
+---
+import { Code20 } from "@site/src/components/Codes"
+
+# چیدمان Grid
+
+React-Forminate می‌تواند فیلدهای شما را مستقیماً از روی اسکیما، در یک **grid دوازده‌ستونه** (یا با flexbox) بچیند؛ بنابراین فرم‌های چندستونه به CSS اضافه نیاز ندارند. کافی است آن را یک بار در گزینه‌های فرم فعال کنید و سپس برای هر فیلد مشخص کنید چند ستون اشغال کند.
+
+## فعال کردن چیدمان {#enabling-the-layout}
+
+```ts
+interface FormOptions {
+  layout?: {
+    layoutType: "grid" | "flex" | "block"; // Default: "block" (one field per row)
+    layoutConfig?: React.CSSProperties;   // Any grid/flex CSS, applied to the fields wrapper
+  };
+}
+```
+
+```tsx
+const schema = {
+  formId: "addressForm",
+  options: {
+    layout: {
+      layoutType: "grid",
+      layoutConfig: {
+        gridTemplateColumns: "repeat(12, 1fr)", // Default
+        columnGap: "1rem",                      // Default
+        rowGap: "0rem"                          // Default
+      }
+    }
+  },
+  fields: [ /* ... */ ]
+};
+```
+
+## ویژگی‌های جای‌گیری فیلد {#field-placement-properties}
+
+این ویژگی‌ها برای همه فیلدها در دسترس‌اند:
+
+```ts
+interface BaseField {
+  gridColumn?: number | string;       // Columns the field spans (default: 12 = full row)
+  gridRow?: number | string;          // Rows the field spans (default: 1)
+  offsetColumnStart?: number | string; // Empty columns before the field
+  offsetColumnEnd?: number | string;   // Empty columns after the field
+  offsetColumnStartStyles?: React.CSSProperties; // Styles of the empty start area
+  offsetColumnEndStyles?: React.CSSProperties;   // Styles of the empty end area
+  offsetStartChildren?: React.ReactNode; // Content rendered in the empty start area
+  offsetEndChildren?: React.ReactNode;   // Content rendered in the empty end area
+}
+```
+
+## استفاده پایه {#basic-usage}
+
+```tsx
+fields: [
+  { fieldId: "firstName", type: "text", label: "First Name", gridColumn: 6 },
+  { fieldId: "lastName",  type: "text", label: "Last Name",  gridColumn: 6 },
+  { fieldId: "city",      type: "text", label: "City",       gridColumn: 4 },
+  { fieldId: "zip",       type: "text", label: "ZIP Code",   gridColumn: 4 },
+  { fieldId: "country",   type: "text", label: "Country",    gridColumn: 4 }
+]
+```
+
+<Code20
+    description="React-Forminate grid layout: a 12-column form with half-width, third-width and centered fields using gridColumn and column offsets."
+    features={[
+      "12-column grid layout",
+      "gridColumn per field",
+      "Column offsets",
+      "Centered field",
+      "No extra CSS"
+    ]}
+    keywords={[
+      "react form grid layout",
+      "multi column form",
+      "react-forminate layout",
+      "form field columns",
+      "css grid form"
+    ]}
+/>
+
+## آفست‌ها {#offsets}
+
+آفست‌ها ستون‌های خالی قبل یا بعد از فیلد را رزرو می‌کنند. فیلدی با پهنای ۶ ستون و ۳ ستون خالی در هر طرف، در وسط قرار می‌گیرد:
+
+```tsx
+{
+  fieldId: "promoCode",
+  type: "text",
+  label: "Promo code",
+  gridColumn: 6,
+  offsetColumnStart: 3,
+  offsetColumnEnd: 3
+}
+```
+
+می‌توانید در ناحیه خالی هم محتوایی قرار دهید:
+
+```tsx
+{
+  fieldId: "phone",
+  type: "tel",
+  label: "Phone",
+  gridColumn: 8,
+  offsetColumnStart: 4,
+  offsetStartChildren: <span>+49</span>,
+  offsetColumnStartStyles: { display: "flex", alignItems: "end" }
+}
+```
+
+## چیدمان Flex {#flex-layout}
+
+با `layoutType: "flex"`، مقدارهای `layoutConfig` به‌صورت CSS فلکس‌باکس به نگهدارنده (wrapper) فیلدها داده می‌شوند:
+
+```tsx
+options: {
+  layout: {
+    layoutType: "flex",
+    layoutConfig: {
+      flexWrap: "wrap",
+      columnGap: "1rem",
+      alignItems: "flex-start"
+    }
+  }
+}
+```
+
+`gridColumn`، `gridRow` و آفست‌ها فقط با `layoutType: "grid"` اثر دارند.
+
+## نکته‌ها {#tips}
+
+1. **بر پایه دوازده‌قسمت فکر کنید**<br />
+نصف برابر `6`، یک‌سوم برابر `4` و یک‌چهارم برابر `3` است. یک ردیف زمانی پر می‌شود که مجموع پهنای فیلدها (به‌همراه آفست‌ها) به ۱۲ برسد.
+
+2. **موبایل**<br />
+`layoutConfig` یک CSS ساده است و نمی‌تواند بر اساس اندازه صفحه تغییر کند. برای داشتن فرم واکنش‌گرا، `gridColumn` را از هوک breakpoint خودتان تعیین کنید، یا در صفحه‌های کوچک `layoutType: "block"` را نگه دارید.
+
+3. **گروه‌ها و Containerها**<br />
+هر [Container](../built-in-Fields/container.mdx) گزینه `columns` مخصوص به خود را برای فیلدهای داخلش دارد. چیدمان فرم فقط فیلدهای سطح اول را جای‌گذاری می‌کند.

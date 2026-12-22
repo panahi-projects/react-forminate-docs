@@ -1,0 +1,127 @@
+---
+sidebar_position: 8
+---
+import { Code18 } from "@site/src/components/Codes"
+
+# چندانتخابی
+
+## کامپوننت فیلد چندانتخابی {#multiselect-field-component}
+
+فیلد MultiSelect به کاربر امکان می‌دهد چند مقدار را از یک منوی کشویی انتخاب کند. این فیلد کادر جستجوی داخلی دارد، موارد انتخاب‌شده به‌صورت برچسب (tag) نمایش داده می‌شوند و مقدار آن همیشه یک **آرایه** است. وقتی فهرست گزینه‌ها بزرگ است، به‌جای گروه بلند چک‌باکس از آن استفاده کنید.
+
+### ویژگی‌های اصلی {#core-properties}
+
+```tsx
+interface MultiSelectFieldType extends BaseField {
+  type: "multiSelect";
+  options?: Array<string | { value: string | number, label: string | number }>;
+  dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field
+  placeholder?: string;     // Text shown when nothing is selected (default: "Select options")
+  debounceSearch?: number;  // Delay of the search box in ms (default: 300)
+  showClearAll?: boolean;   // Show a "Clear all" button when something is selected
+}
+```
+
+### استفادهٔ پایه {#basic-usage}
+
+```tsx
+function SkillsExample() {
+  const schema = {
+    formId: "skills-form",
+    fields: [{
+      fieldId: "skills",
+      type: "multiSelect",
+      label: "Skills",
+      placeholder: "Pick your skills",
+      options: ["React", "TypeScript", "Node.js", "GraphQL"]
+    }]
+  };
+  return <DynamicForm formData={schema} />;
+}
+```
+
+مقدار ارسال‌شده آرایه‌ای از مقدارهای گزینه‌های انتخاب‌شده است:
+
+```json
+{ "skills": ["React", "TypeScript"] }
+```
+
+<Code18
+    description="فیلد multiSelect در React-Forminate با جستجو، دکمهٔ پاک کردن همه، گزینه‌های برچسب/مقدار و اعتبارسنجی حداقل تعداد موارد."
+    features={[
+      "انتخاب چندگانه در یک منوی کشویی",
+      "جستجوی داخلی با debounce",
+      "دکمهٔ پاک کردن همه",
+      "گزینه‌های برچسب/مقدار",
+      "اعتبارسنجی minItems"
+    ]}
+    keywords={[
+      "react multi select",
+      "react-forminate multiSelect",
+      "multi select dropdown",
+      "searchable select",
+      "form validation"
+    ]}
+/>
+
+### جفت‌های برچسب/مقدار {#labelvalue-pairs}
+```tsx
+{
+  fieldId: "languages",
+  type: "multiSelect",
+  options: [
+    { value: "en", label: "English" },
+    { value: "de", label: "German" },
+    { value: "fa", label: "Persian" }
+  ]
+}
+```
+
+### گزینه‌ها از API {#options-from-api}
+پیکربندی `dynamicOptions` دقیقاً مانند [فیلد Select](./select-field.mdx#dynamic-options-from-api) کار می‌کند:
+```tsx
+{
+  fieldId: "tags",
+  type: "multiSelect",
+  dynamicOptions: {
+    endpoint: "/api/tags",
+    fetchOnInit: true,
+    transformResponse: (data) =>
+      data.map(tag => ({ label: tag.name, value: tag.id }))
+  }
+}
+```
+
+### نمونه‌های اعتبارسنجی {#validation-examples}
+
+#### انتخاب الزامی {#required-selection}
+```tsx
+{
+  fieldId: "skills",
+  type: "multiSelect",
+  required: true // An empty array counts as "not filled"
+}
+```
+
+#### حداقل و حداکثر تعداد انتخاب {#minimum-and-maximum-selections}
+```tsx
+{
+  fieldId: "skills",
+  type: "multiSelect",
+  validation: [
+    { minItems: 2, message: "Select at least 2 skills" },
+    { maxItems: 5, message: "Select at most 5 skills" }
+  ]
+}
+```
+
+### نکته‌ها {#tips}
+
+1. **Select در برابر MultiSelect**<br />
+وقتی فقط یک مقدار مجاز است از `type: "select"` و وقتی کاربر می‌تواند بیش از یک مورد انتخاب کند از `type: "multiSelect"` استفاده کنید.
+
+2. **فهرست‌های بزرگ گزینه‌ها**<br />
+`debounceSearch` را پایین نگه دارید (150–300ms) تا فیلتر کردن آنی به نظر برسد و `showClearAll` را فعال کنید تا کاربر با یک کلیک از نو شروع کند.
+
+3. **Checkbox در برابر MultiSelect**<br />
+برای ۲ تا ۶ گزینه، [گروه چک‌باکس](./checkbox-field.mdx) آسان‌تر مرور می‌شود. برای فهرست‌های بلندتر، MultiSelect در فضا صرفه‌جویی می‌کند.

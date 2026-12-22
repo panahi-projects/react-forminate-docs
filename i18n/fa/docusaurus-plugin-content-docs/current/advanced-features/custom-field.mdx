@@ -1,0 +1,160 @@
+---
+sidebar_position: 1
+---
+
+# ثبت فیلد سفارشی
+
+`React-Forminate` با سیستم ثبت فیلد سفارشی، قابلیت توسعه‌پذیری قدرتمندی فراهم می‌کند. به این ترتیب وقتی فیلدهای داخلی نیازهای خاصی را برآورده نمی‌کنند، توسعه‌دهندگان می‌توانند فیلدهای فرم سفارشی خود را بسازند و به کار بگیرند.
+
+## روش‌های ثبت {#registration-methods}
+
+### `registerField` {#registerfield}
+**`registerField(type: string, component: ComponentType)`**
+
+یک نوع فیلد سفارشی جدید را در سیستم فرم ثبت می‌کند.
+
+#### پارامترها: {#parameters}
+- `type`: شناسه رشته‌ای یکتا برای فیلد سفارشی شما
+- `component`: کامپوننت React که فیلد را رندر می‌کند
+
+### `unregisterField` {#unregisterfield}
+**`unregisterField(type: string)`**
+
+یک نوع فیلد سفارشی را که قبلاً ثبت شده حذف می‌کند.
+
+## ساخت فیلدهای سفارشی {#creating-custom-fields}
+
+برای ساخت فیلد سفارشی باید:
+
+1. کامپوننت فیلد خود را تعریف کنید
+2. برای اتصال به فرم از هوک `useField` استفاده کنید
+3. پیش از استفاده از کامپوننت در فرم، آن را ثبت کنید
+
+### مثال پایه {#basic-example}
+
+```tsx
+import { registerField, useField } from "react-forminate";
+
+const CustomSearchField = (props) => {
+  const { fieldId, fieldValue, eventHandlers, fieldParams } = useField(props);
+  
+  return (
+    <div className="custom-search-container">
+      <input
+        type="search"
+        {...fieldParams}
+        {...eventHandlers.htmlHandlers}
+        value={fieldValue ?? ""}
+        className="custom-search-input"
+      />
+      <span className="search-hint">Search with our custom component</span>
+    </div>
+  );
+};
+
+// Register the component before using it in your form
+registerField("customSearch", CustomSearchField);
+```
+
+### استفاده از هوک `useField` {#using-usefield-hook}
+هوک useField امکانات اساسی را برای فیلدهای سفارشی شما فراهم می‌کند:
+
+**مقدارهای بازگشتی**
+
+| ویژگی          | نوع      | توضیحات                                |
+|----------------|----------|----------------------------------------|
+| `fieldId`      | `string` | شناسه یکتای فیلد                       |
+| `fieldValue`   | `any`    | مقدار فعلی فیلد                        |
+| `eventHandlers`| `object` | handlerهای آماده برای اتصال به فرم     |
+| `fieldParams`  | `object` | ویژگی‌های پردازش‌شده فیلد              |
+| `values`       | `object` | همه مقدارهای فرم                       |
+| `errors`       | `object` | خطاهای اعتبارسنجی فرم                  |
+| `setValue`     | `function`| یک فیلد را به‌روزرسانی می‌کند: `setValue(fieldId, value)` |
+| `isTouched`    | `boolean`| آیا فیلد touched (دست‌خورده) شده است   |
+
+
+### Event Handlerها {#event-handlers}
+شیء `eventHandlers` شامل این موارد است:
+
+`htmlHandlers`: ‏event handlerهای استاندارد HTML با کلیدواژه اضافی `custom` (مانند onCustomChange، onCustomBlur و غیره)
+
+event handlerهای سفارشی که در پیکربندی فیلد تعریف شده‌اند
+
+## مثال کامل {#complete-example}
+در ادامه، مثال کاملی از یک فیلد سفارشی انتخاب رنگ آمده است:
+
+```tsx
+import { registerField, useField } from "react-forminate";
+import { ChromePicker } from 'react-color';
+
+const CustomColorPicker = (props: any) => {
+  const {
+    fieldId,
+    fieldValue,
+    eventHandlers,
+    fieldParams,
+    setValue
+  } = useField(props);
+
+  const handleColorChange = (color: any) => {
+    setValue(fieldId, color.hex);
+    if (props.events?.onCustomChange) {
+      props.events.onCustomChange(
+        { target: { value: color.hex } }, 
+        fieldId, 
+        { ...fieldParams.values, [fieldId]: color.hex }
+      );
+    }
+  };
+
+  return (
+    <div className="color-picker-container">
+      <ChromePicker
+        color={fieldValue || '#ffffff'}
+        onChangeComplete={handleColorChange}
+        disableAlpha={props.params.disableAlpha || true}
+      />
+      <input
+        type="hidden"
+        {...fieldParams}
+        {...eventHandlers.htmlHandlers}
+        value={fieldValue || ''}
+      />
+    </div>
+  );
+};
+
+// Register the component
+registerField("colorPicker", CustomColorPicker);
+
+// Usage in form data
+const formData = {
+  formId: "designForm",
+  fields: [
+    {
+      fieldId: "primaryColor",
+      type: "colorPicker",
+      label: "Primary Brand Color",
+      params: {
+        disableAlpha: true,
+      },
+      events: {
+        onCustomChange: (e, fieldId, values) => {
+          console.log("Color changed:", values[fieldId]);
+        }
+      }
+    }
+  ]
+};
+```
+
+## هماهنگ کردن ظاهر با فرم‌ها {#matching-the-look-of-your-forms}
+با `useClassNames` کلاس‌های تم فرم را به فیلد خود بدهید. [افزودن فیلد سفارشی](../customization/adding-custom-field.mdx) را ببینید.
+
+## بهترین شیوه‌ها {#best-practices}
+1. نام‌های نوعِ یکتا: برای فیلدهای سفارشی خود نام‌های یکتا و گویا انتخاب کنید
+2. پاک‌سازی درست: فیلدهایی را که دیگر لازم نیستند از ثبت خارج کنید
+3. یکپارچگی با اعتبارسنجی: مطمئن شوید فیلدهای سفارشی وضعیت اعتبارسنجی را به‌درستی گزارش می‌کنند
+4. دسترس‌پذیری: در کامپوننت‌های سفارشی خود، اصول دسترس‌پذیری را رعایت کنید
+5. کارایی: رندر فیلدهایی را که پیوسته به‌روز می‌شوند بهینه کنید
+6. مستندسازی: ویژگی‌ها و رفتار فیلدهای سفارشی خود را مستند کنید

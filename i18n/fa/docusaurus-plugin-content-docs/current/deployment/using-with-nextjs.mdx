@@ -1,0 +1,88 @@
+---
+sidebar_position: 1
+---
+
+# استفاده با Next.js
+
+**React-Forminate** با App Router و Pages Router کار می‌کند. فرم‌ها روی سرور هم رندر می‌شوند، بنابراین کاربران پیش از بارگذاری JavaScript شما فیلدها را می‌بینند.
+
+---
+
+### 📦 نصب و import استایل‌ها {#-install-and-import-the-styles}
+
+```bash
+npm install react-forminate
+```
+
+```tsx title="app/layout.tsx"
+import "react-forminate/styles.css";
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+در Pages Router، import را در `pages/_app.tsx` قرار دهید. اگر خودتان فرم‌ها را استایل‌دهی می‌کنید، از آن صرف‌نظر کنید: [تم‌های سفارشی / استایل‌دهی](../customization/custom-themes-styling.mdx) را ببینید.
+
+### ✨ ساخت فرم {#-create-the-form}
+
+اسکیما معمولاً تابع دارد (`onSubmit`، اعتبارسنجی `custom`، ویژگی‌های تابعی) و Next.js نمی‌تواند تابع‌ها را از server component به client component بفرستد. بنابراین فرم را در یک **client component** قرار دهید:
+
+```tsx title="app/contact/ContactForm.tsx"
+"use client";
+
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+const formData: FormDataCollectionType = {
+  formId: "contact",
+  fields: [
+    { fieldId: "email", type: "email", label: "Email", required: true },
+    { fieldId: "message", type: "textarea", label: "Message", required: true }
+  ]
+};
+
+export const ContactForm = () => (
+  <DynamicForm
+    formData={formData}
+    onSubmit={async (values, isValid) => {
+      if (!isValid) return;
+      await fetch("/api/contact", {
+        method: "POST",
+        body: JSON.stringify(values)
+      });
+    }}
+  />
+);
+```
+
+```tsx title="app/contact/page.tsx"
+import { ContactForm } from "./ContactForm";
+
+export default function Page() {
+  return <ContactForm />;
+}
+```
+
+### 🗄️ اسکیما از سرور شما {#️-a-schema-from-your-server}
+
+اسکیمای بدون تابع، JSON ساده است، پس یک server component می‌تواند آن را بارگذاری کند و به فرم شما بدهد:
+
+```tsx title="app/survey/page.tsx"
+import { SurveyForm } from "./SurveyForm"; // "use client"
+
+export default async function Page() {
+  const schema = await getSurveySchema(); // From your database or CMS
+  return <SurveyForm schema={schema} />;
+}
+```
+
+### 💡 خوب است بدانید {#-good-to-know}
+
+- **از نسخه 1.1.0** خود پکیج `"use client"` را دارد. نسخه‌های قدیمی‌تر روی سرور رندر نمی‌شدند.
+- **فیلدهای on-demand.** ورودی‌های متنی، date، select، radio، checkbox و textarea بخشی از bundle اصلی هستند و در HTML سرور ظاهر می‌شوند. `group`، `container`، `multiSelect`، `file`، `gridview`، `content`، `button` و `spacer` وقتی فرمی از آن‌ها استفاده کند در مرورگر بارگذاری می‌شوند؛ تا آن زمان کاربر اسکلتون می‌بیند.
+- **`dynamicOptions`** در مرورگر درخواست می‌شوند، نه روی سرور.
+- **روی سرور هم اعتبارسنجی کنید.** فرم در مرورگر اعتبارسنجی می‌کند و درخواست‌ها می‌توانند بدون آن هم ارسال شوند.

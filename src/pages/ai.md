@@ -133,8 +133,8 @@ interface FormDataCollectionType {
 |------|------|-------------|
 | `formData` | `FormDataCollectionType` | The schema. Required |
 | `onSubmit` | `(values, isValid) => void` | Called on every submit after the form was validated |
-| `isLoading` | `boolean` | Shows the loading overlay and disables the built-in submit button ("Submitting...") |
-| `formId` | `string` | Overrides `formData.formId` |
+| `isLoading` | `boolean` | Disables the built-in submit button and shows "Submitting..." on it |
+| `formId` | `string` | No effect yet: set `formData.formId` |
 | `customProvider` | `React.FC` | Your own provider in place of the built-in `FormProvider` (advanced) |
 
 ### Form options
@@ -150,7 +150,7 @@ All are optional and go in `formData.options`.
 | `layout` | block | `{ layoutType: "grid", layoutConfig }` (see Layout) |
 | `submit` | visible | `{ visible, text, className, styles, containerClassName, containerStyles, component }` |
 | `skeleton` | visible | `{ visible, component }`: placeholder shown while a field type loads |
-| `loading` | visible | `{ visible, component }`: overlay shown while `isLoading` is `true` |
+| `loading` | visible | `{ visible, component }`: overlay shown while field types that load on demand are loading |
 
 ```ts
 options: {
@@ -164,7 +164,7 @@ options: {
 - `submit.visible: false` hides the button (use a `button` field or your own button instead).
 - `submit.component` renders your element in place of the button. A `type="submit"` button inside it submits the form as usual.
 - The submit button's default text is "Submit".
-- The loading overlay is `position: absolute`: give the form's container `position: relative`.
+- That overlay is `position: absolute`: give the form's container `position: relative`.
 
 ## Common field properties
 
@@ -180,7 +180,7 @@ Every field type accepts these.
 | `requiredMessage` | `string` or computed | Message when a required field is empty. Default: "This field is required." |
 | `validation` | `ValidationRule[]` or computed | See Validation |
 | `visibility` | `boolean`, object or computed | See Conditional fields. Default: visible |
-| `disabled` | `boolean` or computed | Disables the control and skips its validation |
+| `disabled` | `boolean` or computed | Disables the control and skips its validation (see Known limits for multiSelect and container) |
 | `_defaultValue` | any | Initial value |
 | `placeholder` | `string` or computed | For text-like fields and selects |
 | `className` | `string` or computed | Classes of the control |
@@ -198,7 +198,7 @@ Every field type accepts these.
 | `offsetColumnStartStyles`, `offsetColumnEndStyles` | `CSSProperties` | Styles of the empty areas |
 | `offsetStartChildren`, `offsetEndChildren` | `ReactNode` | Content of the empty areas |
 | `events` | object | Event callbacks (see Events) |
-| `aria-*`, `role` | | Passed to the control |
+| `aria-*`, `role` | | Passed to the control. `aria-label` is replaced by the field's label |
 | `meta`, `extraProps` | object | Free data for your own code and custom fields |
 
 Any other valid HTML attribute in the schema, such as `autoComplete`, `inputMode`, `maxLength` or `enterKeyHint`, is passed to the control.
@@ -231,7 +231,7 @@ Fields inside `group` and `container` store their values flat in `values`, by th
 
 ```ts
 options: ["Red", "Green"]                                    // value = label
-options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
+options: [{ value: "de", label: "Germany" }, { value: "1", label: "One" }]  // radio and checkbox need string values
 ```
 
 Options can also be computed from other values (see Computed props), or loaded from an API with `dynamicOptions` (`select`, `multiSelect`, `gridview`).
@@ -266,7 +266,7 @@ Everything of `select`, plus:
 |------|---------|-------------|
 | `placeholder` | "Select options" | Text while nothing is selected |
 | `showClearAll` | `false` | Shows a "Clear all" button |
-| `debounceSearch` | `300` | Milliseconds before searching |
+| `debounceSearch` | `300` | Milliseconds before searching (see Known limits) |
 
 Use `{ minItems: 1 }` / `{ maxItems: 3 }` rules to limit the number of choices.
 
@@ -313,9 +313,9 @@ A `required` single checkbox must be checked, whatever its unchecked value is.
 | `maxSizeMB` | none | Largest file size. Adds a validation rule by itself |
 | `minFiles` | none | Fewest files. Adds a validation rule by itself |
 | `fileTypes` | none | Allowed MIME types. Adds a validation rule by itself |
-| `preview` | none | Show previews of chosen images |
+| `preview` | none | Show previews of chosen images (see Known limits) |
 | `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata`, `remoteUrl` |
-| `onUpload`, `onRemove`, `onError` | | Callbacks |
+| `onUpload`, `onRemove`, `onError` | | Callbacks (see Known limits) |
 
 Send `File` values with `FormData`, not with `JSON.stringify`. See Known limits for `remoteUrl`.
 
@@ -372,7 +372,7 @@ A layout box. It has no label of its own.
 | `variant` | none | `primary`, `secondary`, `tertiary`, `link` |
 | `size` | none | `small`, `medium`, `large` |
 | `loading` | `false` | Shows a loading state and disables the button |
-| `icon`, `iconPosition` | | An icon, `"left"` or `"right"` of the text |
+| `icon`, `iconPosition` | | An icon, `"left"` or `"right"` of the text (see Known limits) |
 
 A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. A `"reset"` button resets the form.
 
@@ -682,7 +682,7 @@ export const Page = () => (
 );
 ```
 
-**While saving**, pass `isLoading` to show the overlay and disable the built-in button. Your own `submit.component` is not disabled for you.
+**While saving**, pass `isLoading` to disable the built-in button. Your own `submit.component` is not disabled for you.
 
 ```tsx
 const [saving, setSaving] = useState(false);
@@ -711,7 +711,7 @@ Inside the form (e.g. in a custom field) call the hooks without a `formId`. Anyw
 | `useFormActions(formId?)` | Actions, see below |
 | `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions }` |
 | `useFormSchema`, `useFormOptions`, `useFormTouched`, `useFormBlurred`, `useFormDynamicOptions` | One part of the meta |
-| `useFormFieldSchema(fieldId, formId?)` | The field's schema with computed props resolved |
+| `useFormFieldSchema(fieldId, formId?)` | The field's schema; computed props are still functions |
 | `useShouldShowField(fieldId, formId?)` | `true` while the field is visible |
 | `useFormTheme()` | The current theme |
 | `useForm()` | Older all-in-one hook: values, errors, actions, … |
@@ -927,6 +927,8 @@ registerField("rating", RatingField);   // once, at module level, before the for
 ## TypeScript
 
 Everything is typed. The most useful types:
+
+The snippets on this page leave types out for brevity. With `strict` on, annotate callback parameters, e.g. `(response: any)`, and cast values you index or calculate with, e.g. `values.brand as string`.
 
 ```ts
 import type {
@@ -1188,6 +1190,15 @@ Work around these instead of expecting them to behave otherwise:
 - `{ type: "url" }` accepts relative URLs unless you set `requireAbsolute: true` or `allowRelative: false`.
 - `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are in the types but do nothing yet. `storageFormat: "remoteUrl"` doesn't upload either; it stores a made-up URL. Upload in your own `onSubmit` instead. One chosen `File` (without `multiple`) has no preview.
 - A field's `styles` doesn't reach text inputs: use `className` or a theme.
+- `radio` and `checkbox` groups need string option values: with numbers, the choice is not shown as checked.
+- `multiSelect` ignores `disabled`, and its `onCustomChange`, `onCustomBlur`, `onCustomFocus` and `onCustomAddItems` events don't fire. `debounceSearch` has no effect.
+- A disabled `container` skips its children's validation but doesn't disable them: set `disabled` on each child.
+- `file`: `preview: false` still shows previews, and `onUpload` and `onRemove` are not called.
+- `button`: `iconPosition` is ignored; the icon comes first.
+- Clearing a `number` field stores `0`, which passes `required`: add `{ min: 1 }` where 0 is not an answer.
+- `resetForm()` leaves the tags of a `multiSelect` on screen.
+- A `file` field with `multiple` and one chosen file stores a `File`, not an array, so `minItems` fails: use `minFiles`.
+- TypeScript rejects computed `placeholder`, `className` and `validation`, although they work: cast the field where you need them.
 - `gridview` ignores `dependsOn`, `disabled` and the `onCustom*` events, and with `fetchOnInit: false` it stays empty.
 - Skeletons ignore `gridColumn` / `gridRow`.
 - The built-in texts ("Submit", "Select an option", "Clear all", the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder` and `submit.text` for other languages.

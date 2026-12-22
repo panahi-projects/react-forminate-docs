@@ -1,0 +1,94 @@
+---
+sidebar_position: 1
+---
+
+# تعریف نوع‌های اسکیما
+
+**React-Forminate** با TypeScript نوشته شده و نوع هر چیزی را که در اسکیما قرار می‌دهید export می‌کند. با این نوع‌ها، ویرایشگر شما گزینه‌ها را تکمیل می‌کند و غلط‌های تایپی پیش از اجرای فرم پیدا می‌شوند.
+
+## تعیین نوع یک فرم {#typing-a-form}
+
+به اسکیمای خود نوع `FormDataCollectionType` بدهید:
+
+```tsx
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+const formData: FormDataCollectionType = {
+  formId: "signup",
+  fields: [
+    { fieldId: "email", type: "email", label: "Email", required: true },
+    { fieldId: "bio", type: "textarea", label: "Bio", rows: 4 }
+  ]
+};
+```
+
+## تعیین نوع یک فیلد {#typing-a-single-field}
+
+`FormFieldType` هر فیلدی را می‌پذیرد. برای تکمیل خودکار دقیق برای یک نوع، از interface مخصوص آن استفاده کنید:
+
+```tsx
+import type { FormFieldType, SelectFieldType } from "react-forminate";
+
+const country: SelectFieldType = {
+  fieldId: "country",
+  type: "select",
+  label: "Country",
+  options: ["Germany", "Iran", "Japan"]
+};
+
+export const addressFields: FormFieldType[] = [
+  country,
+  { fieldId: "street", type: "text", label: "Street" }
+];
+```
+
+| نوع | فیلد |
+|------|-------|
+| `BaseField` | ویژگی‌هایی که همه فیلدها مشترک دارند |
+| `TextFieldType` | `text`, `email`, `number`, `password`, `tel`, `url`, `search` |
+| `DateFieldType` | `date` |
+| `SelectFieldType`, `MultiSelectFieldType` | `select`, `multiSelect` |
+| `RadioFieldType`, `CheckboxFieldType` | `radio`, `checkbox` |
+| `TextareaFieldType` | `textarea` |
+| `InputFileType` | `file` |
+| `GroupFieldType`, `ContainerFieldType`, `SpacerFieldType` | `group`, `container`, `spacer` |
+| `ButtonFieldType`, `ContentFieldType`, `GridViewFieldType` | `button`, `content`, `gridview` |
+| `ComputedOptionsFieldType` | `select`، `multiSelect`، `radio` یا `checkbox` با `options` محاسباتی |
+
+## گزینه‌های محاسباتی {#computed-options}
+
+از نسخه **1.1.0** `options` محاسباتی نوع دارند، بنابراین برایشان به `@ts-expect-error` نیاز ندارید:
+
+```tsx
+const cities: Record<string, string[]> = {
+  Germany: ["Berlin", "Munich"],
+  Japan: ["Osaka", "Tokyo"]
+};
+
+const formData: FormDataCollectionType = {
+  formId: "address",
+  fields: [
+    { fieldId: "country", type: "select", options: Object.keys(cities) },
+    {
+      fieldId: "city",
+      type: "select",
+      options: ({ values }) => cities[String(values.country)] ?? []
+    }
+  ]
+};
+```
+
+مقادیر فرم می‌توانند متن، عدد، boolean، فهرست یا فایل باشند، پس پیش از استفاده از یک مقدار به‌عنوان کلید آن را تبدیل کنید، مانند `String(values.country)` در بالا.
+
+## تعیین نوع یک تم {#typing-a-theme}
+
+```tsx
+import type { FormTheme } from "react-forminate";
+
+export const theme: FormTheme = {
+  unstyled: true,
+  classNames: { label: "text-sm font-medium" }
+};
+```
+
+`FormSlot` فهرست همه [بخش‌هایی است که می‌توانید استایل‌دهی کنید](../customization/custom-themes-styling.mdx#parts-of-a-form) و `FormControl` فهرست کنترل‌هایی که می‌توانید جایگزین کنید.

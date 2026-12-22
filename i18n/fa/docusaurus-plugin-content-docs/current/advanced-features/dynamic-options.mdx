@@ -1,0 +1,194 @@
+---
+sidebar_position: 4
+---
+
+# گزینه‌های پویا (فراخوانی API)
+
+React-Forminate امکان قدرتمندی برای بارگذاری پویای گزینه‌ها در فیلدهای select فراهم می‌کند (پشتیبانی از checkbox و دیگر انواع فیلد در آینده اضافه می‌شود). با این قابلیت می‌توانید گزینه‌ها را به‌صورت خودکار از APIها دریافت کنید و از وابستگی بین فیلدها، صفحه‌بندی و تبدیل پاسخ بهره ببرید.
+
+## استفاده پایه {#basic-usage}
+
+### دریافت ساده از API {#simple-api-fetch}
+
+```tsx
+{
+  fieldId: "countries",
+  type: "select",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/countries",
+    fetchOnInit: true // Load options when form mounts
+  }
+}
+```
+
+### همراه با تبدیل پاسخ {#with-response-transformation}
+```tsx
+{
+  fieldId: "users",
+  type: "select",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/users",
+    transformResponse: (res) => 
+      res.map(user => ({ label: user.name, value: user.id })),
+    fetchOnInit: true
+  }
+}
+```
+
+## پیکربندی گزینه‌های پویا {#dynamic-options-configuration}
+### ویژگی‌های اصلی {#core-properties}
+| ویژگی              | نوع                   | توضیحات                                                                 | پیش‌فرض     |
+|--------------------|-----------------------|-------------------------------------------------------------------------|-------------|
+| `endpoint`         | `string`              | آدرس endpoint در API (از متغیرهای قالب مانند `{{fieldId}}` پشتیبانی می‌کند) | **الزامی**  |
+| `method`           | `string`              | متد HTTP                                                                | `"GET"`     |
+| `dependsOn`        | `string \| string[]`  | شناسه فیلدهایی که این فیلد به آن‌ها وابسته است                          | `undefined` |
+| `params`           | `object`              | پارامترهای query (مقدارها می‌توانند به فیلدهای دیگر ارجاع دهند)         | `undefined` |
+| `headers`          | `object`              | هدرهای درخواست                                                          | `undefined` |
+| `transformResponse`| `function`            | پاسخ API را به قالب گزینه تبدیل می‌کند                                  | `undefined` |
+| `resultPath`       | `string`              | مسیر استخراج داده از پاسخ تودرتو                                        | `undefined` |
+| `fetchOnInit`      | `boolean`             | دریافت گزینه‌ها هنگام mount شدن کامپوننت                                | `false`     |
+| `pagination`       | `object`              | پیکربندی صفحه‌بندی                                                      | `undefined` |
+
+
+### فیلدهای وابسته {#dependent-fields}
+selectهای زنجیره‌ای بسازید که گزینه‌هایشان به مقدار فیلد دیگری وابسته است:
+```tsx
+{
+  fieldId: "state",
+  type: "select",
+  dynamicOptions: {
+    dependsOn: "country", // Watches country field
+    endpoint: "https://api.example.com/states",
+    params: {
+      country: "country" // Uses value from country field
+    }
+  }
+}
+```
+
+:::note
+گزینه‌ها حدود نیم ثانیه پس از آخرین تغییرِ فیلد والد درخواست می‌شوند. وقتی برسند، انتخابی که دیگر در فهرست نباشد پاک می‌شود. کاربری که پیش از آن فرم را ارسال کند، همچنان انتخاب قبلی را می‌فرستد؛ پس ترکیب مقدارها را در سرور هم بررسی کنید.
+:::
+
+### صفحه‌بندی {#pagination}
+برای مجموعه داده‌های بزرگ، صفحه‌بندی را فعال کنید:
+```tsx
+{
+  fieldId: "products",
+  type: "select",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/products",
+    pagination: {
+      limit: 10,
+      pageMode: "page", // or "skip"
+      pageKey: "page", // query param name
+      limitKey: "limit",
+      startPage: 1
+    }
+  }
+}
+```
+
+## امکانات پیشرفته {#advanced-features}
+### تبدیل پاسخ {#response-transformation}
+پاسخ‌های API را به قالب مورد انتظار تبدیل کنید:
+
+```tsx
+transformResponse: (res) => {
+  return res.data.items.map(item => ({
+    label: `${item.firstName} ${item.lastName}`,
+    value: item.id,
+    metadata: { 
+      department: item.dept 
+    }
+  }));
+}
+```
+
+### استخراج داده تودرتو {#nested-data-extraction}
+داده را از پاسخ‌های پیچیده استخراج کنید:
+```tsx
+{
+  dynamicOptions: {
+    endpoint: "https://api.example.com/data",
+    resultPath: "results.items" // Extracts res.results.items
+  }
+}
+```
+
+### متغیرهای قالب {#template-variables}
+از مقدار فیلدها در URLها استفاده کنید:
+```tsx
+{
+  fieldId: "userDetails",
+  type: "select",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/users/{{userId}}/details",
+    dependsOn: "userId"
+  }
+}
+```
+
+## مثال کامل {#complete-example}
+```tsx
+import { DynamicForm } from "react-forminate";
+
+const ProductForm = {
+  formId: "productForm",
+  fields: [
+    {
+      fieldId: "category",
+      type: "select",
+      label: "Product Category",
+      dynamicOptions: {
+        endpoint: "https://api.example.com/categories",
+        fetchOnInit: true,
+        transformResponse: (res) => 
+          res.map(cat => ({ label: cat.name, value: cat.id }))
+      }
+    },
+    {
+      fieldId: "product",
+      type: "select",
+      label: "Product",
+      dynamicOptions: {
+        dependsOn: "category",
+        endpoint: "https://api.example.com/products",
+        params: {
+          categoryId: "category" // Uses value from category field
+        },
+        pagination: {
+          limit: 20,
+          pageMode: "page",
+          maxPage: 5
+        },
+        transformResponse: (res) => 
+          res.map(prod => ({ 
+            label: prod.title, 
+            value: prod.id,
+            price: prod.price 
+          }))
+      }
+    },
+    {
+      fieldId: "variant",
+      type: "select",
+      label: "Variant",
+      dynamicOptions: {
+        dependsOn: ["category", "product"], // Multiple dependencies
+        endpoint: "https://api.example.com/products/{{product}}/variants",
+        transformResponse: (res) => 
+          res.variants.map(v => ({ label: v.name, value: v.id }))
+      }
+    }
+  ]
+};
+
+const ProductSelector = () => (
+  <DynamicForm 
+    formId={ProductForm.formId}
+    formData={ProductForm}
+    onSubmit={(values) => console.log(values)}
+  />
+);
+```

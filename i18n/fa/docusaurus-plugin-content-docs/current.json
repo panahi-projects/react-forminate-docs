@@ -1,0 +1,78 @@
+{
+  "version.label": {
+    "message": "بعدی",
+    "description": "The label for version current"
+  },
+  "sidebar.tutorialSidebar.category.Introduction": {
+    "message": "معرفی",
+    "description": "The label for category Introduction in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Introduction.link.generated-index.description": {
+    "message": "نمای کلی react-forminate",
+    "description": "The generated-index page description for category Introduction in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Getting Started": {
+    "message": "شروع کار",
+    "description": "The label for category Getting Started in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Getting Started.link.generated-index.description": {
+    "message": "React-Forminate را نصب کنید و در چند دقیقه اولین فرم خود را از یک اسکیمای JSON بسازید.",
+    "description": "The generated-index page description for category Getting Started in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Form Schema": {
+    "message": "اسکیمای فرم",
+    "description": "The label for category Form Schema in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Form Schema.link.generated-index.description": {
+    "message": "معماری مبتنی بر JSON را با مفاهیم اصلی و مثال‌های عملی بیاموزید: تعریف فرم به‌صورت داده، با فیلدهای پویا، منطق شرطی و اعتبارسنجی آنی.",
+    "description": "The generated-index page description for category Form Schema in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Built-in Fields": {
+    "message": "فیلدهای داخلی",
+    "description": "The label for category Built-in Fields in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Built-in Fields.link.generated-index.description": {
+    "message": "فیلدهای آمادهٔ React-Forminate، از ورودی‌های ساده تا شبکه‌های داده، با مثال و نکته.",
+    "description": "The generated-index page description for category Built-in Fields in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.GridView": {
+    "message": "GridView",
+    "description": "The label for category GridView in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.GridView.link.generated-index.description": {
+    "message": "استفاده از فیلد GridView برای ساخت چیدمان‌های ساختاریافته با سطر و ستون در فرم.",
+    "description": "The generated-index page description for category GridView in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Advanced Features": {
+    "message": "امکانات پیشرفته",
+    "description": "The label for category Advanced Features in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Advanced Features.link.generated-index.description": {
+    "message": "فراتر از مبانی: فیلد سفارشی، ارسال سفارشی، اسکلتون، گزینه‌های پویا، فیلدهای شرطی، چیدمان شبکه‌ای و هوک‌های فرم.",
+    "description": "The generated-index page description for category Advanced Features in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Customization": {
+    "message": "سفارشی‌سازی",
+    "description": "The label for category Customization in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Customization.link.generated-index.description": {
+    "message": "فرم‌های React-Forminate را استایل دهید و کامپوننت‌های داخلی را با کامپوننت‌های خودتان جایگزین کنید.",
+    "description": "The generated-index page description for category Customization in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.TypeScript Support": {
+    "message": "پشتیبانی TypeScript",
+    "description": "The label for category TypeScript Support in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.TypeScript Support.link.generated-index.description": {
+    "message": "اسکیمای فرم‌ها را تایپ کنید و اینترفیس‌های React-Forminate را گسترش دهید.",
+    "description": "The generated-index page description for category TypeScript Support in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Deployment": {
+    "message": "استقرار",
+    "description": "The label for category Deployment in sidebar tutorialSidebar"
+  },
+  "sidebar.tutorialSidebar.category.Deployment.link.generated-index.description": {
+    "message": "استفاده از React-Forminate در پروژه‌های Next.js و Vite + React.",
+    "description": "The generated-index page description for category Deployment in sidebar tutorialSidebar"
+  }
+}

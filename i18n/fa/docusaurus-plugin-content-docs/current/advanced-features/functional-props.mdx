@@ -1,0 +1,205 @@
+---
+sidebar_position: 5
+---
+
+# ویژگی‌های تابعی (Functional Props)
+
+React-Forminate با ویژگی‌های تابعی روشی قدرتمند برای پویا کردن فیلدهای فرم فراهم می‌کند. این ویژگی‌ها می‌توانند یا مقدار ثابت بگیرند، یا تابعی که مقدار را بر اساس وضعیت و context فرم محاسبه می‌کند.
+
+## مروری بر ویژگی‌های تابعی {#functional-props-overview}
+چند ویژگیِ فیلد می‌توانند مقدار ثابت یا تابع پویا باشند:
+
+- label
+- required
+- requiredMessage
+- visibility
+- disabled
+- options
+- placeholder
+- className
+- validation
+- content
+
+### انواع مقدار {#value-types}
+هر ویژگی می‌تواند این‌ها را بپذیرد:
+
+1. **مقدار ثابت**: انتساب مستقیمِ نوع مورد انتظار
+```tsx
+label: "First Name"
+```
+
+2. **تابع**: تابعی که مستقیماً مقدار را برمی‌گرداند
+```tsx
+label: ({ values }) => values.showLabels ? "First Name" : ""
+```
+
+3. **شیء ComputedValue**: یک تابع به‌همراه وابستگی‌هایش
+```tsx
+label: {
+  fn: ({ values }) => `${values.title}'s Name`,
+  dependsOn: ["title"]
+}
+```
+
+## ساختار ComputedValue {#computedvalue-structure}
+برای اینکه خودتان وابستگی‌ها را نام ببرید، از نوع `ComputedValue` استفاده کنید:
+
+```ts
+type ComputedValue<T> = {
+  fn: (context: FieldPropContext) => T;
+  dependsOn?: string[];
+};
+```
+
+### آیا به `dependsOn` نیاز دارم؟ {#do-i-need-dependson}
+معمولاً نه. از نسخه **1.1.0**، فرم به خاطر می‌سپارد که تابع شما کدام مقدارها را می‌خواند و با تغییر هر یک از آن‌ها، تابع را دوباره اجرا می‌کند. این دو معادل‌اند:
+```tsx
+label: ({ values }) => `${values.title}'s Name`
+
+label: {
+  fn: ({ values }) => `${values.title}'s Name`,
+  dependsOn: ["title"]
+}
+```
+وقتی `dependsOn` را می‌نویسید، **دقیقاً همان‌طور که نوشته شده** استفاده می‌شود: تابع فقط زمانی دوباره اجرا می‌شود که یکی از همان فیلدها تغییر کند. پس همه فیلدهایی را که تابع می‌خواند در آن فهرست کنید.
+
+### FieldPropContext {#fieldpropcontext}
+تابع یک شیء context با این محتوا دریافت می‌کند:
+```tsx
+{
+  fieldId: string,       // Current field ID
+  values: object,        // All form values
+  fieldSchema: object,   // Current field schema  
+  formSchema: object     // Complete form schema
+}
+```
+
+## نمونه‌های استفاده {#usage-examples}
+### برچسب پویا {#dynamic-label}
+```tsx
+{
+  fieldId: "greeting",
+  label: {
+    fn: ({ values }) => 
+      `Hello ${values.name || 'there'}`,
+    dependsOn: ["name"]
+  },
+  type: "text"
+}
+```
+
+### الزامی بودن شرطی {#conditional-required}
+```tsx
+{
+  fieldId: "spouseName",
+  required: {
+    fn: ({ values }) => values.maritalStatus === "married",
+    dependsOn: ["maritalStatus"]
+  },
+  type: "text"
+}
+```
+
+### نمایش پویا {#dynamic-visibility}
+```tsx
+{
+  fieldId: "studentDetails",
+  type: "group",
+  visibility: {
+    fn: ({ values }) => values.userType === "student",
+    dependsOn: ["userType"]
+  },
+  fields: [...]
+}
+```
+
+### گزینه‌های وابسته {#dependent-options}
+```tsx
+{
+  fieldId: "city",
+  type: "select",
+  options: ({ values }) => citiesByCountry[String(values.country)] ?? []
+}
+```
+گزینه انتخاب‌شده‌ای که دیگر در فهرست نباشد، در همان مرحله پاک می‌شود. برای گزینه‌هایی که از API می‌آیند، از [`dynamicOptions`](./dynamic-options.mdx) استفاده کنید.
+
+:::note
+ویژگی‌های تابعی باید مقدارشان را مستقیماً برگردانند. تابع `async` اینجا کار نمی‌کند: ابتدا داده را بارگذاری کنید و سپس نتیجه را با `setValue` در یک فیلد، یا در اسکیمای خود قرار دهید.
+:::
+
+## مثال کامل {#complete-example}
+```tsx
+const UserProfileForm = {
+  formId: "userProfile",
+  fields: [
+    {
+      fieldId: "userType",
+      type: "select",
+      label: "Account Type",
+      options: ["student", "professional", "retired"],
+      required: true
+    },
+    {
+      fieldId: "firstName",
+      type: "text",
+      label: {
+        fn: ({ values }) => 
+          values.userType === "professional" 
+            ? "Legal First Name" 
+            : "First Name",
+        dependsOn: ["userType"]
+      },
+      required: true
+    },
+    {
+      fieldId: "employmentInfo",
+      type: "group",
+      label: "Employment Details",
+      visibility: {
+        fn: ({ values }) => values.userType === "professional",
+        dependsOn: ["userType"]
+      },
+      fields: [
+        {
+          fieldId: "company",
+          type: "text",
+          label: "Company Name",
+          required: {
+            fn: ({ values }) => values.userType === "professional",
+            dependsOn: ["userType"]
+          }
+        },
+        {
+          fieldId: "workEmail",
+          type: "email",
+          label: "Work Email",
+          disabled: {
+            fn: ({ values }) => !values.company,
+            dependsOn: ["company"]
+          }
+        }
+      ]
+    },
+    {
+      fieldId: "studentId",
+      type: "text",
+      label: "Student ID",
+      requiredMessage: {
+        fn: ({ values }) => 
+          `Student ID is required for ${values.schoolName || 'your school'}`,
+        dependsOn: ["schoolName"]
+      },
+      visibility: {
+        fn: ({ values }) => values.userType === "student",
+        dependsOn: ["userType"]
+      }
+    },
+    {
+      fieldId: "submit",
+      type: "button",
+      buttonType: "submit",
+      text: "Save profile"
+    }
+  ]
+};
+```

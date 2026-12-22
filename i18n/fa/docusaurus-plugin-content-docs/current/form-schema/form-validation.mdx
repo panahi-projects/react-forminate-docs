@@ -1,0 +1,523 @@
+---
+sidebar_position: 3
+---
+import { Code3, Code4, Code5, Code6, Code7, Code8, Code9, Code10, Code11, Code12, Code13, Code14 } from "@site/src/components/Codes"
+
+# اعتبارسنجی فرم
+
+**`React-Forminate`** سیستم اعتبارسنجی قدرتمندی با چندین استراتژی اعتبارسنجی، پیام‌های خطای قابل سفارشی‌سازی و محرک‌های اعتبارسنجی انعطاف‌پذیر ارائه می‌دهد. این راهنما همهٔ جنبه‌های اعتبارسنجی فرم در این کتابخانه را پوشش می‌دهد.
+
+## مبانی اعتبارسنجی {#validation-basics}
+
+### فیلدهای الزامی {#required-fields}
+
+فیلد را الزامی کنید و پیام خطای آن را سفارشی کنید:
+
+<Code3 
+      description="Demonstrates required field validation in React-Forminate with custom error messages for form fields."
+      features={[
+        "Required field validation",
+        "Custom error messages",
+        "Form submission handling",
+        "Type-safe form schema",
+        "Console logging for debugging"
+      ]}
+      keywords={[
+        "React form validation",
+        "required fields",
+        "custom error messages",
+        "form validation demo",
+        "React-Forminate validation",
+        "form error handling",
+        "DynamicForm validation"
+      ]}
+/>
+
+### محرک‌های اعتبارسنجی {#validation-triggers}
+زمان اجرای اعتبارسنجی را کنترل کنید:
+
+```ts
+const formData = {
+  formId: "myForm",
+  options: {
+    validateFieldsOnBlur: true // پیش‌فرض (true = اعتبارسنجی هنگام blur، false = اعتبارسنجی هنگام تغییر)
+  },
+  fields: [
+    // فیلدهای شما
+  ]
+}
+```
+
+## انواع اعتبارسنجی {#validation-types}
+### تطبیق الگو {#pattern-matching}
+
+اعتبارسنجی با عبارت‌های منظم:
+
+<Code4 
+      description="Demonstrates regex pattern validation in React-Forminate with username format enforcement (5-20 alphanumeric chars)."
+      features={[
+        "Regex pattern validation",
+        "Custom validation messages",
+        "Pre-filled invalid default value",
+        "Real-time validation feedback",
+        "Form submission handling"
+      ]}
+      keywords={[
+        "React form regex validation",
+        "pattern matching validation",
+        "username validation",
+        "form input patterns",
+        "React-Forminate regex",
+        "form validation rules",
+        "input format enforcement"
+      ]}/>
+
+### اعتبارسنجی طول {#length-validation}
+برای فیلدهای متنی:
+
+<Code5 
+      description="Demonstrates min/max length validation for textarea fields in React-Forminate with character count enforcement (10-200 chars)."
+      features={[
+        "Textarea length validation",
+        "Min/max character enforcement",
+        "Custom validation messages",
+        "Placeholder guidance",
+        "Required field validation",
+        "Form submission handling"
+      ]}
+      keywords={[
+        "React form length validation",
+        "textarea character limit",
+        "min/max length validation",
+        "form input length restrictions",
+        "React-Forminate textarea", 
+        "biography field validation",
+        "form character counting"
+      ]}
+/>
+
+### اعتبارسنجی عددی {#numeric-validation}
+برای فیلدهای عددی:
+
+<Code6 
+      description="Demonstrates numeric range validation (18-100) for age input fields in React-Forminate with min/max value enforcement."
+      features={[
+        "Numeric range validation",
+        "Min/max value enforcement",
+        "Age input validation",
+        "Custom validation messages",
+        "Required field handling",
+        "Form submission logging"
+      ]}
+      keywords={[
+        "React number validation",
+        "age input validation",
+        "min/max numeric validation",
+        "form number range",
+        "React-Forminate numeric",
+        "form input validation",
+        "number field restrictions"
+      ]}
+/>
+
+**یا**
+
+```tsx
+validation: [
+  {
+    min: 18,
+    message: "Must be at least 18"
+  },
+  {
+    max: 100,
+    message: "Cannot exceed 100"
+  },
+]
+```
+
+### اعتبارسنجی تاریخ {#date-validation}
+برای فیلدهای تاریخ:
+
+<Code7 
+      description="Demonstrates date range validation in React-Forminate with min/max date enforcement (January 1, 2025 - December 31, 2026) for arrival date selection."
+      features={[
+        "Date range validation",
+        "Min/max date enforcement",
+        "Arrival date picker",
+        "Custom validation messages",
+        "Required field handling",
+        "Form submission logging"
+      ]}
+      keywords={[
+        "React date validation",
+        "date picker validation",
+        "min/max date restrictions",
+        "form date range",
+        "React-Forminate date",
+        "arrival date validation",
+        "date input restrictions"
+      ]}
+/>
+
+**یا**
+
+```tsx
+validation: [
+  {
+    minDate: "2025-01-01",
+    message: "Must be after January 1, 2025"
+  },
+  {
+    maxDate: "2026-12-31",
+    message: "Must be before 2026"
+  }
+]
+```
+
+### اعتبارسنجی آرایه {#array-validation}
+برای گروه‌های checkbox و انتخاب چندتایی:
+
+<Code8 
+      description="Demonstrates checkbox group validation in React-Forminate with minimum (1) and maximum (3) selection requirements for language options."
+      features={[
+        "Checkbox group validation",
+        "Minimum selection requirement (1)",
+        "Maximum selection limit (3)",
+        "Multi-language options",
+        "Custom validation messages",
+        "Required field handling"
+      ]}
+      keywords={[
+        "React checkbox validation",
+        "multi-select validation",
+        "checkbox group limits",
+        "form selection requirements",
+        "React-Forminate checkboxes",
+        "language selector validation",
+        "min/max item selection"
+      ]}
+/>
+
+{/* ```tsx
+validation: [
+  {
+    minItems: 1,
+    message: "Select at least one option"
+  },
+  {
+    maxItems: 3,
+    message: "Select no more than three options"
+  }
+]
+``` */}
+
+### اعتبارسنجی ایمیل، URL و رمز عبور {#email-url-and-password-validation}
+
+#### ایمیل {#email}
+```tsx
+{
+  fieldId: "email",
+  type: "text",
+  validation: [{ type: "email", message: "Please enter a valid email" }]
+}
+```
+
+#### URL {#url}
+```tsx
+{
+  fieldId: "website",
+  type: "text",
+  validation: [{
+    type: "url",
+    requireHttps: true,      // فقط آدرس‌های https://
+    requireAbsolute: true,   // باید آدرس کامل با نام میزبان باشد (برای اجبار پروتکل از requireHttps استفاده کنید)
+    allowRelative: false,    // مسیرهایی مانند "/about" رد می‌شوند
+    message: "Please enter a secure URL"
+  }]
+}
+```
+
+همین قانون می‌تواند با `validateAs` نشانی‌های IP را بررسی کند:
+```tsx
+{ type: "url", validateAs: "ip" }      // 192.168.1.1
+{ type: "url", validateAs: "ipPort" }  // 192.168.1.1:8080 (port 1-65535)
+```
+
+#### قدرت رمز عبور {#password-strength}
+```tsx
+{
+  fieldId: "password",
+  type: "password",
+  validation: [{
+    type: "password",
+    minLength: 10,             // پیش‌فرض: 8
+    requireUpperCase: true,    // پیش‌فرض: true
+    requireLowerCase: true,    // پیش‌فرض: true
+    requireNumber: true,       // پیش‌فرض: true
+    requireSpecialChar: true,  // پیش‌فرض: true
+    specialCharsPattern: /[!@#$%^&*]/ // کاراکترهایی که «ویژه» به حساب می‌آیند
+  }]
+}
+```
+بدون `message` سفارشی، پیام خطا دقیقاً مواردی را که رعایت نشده‌اند فهرست می‌کند، مثلاً *"Password must contain at least 10 characters, one uppercase letter."*
+
+### مقایسهٔ فیلدها (equalTo) {#comparing-fields-equalto}
+
+برای فیلدهای «تکرار رمز عبور» یا «تکرار ایمیل» از `equalTo` استفاده کنید. فیلد دیگر را با **`{{fieldId}}`** ارجاع دهید:
+```tsx
+{
+  fieldId: "confirmPassword",
+  type: "password",
+  label: "Confirm Password",
+  required: true,
+  validation: [{
+    type: "equalTo",
+    equalTo: "{{password}}",  // مقدار فیلد "password"
+    message: "Passwords must match"
+  }]
+}
+```
+
+بدون آکولادها، مقدار با **خودِ متن** مقایسه می‌شود: `equalTo: "password"` فقط زمانی تطبیق می‌دهد که کاربر کلمهٔ "password" را تایپ کند.
+
+برای نادیده گرفتن بزرگی و کوچکی حروف (مثلاً در ایمیل‌ها) `caseSensitive: false` قرار دهید، یا تابعی بدهید که مقدار مورد مقایسه را محاسبه کند:
+```tsx
+validation: [{
+  type: "equalTo",
+  equalTo: (values) => values.email,
+  caseSensitive: false,
+  message: "Emails must match"
+}]
+```
+
+### اعتبارسنجی سفارشی {#custom-validation}
+منطق اعتبارسنجی پیچیده پیاده‌سازی کنید:
+
+<Code9 
+      description="Demonstrates custom validation logic in React-Forminate with uppercase enforcement for currency code inputs, including a valid default value example."
+      features={[
+        "Custom validation function",
+        "Uppercase enforcement",
+        "Currency code validation",
+        "Default value demonstration",
+        "Real-time validation feedback",
+        "Form submission handling"
+      ]}
+      keywords={[
+        "React custom validation",
+        "form validation function",
+        "uppercase input validation",
+        "currency code validation",
+        "React-Forminate custom rules",
+        "dynamic form validation",
+        "custom form logic"
+      ]}
+/>
+{/* ```tsx
+validation: [
+  {
+    custom: (value) => {
+      // Your validation logic
+      return value !== "forbidden";
+    },
+    message: "This value is not allowed"
+  }
+]
+``` */}
+
+## استراتژی‌های اعتبارسنجی {#validation-strategies}
+**`React-Forminate`** برای اعتبارسنجی از الگوی strategy استفاده می‌کند. همهٔ استراتژی‌های داخلی:
+
+| استراتژی    | قابل اعمال روی | توضیحات                       |
+|-------------|----------------|-------------------------------|
+| `pattern`   | فیلدهای متنی   | تطبیق با الگوی Regex          |
+| `minLength` | فیلدهای متنی   | حداقل تعداد کاراکتر           |
+| `maxLength` | فیلدهای متنی   | حداکثر تعداد کاراکتر          |
+| `min`       | فیلدهای عددی   | حداقل مقدار عددی              |
+| `max`       | فیلدهای عددی   | حداکثر مقدار عددی             |
+| `minDate`   | فیلدهای تاریخ  | زودترین تاریخ مجاز            |
+| `maxDate`   | فیلدهای تاریخ  | دیرترین تاریخ مجاز            |
+| `minItems`  | فیلدهای آرایه‌ای | حداقل تعداد موارد انتخاب‌شده  |
+| `maxItems`  | فیلدهای آرایه‌ای | حداکثر تعداد موارد انتخاب‌شده |
+| `required`  | همهٔ فیلدها    | فیلد الزامی است               |
+| `email`     | فیلدهای متنی   | نشانی ایمیل معتبر             |
+| `url`       | فیلدهای متنی   | URL، IP یا IP:port            |
+| `password`  | فیلدهای رمز عبور | قوانین قدرت رمز عبور        |
+| `equalTo`   | همهٔ فیلدها    | باید با مقدار دیگری برابر باشد |
+| `custom`    | همهٔ فیلدها    | تابع اعتبارسنجی سفارشی        |
+
+
+## اعتبارسنجی پیشرفته {#advanced-validation}
+### اعتبارسنجی شرطی {#conditional-validation}
+
+فیلدها را بر اساس مقدار فیلدهای دیگر نمایش دهید یا پنهان کنید؛ اگر فیلدی قابل مشاهده نباشد، موتور اعتبارسنجی به‌طور خودکار آن را بررسی نمی‌کند:
+<Code10 
+      description="Demonstrates conditional field visibility in React-Forminate, showing spouse name field only when 'married' is selected, with dynamic required validation."
+      features={[
+        "Conditional field visibility",
+        "Radio button dependencies",
+        "Dynamic required validation",
+        "Form field relationships",
+        "Real-time form adaptation",
+        "Clean state management"
+      ]}
+      keywords={[
+        "React conditional forms",
+        "dynamic form fields",
+        "form field dependencies",
+        "React-Forminate visibility",
+        "conditional validation",
+        "form logic",
+        "dependent fields"
+      ]}
+/>
+
+### استراتژی‌های اعتبارسنجی سفارشی {#custom-validation-strategies}
+استراتژی‌های اعتبارسنجی سفارشی را ثبت کنید تا بتوانید آن‌ها را به‌صورت سراسری در همهٔ فرم‌ها به کار ببرید و نیازی به تعریف اعتبارسنجی سفارشی برای هر فرم نباشد:
+
+<Code11 
+      description="Demonstrates custom IBAN validation strategy in React-Forminate, showing how to create and register reusable validation logic for international bank account numbers."
+      features={[
+        "Custom validation strategy",
+        "IBAN format validation",
+        "Global strategy registration",
+        "Regex pattern validation",
+        "Reusable validation logic",
+        "Form integration example"
+      ]}
+      keywords={[
+        "React custom validation",
+        "IBAN validation",
+        "form validation strategies",
+        "React-Forminate plugins",
+        "bank account validation",
+        "regex validation",
+        "global form rules"
+      ]}
+/>
+
+{/* ```tsx
+import { validationEngine } from "react-forminate";
+
+class UniqueUsernameStrategy {
+  validate(value, rule) {
+    return api.checkUsernameAvailability(value)
+      .then(isAvailable => ({
+        isValid: isAvailable,
+        message: "Username already taken"
+      }));
+  }
+}
+
+validationEngine.registerStrategy("uniqueUsername", new UniqueUsernameStrategy());
+``` */}
+
+## مدیریت خطا {#error-handling}
+### دسترسی به خطاها {#accessing-errors}
+خطاها از طریق هوک `useFormErrors` در دسترس‌اند:
+
+```tsx
+const formErrors  = useFormErrors("formId"); //به‌جای formId باید شناسهٔ (Id) فرم خودتان را قرار دهید
+```
+
+### نمایش خطاها {#displaying-errors}
+
+خطاها به‌طور خودکار زیر هر فیلد نمایش داده می‌شوند، اما می‌توانید آن را سفارشی کنید:
+
+با قرار دادن برنامه درون `<FormRegistryProvider>{children}</FormRegistryProvider>` به هوک‌های سفارشی متعددی که **React-Forminate** در اختیارتان می‌گذارد دسترسی پیدا می‌کنید، و با `useFormErrors()` می‌توانید خطاهای اعتبارسنجی فرم را دریافت کنید.
+
+نحوهٔ استفاده از این Provider و هوک مربوطه را در مثال زیر می‌بینید:
+
+<Code12 
+      description="Demonstrates custom error handling in React-Forminate using FormRegistryProvider and useFormErrors hook, with manual error display for form validation messages."
+      features={[
+        "Custom error display",
+        "FormRegistryProvider usage",
+        "useFormErrors hook",
+        "Manual error rendering",
+        "Multi-field validation",
+        "Email format validation",
+        "Required field handling"
+      ]}
+      keywords={[
+        "React form errors",
+        "custom error display",
+        "FormRegistryProvider",
+        "useFormErrors hook",
+        "form validation messages",
+        "React-Forminate error handling",
+        "form error customization"
+      ]}
+/>
+
+### کنترل دستی اعتبارسنجی فرم {#manual-form-validation-control}
+
+‏React-Forminate هوک‌های قدرتمندی برای کنترل جزئی فرم ارائه می‌دهد تا بتوانید دقیقاً هر زمان که لازم است اعتبارسنجی را اجرا کنید. این قابلیت به‌ویژه برای جریان‌های ارسال سفارشی، یا زمانی که می‌خواهید بدون تعامل فوری کاربر اعتبارسنجی کنید، مفید است.
+
+قابلیت‌های اصلی نمایش‌داده‌شده:
+
+    1. اجرای دستی اعتبارسنجی - کل فرم را از طریق کد اعتبارسنجی کنید
+    2. دسترسی به state فرم - مقادیر فعلی فرم و وضعیت اعتبارسنجی را دریافت کنید
+    3. مدیریت ارسال سفارشی - منطق ارسال خودتان را پیاده‌سازی کنید
+
+نمونهٔ پیاده‌سازی:
+
+<Code13 
+      description="Demonstrates manual form validation triggering in React-Forminate using useFormActions and useFormValues hooks, with custom submit button and validation state handling."
+      features={[
+        "Manual validation triggering",
+        "useFormActions hook",
+        "useFormValues hook",
+        "Custom submit button",
+        "Programmatic validation",
+        "Form state access",
+        "Async validation handling"
+      ]}
+      keywords={[
+        "React manual form validation",
+        "trigger validation programmatically",
+        "useFormActions hook",
+        "useFormValues hook",
+        "custom form submission",
+        "React-Forminate validation control",
+        "form state management"
+      ]} />
+
+چه زمانی از اعتبارسنجی دستی استفاده کنیم:
+
+    - جریان‌های ارسال سفارشی (مثلاً فرم‌های چندمرحله‌ای)
+    - اعتبارسنجی شرطی (فقط در صورت برقرار بودن معیارهای مشخص)
+    - اعتبارسنجی ناهمگام (پس از بررسی‌های API یا محاسبات پیچیده)
+    - نیازهای UI/UX (نمایش با تأخیر بازخورد اعتبارسنجی)
+
+مزیت‌ها:
+
+    - کنترل کامل بر زمان‌بندی اعتبارسنجی
+    - دسترسی به نتایج اعتبارسنجی پیش از ارسال
+    - امکان ترکیب اعتبارسنجی دستی و خودکار
+    - جداسازی تمیز منطق اعتبارسنجی و ارسال
+
+این مثال نشان می‌دهد چگونه با ترکیب `useFormValues` و `useFormActions` یک جریان اعتبارسنجی انعطاف‌پذیر بسازید و همچنان به کل state فرم دسترسی داشته باشید.
+
+## مثال کامل {#complete-example}
+
+<Code14 
+      description="Complete user registration form example with email validation, password field, age verification, and newsletter subscription using React-Forminate's validation system."
+      features={[
+        "Email format validation",
+        "Password field with validation",
+        "Age verification (18-120)",
+        "Newsletter subscription toggle",
+        "Blur-based validation",
+        "Multi-field form handling",
+        "Form submission logging"
+      ]}
+      keywords={[
+        "React registration form",
+        "user signup form",
+        "form validation example",
+        "email validation",
+        "age verification form",
+        "React-Forminate demo",
+        "form submission handling"
+      ]}/>

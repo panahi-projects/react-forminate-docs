@@ -1,0 +1,320 @@
+---
+sidebar_position: 2
+---
+
+# ارسال سفارشی فرم
+
+React-Forminate به شما امکان می‌دهد دکمه‌های ارسال سفارشی بسازید و همچنان به وضعیت و اعتبارسنجی فرم دسترسی کامل داشته باشید. برای این کار سه روش وجود دارد:
+
+1. **سفارشی‌سازی دکمه پیش‌فرض** با `options.submit` در اسکیما.
+2. **قرار دادن دکمه داخل اسکیما** با [فیلد Button](../built-in-Fields/button-field.mdx).
+3. **استفاده از دکمه خودتان بیرون از فرم**، به کمک یک Provider و هوک `useForm`. این روش زمانی مفید است که به کنترل کامل روی رابط و تجربه کاربریِ ارسال نیاز دارید.
+
+## سفارشی‌سازی دکمه پیش‌فرض {#customizing-the-default-button}
+
+دکمه ارسال داخلی در [گزینه‌های](../form-schema/global-options.mdx#submit) فرم پیکربندی می‌شود:
+
+```tsx
+const formData = {
+  formId: "signup",
+  options: {
+    submit: {
+      text: "Create account",
+      className: "btn-primary",
+      containerClassName: "flex justify-end",
+      containerStyles: { marginTop: "1rem" }
+    }
+  },
+  fields: [/* ... */]
+};
+```
+
+| گزینه                | نوع                   | توضیحات                                          | پیش‌فرض    |
+|----------------------|-----------------------|--------------------------------------------------|------------|
+| `visible`            | `boolean`             | نمایش دکمه ارسال داخلی                           | `true`     |
+| `text`               | `string`              | متن دکمه                                         | `"Submit"` |
+| `containerClassName` | `string`              | کلاس‌های نگهدارنده دکمه                          |            |
+| `containerStyles`    | `CSSProperties`       | استایل‌های inline نگهدارنده دکمه                 |            |
+| `component`          | `ReactNode`           | به‌جای دکمه پیش‌فرض رندر می‌شود                  |            |
+| `className`          | `string`              | کلاس‌های دکمه                                    |            |
+| `styles`             | `CSSProperties`       | استایل‌های inline دکمه                           |            |
+
+برای استایل‌دهی دکمه‌های ارسال همه فرم‌هایتان، از بخش‌های `submit` و `submitContainer` یک [تم](../customization/custom-themes-styling.mdx) استفاده کنید.
+
+تا وقتی ویژگی `isLoading` در `DynamicForm` برابر `true` است، دکمه پیش‌فرض غیرفعال است و متن "Submitting..." را نشان می‌دهد. [بارگذاری اسکلتون](./skeleton-loading.mdx#submitting-state) را ببینید.
+
+### جایگزین کردن دکمه {#replacing-the-button}
+`component` به‌جای دکمه پیش‌فرض، داخل `<form>` رندر می‌شود. یک دکمه با `type="submit"` فرم را مثل همیشه ارسال می‌کند: فرم اعتبارسنجی می‌شود و `onSubmit` فراخوانی می‌شود.
+
+```tsx
+options: {
+  submit: {
+    component: <button type="submit" className="btn-primary">Send</button>
+  }
+}
+```
+
+`isLoading` تغییری در کامپوننت شما ایجاد نمی‌کند، پس هنگام ارسال، خودتان آن را غیرفعال کنید.
+
+### پنهان کردن دکمه {#hiding-the-button}
+```tsx
+options: {
+  submit: { visible: false }
+}
+```
+
+## دکمه ارسال داخل اسکیما {#submit-button-inside-the-schema}
+
+یک فیلد `button` با `buttonType: "submit"` فرم را اعتبارسنجی می‌کند و مقدارها و نتیجه اعتبارسنجی را در `onClick` خود دریافت می‌کند. آن را همراه با `submit: { visible: false }` به کار ببرید:
+
+```tsx
+{
+  fieldId: "save",
+  type: "button",
+  text: "Save",
+  buttonType: "submit",
+  onClick: (event, values, isValid) => {
+    if (isValid) {
+      console.log("Saving", values);
+    }
+  }
+}
+```
+
+برای دکمه‌های بازنشانی، اکشن‌های سفارشی و یک دموی زنده، [فیلد Button](../built-in-Fields/button-field.mdx) را ببینید.
+
+## دکمه ارسال بیرون از فرم {#submit-button-outside-the-form}
+
+### نمای کلی پیاده‌سازی {#implementation-overview}
+
+برای ساخت یک دکمه ارسال سفارشی بیرون از فرم باید:
+
+1. فرم خود را داخل یک `CustomProvider` (یا `FormProvider`) قرار دهید
+2. با هوک `useForm` به متدهای فرم دسترسی پیدا کنید
+3. کامپوننت دکمه سفارشی خود را بسازید
+4. ارسال را همراه با اعتبارسنجی فرم مدیریت کنید
+
+### پیاده‌سازی پایه {#basic-implementation}
+
+```tsx
+import {
+  DynamicForm,
+  FormProvider as CustomProvider,
+  useForm,
+} from "react-forminate";
+
+const formData = {
+  formId: "myForm",
+  options: {
+    submit: { visible: false } // Hide default submit
+  },
+  fields: [/* ... */]
+};
+
+const CustomSubmitForm = () => {
+  return (
+    <CustomProvider formId="myForm" formSchema={formData}>
+      <FormWithCustomSubmit />
+    </CustomProvider>
+  );
+};
+
+const FormWithCustomSubmit = () => {
+  const { values, validateForm } = useForm();
+
+  const handleSubmit = async () => {
+    const isValid = await validateForm(formData);
+    console.log("Form is", isValid ? "valid" : "invalid");
+    console.log("Form values:", values);
+  };
+
+  return (
+    <div className="form-container">
+      <DynamicForm formId="myForm" formData={formData} />
+
+      <button type="button" className="custom-submit-btn" onClick={handleSubmit}>
+        Submit My Form
+      </button>
+    </div>
+  );
+};
+```
+
+### کامپوننت‌های کلیدی {#key-components}
+
+**`CustomProvider` / `FormProvider`**<br />
+کامپوننت Provider وضعیت و متدهای فرم را از طریق React context در اختیار کامپوننت‌های فرزند قرار می‌دهد. `DynamicForm`ی که داخل آن رندر شود، به‌جای ساختن وضعیت خودش، از همین وضعیت استفاده می‌کند.
+
+**ویژگی‌ها (Props)**:
+
+- `formId`: شناسه یکتای فرم
+- `formSchema`: شیء پیکربندی فرم شما
+
+**هوک `useForm()`**<br />
+دسترسی به وضعیت و متدهای فرم را فراهم می‌کند:
+
+| ویژگی           | نوع        | توضیحات                         |
+|-----------------|------------|---------------------------------|
+| `values`        | `object`   | مقدارهای فعلی فرم               |
+| `errors`        | `object`   | خطاهای اعتبارسنجی فرم           |
+| `validateForm`  | `(formSchema) => Promise<boolean>` | کل فرم را اعتبارسنجی می‌کند |
+| `validateField` | `function` | یک فیلد مشخص را اعتبارسنجی می‌کند |
+| `setValue`      | `function` | مقدار فیلد را به‌روزرسانی می‌کند |
+| `touched`       | `object`   | وضعیت touched بودن فیلدها        |
+
+:::tip
+با `FormRegistryProvider` و `useFormActions` می‌توانید از هر جای صفحه و با `formId` به یک فرم دسترسی پیدا کنید. [هوک‌ها و اکشن‌های فرم](./form-hooks.mdx) را ببینید.
+:::
+
+### مثال کامل {#complete-example}
+```tsx
+import React, { useState } from "react";
+import {
+  DynamicForm,
+  FormProvider as CustomProvider,
+  useForm,
+} from "react-forminate";
+
+const formData = {
+  formId: "userRegistration",
+  title: "User Registration",
+  options: {
+    submit: { visible: false } // We use our own button
+  },
+  fields: [
+    {
+      fieldId: "email",
+      type: "email",
+      label: "Email Address",
+      required: true
+    },
+    // ... other fields
+  ]
+};
+
+import "./CustomFormSubmit.css";
+
+/**
+ * CustomSubmit Component
+ *
+ * Demonstrates how to implement a custom form submit button with React-Forminate.
+ * Wraps the form in a CustomProvider to enable form state management.
+ */
+export const CustomSubmitExample = () => {
+  return (
+    <div className="form-example-container">
+      <CustomProvider
+        formId={formData.formId}
+        formSchema={formData}
+      >
+        <FormContent />
+      </CustomProvider>
+    </div>
+  );
+};
+
+/**
+ * SmartSubmitButton Component
+ *
+ * A reusable custom submit button with:
+ * - Loading state
+ * - Error detection
+ * - Form completion check
+ */
+const SmartSubmitButton = () => {
+  const { values, errors, validateForm, touched } = useForm();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+
+    try {
+      const isValid = await validateForm(formData);
+
+      // Invalid: the errors are shown under the fields
+      if (!isValid) return;
+
+      // Form is valid - proceed with submission
+      console.log("Submitting form values:", values);
+      // await api.submitForm(values);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Determine button state
+  const hasErrors = Object.keys(errors).some((key) => errors[key] && touched[key]);
+  const isComplete =
+    Object.keys(values).length === formData.fields.length;
+  const isDisabled = isSubmitting || (hasErrors && isComplete);
+
+  return (
+    <button
+      type="button"
+      className={`submit-button 
+        ${isSubmitting ? "loading" : ""}
+        ${hasErrors ? "has-errors" : ""}
+        ${!isComplete ? "incomplete" : ""}
+      `}
+      onClick={handleSubmit}
+      disabled={isDisabled}
+      aria-busy={isSubmitting}
+    >
+      {isSubmitting ? (
+        <span className="loading-indicator">Processing...</span>
+      ) : hasErrors ? (
+        "Please Fix Errors"
+      ) : !isComplete ? (
+        "Complete All Fields"
+      ) : (
+        "Submit Application"
+      )}
+    </button>
+  );
+};
+
+/**
+ * FormContent Component
+ *
+ * Contains the actual form implementation with:
+ * - DynamicForm component
+ * - Custom submit button
+ */
+const FormContent = () => {
+  return (
+    <div className="form-container">
+      {/* DynamicForm renders all form fields from formData */}
+      <DynamicForm
+        formId={formData.formId}
+        formData={formData}
+      />
+
+      {/* Our enhanced submit button component */}
+      <div className="form-actions">
+        <SmartSubmitButton />
+      </div>
+    </div>
+  );
+};
+```
+
+## بهترین شیوه‌ها {#best-practices}
+
+1. **دسترس‌پذیری**  
+   مطمئن شوید دکمه ارسال سفارشی شما:
+   - ویژگی‌های ARIA مناسب دارد  
+   - با صفحه‌کلید قابل فوکوس است  
+   - حالت بارگذاری را به‌روشنی نشان می‌دهد  
+
+2. **بازخورد اعتبارسنجی**  
+   - در صورت لزوم، خطاهای اعتبارسنجی را نزدیک دکمه نمایش دهید  
+   - برای فرم‌های طولانی، [`scrollOnErrorValidation`](../form-schema/global-options.mdx#scrollonerrorvalidation) را همراه با دکمه داخلی، `component` یا فیلد ارسالِ `button` به کار ببرید. این گزینه فقط هنگام ارسال فرم اسکرول می‌کند، نه زمانی که خودتان `validateForm` را فراخوانی می‌کنید  
+   - وقتی فرم نامعتبر است، دکمه را غیرفعال کنید  
+
+3. **کارایی**  
+   - کلیک‌های پشت‌سرهم روی دکمه ارسال را debounce کنید  
+   - در صورت نیاز، رندرهای مجدد را با `React.memo` بهینه کنید  
+
+4. **مدیریت وضعیت**  
+   - وضعیت ارسال (`loading`، `success`، `error`) را دنبال کنید  
+   - در صورت لزوم، پس از ارسال موفق فرم را بازنشانی کنید  

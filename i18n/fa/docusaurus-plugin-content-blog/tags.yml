@@ -1,0 +1,109 @@
+reactjs:
+  label: React.js
+  permalink: /reactjs
+  description: همه چیز درباره React.js، از جمله هوک‌ها، فرم‌ها و بهینه‌سازی عملکرد.
+
+javascript:
+  label: JavaScript
+  permalink: /javascript
+  description: تکنیک‌های مدرن JavaScript و تحولات اکوسیستم آن.
+
+typescript:
+  label: TypeScript
+  permalink: /typescript
+  description: الگوها و بهترین شیوه‌های توسعه JavaScript با ایمنی نوع.
+
+frontend:
+  label: فرانت‌اند
+  permalink: /frontend
+  description: توسعه فرانت‌اند مدرن با React و TypeScript و بهترین شیوه‌های UI/UX.
+
+webdev:
+  label: توسعه وب
+  permalink: /webdev
+  description: روندهای توسعه وب فول‌استک و فرانت‌اند.
+
+reactforms:
+  label: فرم‌های React
+  permalink: /reactforms
+  description: راهکارهای مدیریت فرم در React، از جمله اعتبارسنجی و مدیریت state.
+
+formvalidation:
+  label: اعتبارسنجی فرم
+  permalink: /formvalidation
+  description: تکنیک‌ها و کتابخانه‌هایی برای اعتبارسنجی مطمئن فرم.
+
+formik:
+  label: Formik
+  permalink: /formik
+  description: کتابخانه محبوب فرم در React و اکوسیستم آن.
+
+reacthookform:
+  label: React Hook Form
+  permalink: /reacthookform
+  description: فرم‌های پرسرعت React با معماری مبتنی بر هوک.
+
+reactforminate:
+  label: React-Forminate
+  permalink: /reactforminate
+  description: راهکار مدرن و کم‌کد فرم برای React.
+
+zod:
+  label: Zod
+  permalink: /zod
+  description: اعتبارسنجی اسکیمای TypeScript-محور برای فرم‌ها و APIها.
+
+yup:
+  label: Yup
+  permalink: /yup
+  description: اعتبارسنجی اسکیمای اشیای JavaScript.
+
+dx:
+  label: تجربه توسعه‌دهنده
+  permalink: /dx
+  description: ابزارها و الگوهایی برای بهبود روند کار توسعه‌دهنده.
+
+codequality:
+  label: کیفیت کد
+  permalink: /codequality
+  description: نوشتن کد قابل نگهداری، کارآمد و تمیز.
+
+bestpractices:
+  label: بهترین شیوه‌ها
+  permalink: /bestpractices
+  description: روش‌شناسی‌های توسعه که در صنعت آزموده شده‌اند.
+
+perfoptimization:
+  label: بهینه‌سازی عملکرد
+  permalink: /perfoptimization
+  description: تکنیک‌هایی برای وب‌اپلیکیشن‌های سریع‌تر و روان‌تر.
+
+ui:
+  label: رابط کاربری
+  permalink: /ui
+  description: الگوهای طراحی UI و راهبردهای پیاده‌سازی.
+
+ux:
+  label: طراحی تجربه کاربری
+  permalink: /ux
+  description: اصول تجربه کاربری برای توسعه‌دهندگان.
+
+componentlibraries:
+  label: کتابخانه‌های کامپوننت
+  permalink: /componentlibraries
+  description: کامپوننت‌های UI قابل استفاده مجدد و دیزاین سیستم‌ها.
+
+statemanagement:
+  label: مدیریت state
+  permalink: /statemanagement
+  description: مدیریت state برنامه در فریم‌ورک‌های فرانت‌اند.
+
+opensource:
+  label: متن‌باز
+  permalink: /opensource
+  description: پروژه‌های متن‌باز و راهنمای مشارکت.
+
+softwarearchitecture:
+  label: معماری نرم‌افزار
+  permalink: /softwarearchitecture
+  description: الگوهای معماری مقیاس‌پذیر فرانت‌اند.

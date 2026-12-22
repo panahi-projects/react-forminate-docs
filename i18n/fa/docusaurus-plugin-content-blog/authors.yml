@@ -1,0 +1,12 @@
+panahsa:
+  name: Saeed Panahi
+  title: نگه‌دارنده React-Forminate
+  url: https://github.com/panahi-projects
+  image_url: https://github.com/panahi-projects.png
+  page:
+    # customize the url of the author page at /blog/authors/<permalink>
+    permalink: "/all-saeed-panahi-articles"
+  socials:
+    linkedin: saeed-panahi-developer92
+    github: panahi-projects
+    newsletter: https://saeed-panahi.com

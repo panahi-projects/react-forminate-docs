@@ -1,0 +1,87 @@
+---
+sidebar_position: 3
+---
+
+# افزودن یک فیلد سفارشی
+
+به فیلدی نیاز دارید که به‌صورت آماده وجود ندارد، مثلاً امتیازدهی یا انتخابگر رنگ؟ یک کامپوننت بنویسید، آن را با یک نام ثبت کنید و همان نام را به‌عنوان `type` در اسکیما به کار ببرید.
+
+این صفحه درباره این است که فیلد **ظاهر فرم‌های شما** را داشته باشد. برای API کامل `registerField` و `useField`، [ثبت فیلد سفارشی](../advanced-features/custom-field.mdx) را ببینید.
+
+## مثال: یک فیلد امتیازدهی {#example-a-rating-field}
+
+```tsx
+import { registerField, useClassNames, useField } from "react-forminate";
+
+const RatingField = (props) => {
+  const { fieldId, fieldValue, setValue } = useField(props);
+  const cn = useClassNames(props);
+
+  return (
+    <div id={fieldId} role="radiogroup" className={cn("options")}>
+      {[1, 2, 3, 4, 5].map((stars) => (
+        <button
+          key={stars}
+          type="button"
+          role="radio"
+          aria-checked={fieldValue === stars}
+          aria-label={`${stars} stars`}
+          className={cn("option", "rating-star")}
+          onClick={() => setValue(fieldId, stars)}
+        >
+          {stars <= Number(fieldValue) ? "★" : "☆"}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+registerField("rating", RatingField);
+```
+
+```tsx
+{
+  fieldId: "service",
+  type: "rating",
+  label: "How was our service?",
+  required: true
+}
+```
+
+لازم نیست برچسب، توضیحات یا پیام خطا را رندر کنید. این‌ها همراه با نمایش/پنهان‌شدن و اعتبارسنجی از طرف فرم فراهم می‌شوند.
+
+## پیروی از تم {#following-the-theme}
+
+`useClassNames(props)` تابعی برمی‌گرداند که کلاس‌های هر بخش را به شما می‌دهد:
+
+```ts
+cn(part, defaultClass?, ownClass?, hasError?)
+```
+
+| آرگومان | توضیحات |
+|----------|-------------|
+| `part` | نام بخش، مثلاً `"input"` یا `"option"`. [فهرست بخش‌ها](./custom-themes-styling.mdx#parts-of-a-form) را ببینید |
+| `defaultClass` | کلاس پیش‌فرض شما. وقتی تم `unstyled` باشد کنار گذاشته می‌شود |
+| `ownClass` | کلاسی که اضافه می‌شود، مثلاً `props.className` |
+| `hasError` | برای افزودن کلاس‌های `inputError` مقدار `true` بدهید |
+
+تم می‌تواند نوع جدید شما را هم جداگانه و با نام خودش استایل‌دهی کند:
+
+```tsx
+const theme = {
+  fields: { rating: { option: "text-2xl text-amber-400" } }
+};
+```
+
+به خود تم نیاز دارید، مثلاً برای رندر کردن کامپوننت `button` آن؟ `useFormTheme()` آن را برمی‌گرداند.
+
+## نکته‌ها {#tips}
+
+1. **یک بار و بیرون از کامپوننت‌ها ثبت کنید**<br />
+`registerField` را در بالاترین سطح یک ماژول و پیش از رندر شدن فرم فراخوانی کنید.
+
+2. **همیشه `type="button"` را تعیین کنید**<br />
+`<button>` درون فرم به‌طور پیش‌فرض آن را ارسال می‌کند.
+
+3. **`id` را نگه دارید**<br />
+به element اصلی `id={fieldId}` بدهید تا برچسب و `scrollOnErrorValidation` بتوانند آن را پیدا کنند.

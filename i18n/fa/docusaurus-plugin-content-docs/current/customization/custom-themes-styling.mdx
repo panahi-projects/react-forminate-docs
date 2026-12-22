@@ -1,0 +1,294 @@
+---
+sidebar_position: 1
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# تم‌های سفارشی / استایل‌دهی
+
+**React-Forminate** می‌تواند ظاهر دیزاین سیستم شما را به خود بگیرد. از نسخه **1.1.0** طراحی را **یک بار** در یک تم می‌نویسید و همه فرم‌ها از آن پیروی می‌کنند. اسکیماهای شما تمیز می‌مانند و این روش با Tailwind CSS، Bootstrap، CSS Modules، shadcn/ui، Material UI یا CSS ساده کار می‌کند.
+
+## 🧭 راه شما کدام است؟ {#-which-way-is-yours}
+
+| می‌خواهید… | استفاده کنید از |
+|--------------|-----|
+| ظاهر پیش‌فرض را با رنگ‌های خودتان نگه دارید | [توکن‌های طراحی](#-design-tokens) |
+| از Tailwind CSS، Bootstrap یا CSS Modules استفاده کنید | [تمی با `classNames`](#-a-theme-with-your-own-classes) |
+| ظاهر پیش‌فرض را نگه دارید و با Tailwind تنظیمش کنید | [`layered.css`](#-default-styles--tailwind-utilities) |
+| کامپوننت‌های shadcn/ui، MUI و … را رندر کنید | [`components`](#-your-own-components) |
+| فقط یک فیلد را تغییر دهید | [`classNames` روی همان فیلد](#-styling-a-single-field) |
+
+می‌توانید این روش‌ها را با هم ترکیب کنید.
+
+---
+
+## 🎨 توکن‌های طراحی {#-design-tokens}
+
+استایل‌های پیش‌فرض بر پایه متغیرهای CSS ساخته شده‌اند. فایل استایل را import کنید و متغیرهایی را که می‌خواهید تغییر دهید مقداردهی کنید:
+
+```tsx
+import "react-forminate/styles.css";
+```
+
+```css
+:root {
+  --rf-primary: #7c3aed;
+  --rf-primary-hover: #6d28d9;
+  --rf-radius: 10px;
+}
+```
+
+آن‌ها را برای کل برنامه روی `:root` یا روی هر elementی که فرم را در بر می‌گیرد تعریف کنید. تم تیره هم فقط مجموعه دیگری از مقادیر است:
+
+```css
+[data-theme="dark"] {
+  --rf-background: #1e293b;
+  --rf-background-muted: #334155;
+  --rf-border: #475569;
+  --rf-text: #f1f5f9;
+  --rf-text-muted: #94a3b8;
+}
+```
+
+| توکن | کاربرد |
+|-------|----------|
+| `--rf-primary`, `--rf-primary-hover`, `--rf-on-primary` | دکمه‌ها، حالت‌های انتخاب‌شده و فعال و متن روی آن‌ها |
+| `--rf-text`, `--rf-text-muted` | متن، متن راهنما و توضیحات |
+| `--rf-background`, `--rf-background-muted` | کنترل‌ها و منوهای بازشو، بخش‌های غیرفعال و hover شده |
+| `--rf-border`, `--rf-border-strong` | حاشیه‌ها |
+| `--rf-selected`, `--rf-tag` | گزینه‌های انتخاب‌شده و تگ‌های MultiSelect |
+| `--rf-ring` | حلقه فوکوس |
+| `--rf-error`, `--rf-error-ring` | خطاها |
+| `--rf-radius`, `--rf-height`, `--rf-padding` | شکل و اندازه کنترل‌ها |
+| `--rf-font`, `--rf-font-size` | تایپوگرافی |
+| `--rf-select-arrow` | فلش select (یک `url(...)`) |
+
+---
+
+## 🧩 تمی با کلاس‌های خودتان {#-a-theme-with-your-own-classes}
+
+**تم** به بخش‌های فرم، مانند `label`، `input` یا `error`، کلاس می‌دهد. با `unstyled: true` همه کلاس‌های پیش‌فرض کنار گذاشته می‌شوند، بنابراین اصلاً لازم نیست فایل استایل را import کنید.
+
+<Tabs>
+  <TabItem value="tailwind" label="Tailwind CSS" default>
+
+```tsx
+import { DynamicForm, FormThemeProvider, type FormTheme } from "react-forminate";
+import { twMerge } from "tailwind-merge";
+
+const theme: FormTheme = {
+  unstyled: true,
+  mergeClassNames: twMerge, // Optional: later classes win over earlier ones
+  classNames: {
+    fields: "grid gap-4 sm:grid-cols-2",
+    container: "flex flex-col gap-1",
+    label: "text-sm font-medium text-slate-700",
+    required: "ml-0.5 text-rose-500",
+    input: "rounded-lg border border-slate-300 px-3 py-2 text-sm",
+    inputError: "border-rose-400",
+    error: "min-h-4 text-xs text-rose-600",
+    errorPlaceholder: "min-h-4",
+    submit: "rounded-lg bg-indigo-600 px-4 py-2 text-white",
+  },
+};
+
+const App = () => (
+  <FormThemeProvider theme={theme}>
+    <DynamicForm formData={schema} />
+  </FormThemeProvider>
+);
+```
+
+  </TabItem>
+  <TabItem value="bootstrap" label="Bootstrap">
+
+```tsx
+import "bootstrap/dist/css/bootstrap.min.css";
+import type { FormTheme } from "react-forminate";
+
+const theme: FormTheme = {
+  unstyled: true,
+  classNames: {
+    fields: "row g-2",
+    container: "col-md-6",
+    label: "form-label",
+    input: "form-control",
+    inputError: "is-invalid",
+    error: "invalid-feedback d-block",
+    description: "form-text",
+    option: "form-check form-check-inline",
+    optionInput: "form-check-input",
+    optionLabel: "form-check-label",
+    submit: "btn btn-primary",
+  },
+  fields: {
+    select: { input: "form-select" },
+  },
+};
+```
+
+  </TabItem>
+  <TabItem value="modules" label="CSS Modules">
+
+```css title="form.module.css"
+.fields { display: grid; gap: 1rem; }
+.label { font-weight: 600; }
+.input { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; }
+.inputError { border-color: #e11d48; }
+.error { color: #e11d48; font-size: 12px; }
+```
+
+```tsx
+import styles from "./form.module.css";
+
+// The classes are named after the parts, so the module fits as it is
+const theme = { unstyled: true, classNames: styles };
+```
+
+  </TabItem>
+</Tabs>
+
+:::tip Tailwind فقط کلاس‌هایی را تولید می‌کند که بتواند پیدا کند
+تم را در فایلی نگه دارید که Tailwind آن را اسکن می‌کند. کلاس‌هایی که از بک‌اند شما درون یک اسکیمای JSON می‌آیند در کد منبع شما نیستند، پس آن‌ها را به safelist در Tailwind اضافه کنید (`@source inline(...)` در v4).
+:::
+
+### یک برنامه یا یک فرم {#one-app-or-one-form}
+
+- **`FormThemeProvider`** همه فرم‌های زیرمجموعه خود را استایل‌دهی می‌کند.
+- **`options.theme`** در اسکیما یک فرم را استایل‌دهی می‌کند و بخش به بخش بر Provider اولویت دارد. کلاس‌های زیر `fields` هر کجا که نوشته شوند، خاص‌تر از کلاس‌های زیر `classNames` هستند: `fields.select.input` در Provider همچنان بر `classNames.input` در فرم غلبه می‌کند.
+
+```tsx
+const formData = {
+  formId: "checkout",
+  options: {
+    theme: { classNames: { label: "text-xs uppercase" } }
+  },
+  fields: [/* ... */]
+};
+```
+
+### کلاس‌های متفاوت برای هر نوع فیلد {#different-classes-per-field-type}
+
+`fields` کلاس‌های مربوط به یک نوع فیلد را نگه می‌دارد. این کلاس‌ها **به‌جای** کلاس‌های عمومی استفاده می‌شوند، پس فهرست کامل را بنویسید:
+
+```tsx
+const theme: FormTheme = {
+  unstyled: true,
+  classNames: { container: "flex flex-col gap-1" },
+  fields: {
+    textarea: { container: "flex flex-col gap-1 sm:col-span-2" }
+  }
+};
+```
+
+### بخش‌های یک فرم {#parts-of-a-form}
+
+| متعلق به | بخش‌ها |
+|------------|-------|
+| فرم | `form`, `fields`, `submitContainer`, `submit` |
+| همه فیلدها | `container`, `label`, `required`, `description`, `error`, `errorPlaceholder` |
+| متن، عدد، تاریخ، فایل، select، textarea، MultiSelect | `input`, `inputError` |
+| Checkbox و radio | `options`, `option`, `optionInput`, `optionLabel` |
+| دکمه | `button` |
+| Group | `group`, `legend` |
+| MultiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
+| GridView | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
+| فایل | `filePreview`, `fileRemove` |
+
+- **`inputError`** تا زمانی که فیلد خطا دارد به `input` اضافه می‌شود.
+- **`errorPlaceholder`** تا وقتی خطایی وجود ندارد جای آن را پر می‌کند. ارتفاعی برابر با `error` به آن بدهید، وگرنه هنگام ظاهر شدن خطا فرم می‌پرد.
+- **`submit`** در صورت نبود، از کلاس‌های `button` استفاده می‌کند.
+
+### گزینه‌های تم {#theme-options}
+
+| گزینه | نوع | توضیحات |
+|--------|------|-------------|
+| `classNames` | `Partial<Record<FormSlot, string>>` | کلاس‌های هر بخش |
+| `fields` | `Record<string, FormClassNames>` | کلاس‌های هر بخش برای یک نوع فیلد |
+| `unstyled` | `boolean` | همه کلاس‌های پیش‌فرض را کنار می‌گذارد |
+| `mergeClassNames` | `(...classNames) => string` | کلاس‌ها را به هم می‌پیوندد. پیش‌فرض: با یک فاصله. آن را بیرون از کامپوننت خود تعریف کنید |
+| `components` | [پایین‌تر](#-your-own-components) را ببینید | کامپوننت‌هایی به‌جای کنترل‌های بومی |
+
+---
+
+## 🌊 استایل‌های پیش‌فرض + utilityهای Tailwind {#-default-styles--tailwind-utilities}
+
+ظاهر پیش‌فرض را دوست دارید و فقط می‌خواهید بعضی بخش‌ها را با Tailwind CSS v4 تنظیم کنید؟ utilityهای آن در یک cascade layer قرار دارند و CSS ساده همیشه بر layer غلبه می‌کند. بنابراین استایل‌های پیش‌فرض را در layer مخصوص خودشان بارگذاری کنید:
+
+```css title="app.css"
+@layer theme, base, react-forminate, components, utilities;
+@import "tailwindcss";
+@import "react-forminate/layered.css";
+```
+
+```tsx
+// No "unstyled" here: these classes adjust the default look
+const theme = { classNames: { input: "rounded-full px-5" } };
+```
+
+از `layered.css` **به‌جای** `styles.css` استفاده کنید، نه همراه با آن.
+
+---
+
+## 🧱 کامپوننت‌های خودتان {#-your-own-components}
+
+`components` کنترل‌های بومی را جایگزین می‌کند. کامپوننت شما ویژگی‌های کنترلی را که جایگزینش شده دریافت می‌کند، از جمله `className`، `value`، `onChange` و ویژگی‌های ARIA:
+
+```tsx
+import { Input } from "@/components/ui/input";       // shadcn/ui
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+
+const theme: FormTheme = {
+  unstyled: true,
+  components: { input: Input, textarea: Textarea, button: Button }
+};
+```
+
+می‌توانید `input`، `textarea`، `select`، `checkbox`، `radio` و `button` را جایگزین کنید. برای کامپوننت‌هایی که تغییرات را به شیوه دیگری گزارش می‌دهند، [جایگزینی کامپوننت‌ها](./overriding-components.mdx) را ببینید.
+
+---
+
+## 🔍 استایل‌دهی یک فیلد {#-styling-a-single-field}
+
+هر فیلد کلاس‌های خودش را به کلاس‌های تم اضافه می‌کند:
+
+```tsx
+{
+  fieldId: "coupon",
+  type: "text",
+  label: "Coupon",
+  className: "uppercase tracking-widest",      // The input
+  containerClassName: "sm:col-span-2",         // The wrapper
+  classNames: { description: "italic" }        // Any part by its name
+}
+```
+
+با `mergeClassNames: twMerge` هنگام تداخل دو کلاس، کلاس‌های فیلد برنده می‌شوند. بدون آن، ترتیب قوانین در CSS شما تعیین‌کننده است.
+
+## 🎯 استایل‌دهی با data attributeها {#-styling-with-data-attributes}
+
+wrapper هر فیلد ویژگی `data-field` را با نوع آن دارد و تا زمانی که خطا دارد `data-invalid` نیز دارد. می‌توانید از آن‌ها در CSS یا به‌عنوان variant در Tailwind استفاده کنید:
+
+```css
+[data-field="textarea"] { grid-column: 1 / -1; }
+[data-invalid] label { color: #e11d48; }
+```
+
+```tsx
+classNames: { container: "group", label: "group-data-invalid:text-rose-600" }
+```
+
+MultiSelect همچنین `data-open` دارد و گزینه‌هایش `data-focused` دارند. فیلد دکمه `data-variant` و `data-size` دارد.
+
+## ❓ `unstyled` یا `disableDefaultStyling`؟ {#-unstyled-or-disabledefaultstyling}
+
+- **`unstyled`** (در تم) **همه** کلاس‌های پیش‌فرض را کنار می‌گذارد: برچسب‌ها، خطاها، دکمه‌ها، منوهای بازشو و grid.
+- **`disableDefaultStyling`** (گزینه‌های فرم یا یک فیلد) گزینه قدیمی‌تر است. فقط روی کنترل‌ها اثر می‌گذارد و مثل قبل کار می‌کند.
+
+برای یک دیزاین سیستم جدید از `unstyled` استفاده کنید.
+
+## 👀 همه را ببینید {#-see-all-of-them}
+
+[playground](https://github.com/panahi-projects/react-forminate/tree/main/playground/src/styling) کتابخانه **یک اسکیما** را در هفت طراحی رندر می‌کند: توکن‌های طراحی، Tailwind CSS (با و بدون ظاهر پیش‌فرض)، CSS Modules، Bootstrap، shadcn/ui و Material UI. تمی را که به نیاز شما نزدیک‌تر است کپی کنید و از همان‌جا شروع کنید.

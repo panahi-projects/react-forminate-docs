@@ -1,0 +1,617 @@
+---
+slug: less-code-more-power-why-react-forminate
+title: کد کمتر، قدرت بیشتر - چرا React-Forminate بازی فرم‌سازی را تغییر می‌دهد
+authors: [panahsa]
+tags: [frontend, reactforminate, reactjs, typescript, reactforms, formik, reacthookform]
+---
+import { Code15, Code16, Code17 } from "@site/src/components/Codes"
+
+![مقایسه React-forminate، Formik و React-Hook-Form](./Compare-Formik-RHF-ReactForminate.webp)
+
+## مقدمه {#introduction}
+
+در دنیای توسعه React، مدیریت فرم مدت‌ها به معنای انتخاب میان کدهای تکراری پرحجم (Formik) یا تنظیمات پیچیده اعتبارسنجی (React-Hook-Form) بوده است. اما اگر می‌توانستید با حدود ۴۳٪ کد کمتر به نتایج بهتری برسید چه؟ با React-Forminate آشنا شوید؛ ابزاری متحول‌کننده که با رویکرد اعلانی انقلابی خود، اعتبارسنجی قدرتمند، مدیریت یکپارچه state و سینتکسی تمیز ارائه می‌دهد. بیایید ببینیم چگونه با تلاشی به‌مراتب کمتر از راهکارهای سنتی پیشی می‌گیرد.
+{/* truncate */}
+
+بیایید سه رویکرد محبوب را مقایسه کنیم:
+
+1. **Formik + Yup** - ترکیب تثبیت‌شده
+2. **React-Hook-Form + Zod** - پشته متمرکز بر عملکرد
+3. **React-Forminate** - راهکار اعلانی جدید با اعتبارسنجی داخلی
+
+## مقایسه پیاده‌سازی {#implementation-comparison}
+
+**مقایسه کد**: پیاده‌سازی یک فرم ثبت‌نام یکسان
+
+در مثال‌های زیر، فرم‌های ثبت‌نام یکسانی را با سه کتابخانه محبوب فرم در React پیاده‌سازی می‌کنیم:
+
+  1.React Hook Form <br />
+  2.Formik<br />
+  3.React-Forminate<br />
+
+مقایسه کنار هم تفاوت‌های چشمگیری در پیچیدگی پیاده‌سازی نشان می‌دهد. مهم‌تر از همه، React-Forminate همان کارکرد را با حدود ۴۳٪ خط کد کمتر از همتایانش فراهم می‌کند و ضمن حفظ کامل برابری امکانات، کارایی برتر خود را برای توسعه‌دهنده نشان می‌دهد.
+### 1. React-Hook-Form + Zod {#1-react-hook-form--zod}
+
+```bash
+npm i react-hook-form @hookform/resolvers zod
+```
+[برای مشاهده کلیک کنید: react-hook-form در NPM](https://www.npmjs.com/package/react-hook-form)
+
+<Code16 
+    description="React-Hook-Form signup form with Zod validation and Tailwind styling. Shows form registration, error handling, and password validation with schema."
+    keywords={[
+      "react-hook-form", 
+      "zod-validation",
+      "signup-form",
+      "react-forms",
+      "tailwindcss"
+    ]}
+    features={[
+      "Zod schema validation",
+      "Password strength rules",
+      "Cross-field validation",
+      "Error message handling",
+      "Tailwind CSS styling"
+    ]}
+/>
+{/* ```tsx
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { ReactNode } from "react";
+
+const signupSchema = z
+  .object({
+    firstName: z
+      .string()
+      .max(15, "Must be 15 characters or less")
+      .nonempty("This field is required."),
+    lastName: z
+      .string()
+      .max(20, "Must be 20 characters or less")
+      .nonempty("This field is required."),
+    email: z
+      .string()
+      .email("Invalid email address")
+      .nonempty("This field is required."),
+    password: z
+      .string()
+      .nonempty("Password is required")
+      .min(8, "Password must be at least 8 characters")
+      .regex(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
+        "Password must contain at least one uppercase, one lowercase, one number and one special character"
+      ),
+    comparePassword: z.string().nonempty("Please confirm your password"),
+  })
+  .refine((data) => data.password === data.comparePassword, {
+    message: "Passwords must match",
+    path: ["comparePassword"],
+  });
+
+type SignupFormData = z.infer<typeof signupSchema>;
+
+const SignupForm = () => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignupFormData>({
+    resolver: zodResolver(signupSchema),
+    mode: "onBlur",
+  });
+
+  const onSubmit = (data: SignupFormData) => {
+    alert(JSON.stringify(data, null, 2));
+  };
+
+  // Helper component for required field labels
+  const RequiredLabel = ({
+    htmlFor,
+    children,
+  }: {
+    htmlFor: string;
+    children: ReactNode;
+  }) => (
+    <label
+      htmlFor={htmlFor}
+      className="block text-sm font-medium text-gray-700"
+    >
+      {children} <span className="text-red-500">*</span>
+    </label>
+  );
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <div className="space-y-2.5">
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="firstName">First Name</RequiredLabel>
+          <input
+            id="firstName"
+            type="text"
+            {...register("firstName")}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {errors.firstName && (
+            <div className="text-sm text-red-600">
+              {errors.firstName.message}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="lastName">Last Name</RequiredLabel>
+          <input
+            id="lastName"
+            type="text"
+            {...register("lastName")}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {errors.lastName && (
+            <div className="text-sm text-red-600">
+              {errors.lastName.message}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="email">Email Address</RequiredLabel>
+          <input
+            id="email"
+            type="email"
+            {...register("email")}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {errors.email && (
+            <div className="text-sm text-red-600">{errors.email.message}</div>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="password">Password</RequiredLabel>
+          <input
+            id="password"
+            type="password"
+            {...register("password")}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {errors.password && (
+            <div className="text-sm text-red-600">
+              {errors.password.message}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-2 mb-4.5">
+          <RequiredLabel htmlFor="comparePassword">
+            Confirm Password
+          </RequiredLabel>
+          <input
+            id="comparePassword"
+            type="password"
+            {...register("comparePassword")}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {errors.comparePassword && (
+            <div className="text-sm text-red-600">
+              {errors.comparePassword.message}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className="px-4 py-2 bg-[#0457aa] cursor-pointer text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          Submit
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const ReactHookForm = () => {
+  return <SignupForm />;
+};
+
+export default ReactHookForm;
+``` */}
+
+### 2. Formik + Yup
+
+```bash
+npm i formik yup
+```
+
+[برای مشاهده کلیک کنید: Formik در NPM](https://www.npmjs.com/package/formik)
+
+<Code17 
+  description="Formik signup form with Yup validation and Tailwind CSS. Shows form state management, field validation, and error handling."
+  keywords={[
+    "formik", 
+    "yup-validation",
+    "signup-form",
+    "react-forms",
+    "tailwindcss"
+  ]}
+  features={[
+    "Yup schema validation",
+    "Form state management",
+    "Password validation",
+    "Error handling",
+    "Tailwind CSS styling"
+  ]}
+/>
+
+{/* ```typescript
+import { useFormik } from "formik";
+import { ReactNode } from "react";
+import * as Yup from "yup";
+
+const SignupForm = () => {
+  const formik = useFormik({
+    initialValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      password: "",
+      comparePassword: "",
+    },
+    validationSchema: Yup.object({
+      firstName: Yup.string()
+        .max(15, "Must be 15 characters or less")
+        .required("This field is required."),
+      lastName: Yup.string()
+        .max(20, "Must be 20 characters or less")
+        .required("This field is required."),
+      email: Yup.string()
+        .email("Invalid email address")
+        .required("This field is required."),
+      password: Yup.string()
+        .required("Password is required")
+        .min(8, "Password must be at least 8 characters")
+        .matches(
+          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
+          "Password must contain at least one uppercase, one lowercase, one number and one special character"
+        ),
+      comparePassword: Yup.string()
+        .required("Please confirm your password")
+        .oneOf([Yup.ref("password")], "Passwords must match"),
+    }),
+    onSubmit: (values) => {
+      alert(JSON.stringify(values, null, 2));
+    },
+  });
+
+  // Helper component for required field labels
+  const RequiredLabel = ({
+    htmlFor,
+    children,
+  }: {
+    htmlFor: string;
+    children: ReactNode;
+  }) => (
+    <label
+      htmlFor={htmlFor}
+      className="block text-sm font-medium text-gray-700"
+    >
+      {children} <span className="text-red-500">*</span>
+    </label>
+  );
+
+  return (
+    <form onSubmit={formik.handleSubmit}>
+      <div className="space-y-2.5">
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="firstName">First Name</RequiredLabel>
+          <input
+            id="firstName"
+            name="firstName"
+            type="text"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.firstName}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {formik.touched.firstName && formik.errors.firstName ? (
+            <div className="text-sm text-red-600">
+              {formik.errors.firstName}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="lastName">Last Name</RequiredLabel>
+          <input
+            id="lastName"
+            name="lastName"
+            type="text"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.lastName}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {formik.touched.lastName && formik.errors.lastName ? (
+            <div className="text-sm text-red-600">{formik.errors.lastName}</div>
+          ) : null}
+        </div>
+
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="email">Email Address</RequiredLabel>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.email}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {formik.touched.email && formik.errors.email ? (
+            <div className="text-sm text-red-600">{formik.errors.email}</div>
+          ) : null}
+        </div>
+
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="password">Password</RequiredLabel>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.password}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {formik.touched.password && formik.errors.password ? (
+            <div className="text-sm text-red-600">{formik.errors.password}</div>
+          ) : null}
+        </div>
+
+        <div className="space-y-2 mb-4.5">
+          <RequiredLabel htmlFor="comparePassword">
+            Confirm Password
+          </RequiredLabel>
+          <input
+            id="comparePassword"
+            name="comparePassword"
+            type="password"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.comparePassword}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {formik.touched.comparePassword && formik.errors.comparePassword ? (
+            <div className="text-sm text-red-600">
+              {formik.errors.comparePassword}
+            </div>
+          ) : null}
+        </div>
+
+        <button
+          type="submit"
+          className="px-4 py-2 bg-[#0457aa] cursor-pointer text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          Submit
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const ReactFormik = () => {
+  return <SignupForm />;
+};
+
+export default ReactFormik;
+``` */}
+
+### 3. React-Forminate {#3-react-forminate}
+
+```bash
+npm i react-forminate
+```
+
+[برای مشاهده کلیک کنید: React-Forminate در NPM](https://www.npmjs.com/package/react-forminate)
+
+<Code15 
+    description="React-Forminate signup form example with validation, password matching, and Tailwind CSS styling. Demonstrates clean form declaration with minimal code." 
+    keywords={[
+      "react-forminate", 
+      "form-validation",
+      "signup-form",
+      "react-forms",
+      "tailwindcss"
+    ]}
+    features={[
+      "Declarative form setup",
+      "Built-in validation",
+      "Password matching",
+      "Tailwind CSS styling",
+      "Minimal boilerplate"
+    ]}  
+    />
+
+{/* ```typescript
+import { DynamicForm, FormDataCollectionType } from "react-forminate";
+
+const SignupForm = () => {
+  const commonStyling = {
+    disableDefaultStyling: true,
+    containerClassName: "space-y-2",
+    className:
+      "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500",
+    labelClassName: "block text-sm font-medium text-gray-700 mb-2",
+  };
+  const formData: FormDataCollectionType = {
+    formId: "signupForm",
+    title: "Signup Form",
+    fields: [
+      {
+        fieldId: "firstName",
+        type: "text",
+        label: "First Name",
+        required: true,
+        validation: [
+          {
+            maxLength: 15,
+            message: "Must be 15 characters or less",
+          },
+        ],
+        ...commonStyling,
+      },
+      {
+        fieldId: "lastName",
+        type: "text",
+        label: "Last Name",
+        required: true,
+        validation: [
+          {
+            maxLength: 20,
+            message: "Must be 20 characters or less",
+          },
+        ],
+        ...commonStyling,
+      },
+      {
+        fieldId: "email",
+        type: "email",
+        label: "Email Address",
+        required: true,
+        validation: [{ type: "email", message: "Invalid email address" }],
+        ...commonStyling,
+      },
+      {
+        fieldId: "password",
+        type: "password",
+        label: "Password",
+        required: true,
+        validation: [{ type: "password" }],
+        ...commonStyling,
+      },
+      {
+        fieldId: "confirmPassword",
+        type: "password",
+        label: "Confirm Password",
+        required: true,
+        validation: [
+          {
+            type: "equalTo",
+            equalTo: "{{password}}", // Reference to the password field
+            message: "Passwords must match", // Custom error message
+          },
+        ],
+        ...commonStyling,
+      },
+    ],
+  };
+
+  const onSubmit = (value: any, isValid: boolean) => {
+    console.log("value", value);
+
+    if (isValid) {
+      alert(JSON.stringify(value, null, 2));
+    }
+  };
+
+  return <DynamicForm formData={formData} onSubmit={onSubmit} />;
+};
+
+const ReactForminateForm = () => {
+  return <SignupForm />;
+};
+
+export default ReactForminateForm;
+``` */}
+
+## مقایسه امکانات
+
+| امکان                   | Formik + Yup | RHF + Zod | React-Forminate      |
+| ----------------------- | ------------ | --------- | -------------------- |
+| **تعداد خطوط کد**       | 149          | 146       | 83                   |
+| **اعتبارسنجی داخلی**    | ❌           | ❌        | ✅                   |
+| **API اعلانی**          | ❌           | ❌        | ✅                   |
+| **عملکرد**              | ❌           | ✅        | ✅                   |
+| **نیاز به اسکیما**      | ✅           | ✅        | ❌                   |
+| **وابستگی میان فیلدها** | پیچیده       | پیچیده    | ساده (`{{field}}`)   |
+| **منحنی یادگیری**       | تند          | متوسط     | ملایم                |
+
+## تحلیل مزایا و معایب
+
+### Formik + Yup
+
+**✅ مزایا:**
+
+- اکوسیستم بالغ
+- مستندات خوب
+- انعطاف‌پذیر برای فرم‌های پیچیده
+
+**❌ معایب:**
+
+- پیاده‌سازی پرحجم
+- مشکلات عملکردی در فرم‌های بزرگ
+- نیاز به یادگیری دو کتابخانه
+- مدیریت دستی خطاها
+
+### React-Hook-Form + Zod
+
+**✅ مزایا:**
+
+- عملکرد عالی
+- ایمنی نوع قوی
+- جامعه کاربری فعال
+
+**❌ معایب:**
+
+- راه‌اندازی پیچیده
+- تعریف اسکیما پرحجم می‌شود
+- منحنی یادگیری تندتر
+- کد تکراری
+
+### React-Forminate
+
+(آخرین مورد، اما نه کم‌اهمیت‌ترین)
+
+**✅ مزایا:**
+
+- حداقل کد تکراری
+- اعتبارسنجی داخلی
+- پیکربندی اعلانی
+- مدیریت خودکار خطا
+- سیستم ارجاع به فیلدها
+- رویکرد یکدست در استایل‌دهی
+- چرخه توسعه سریع‌تر
+
+**❌ معایب:**
+
+- کتابخانه جدیدتر (جامعه کاربری کوچک‌تر)
+- سفارشی‌سازی کمتر برای موارد خاص
+- نیاز به پذیرفتن الگوی فکری آن
+
+## چرا React-Forminate متمایز است
+
+1. **تجربه توسعه‌دهنده**  
+   React-Forminate کد پیاده‌سازی فرم را در مقایسه با گزینه‌های دیگر حدود ۴۳٪ کاهش می‌دهد. رویکرد اعلانی یعنی آنچه می‌خواهید را توصیف می‌کنید، نه روش پیاده‌سازی آن را.
+
+2. **بهترین شیوه‌ها به‌صورت داخلی**  
+   اعتبارسنجی، مدیریت خطا و مدیریت state فرم با پیش‌فرض‌های معقول از قبل پیکربندی شده‌اند.
+
+3. **معماری یکدست**  
+   برخلاف ترکیب Formik/Yup یا RHF/Zod، React-Forminate راهکاری یکپارچه ارائه می‌دهد که همه بخش‌های آن برای کار هماهنگ با هم طراحی شده‌اند.
+
+4. **نمونه‌سازی سریع**  
+   می‌توانید فرم‌های کامل و آماده محیط عملیاتی را به‌جای چند ساعت، در چند دقیقه بسازید.
+
+5. **قابلیت نگهداری**  
+   رویکرد مبتنی بر پیکربندی، تغییر فرم‌ها و درک آن‌ها را آسان‌تر می‌کند.
+
+## جمع‌بندی
+
+هرچند هر سه راهکار توانمندند، React-Forminate در این موارد برتری چشمگیری دارد:
+
+- **سرعت توسعه** - فرم‌ها را ۳ تا ۴ برابر سریع‌تر بسازید
+- **قابلیت نگهداری کد** - حدود ۴۳٪ کد کمتر برای مدیریت
+- **کارایی یادگیری** - توسعه‌دهندگان جدید سریع‌تر بهره‌ور می‌شوند
+- **یکدستی** - الگوهای استاندارد فرم در سراسر برنامه
+
+برای پروژه‌هایی که بهره‌وری توسعه‌دهنده و کد تمیز در آن‌ها اهمیت دارد، React-Forminate گام بعدی در تکامل مدیریت فرم در React است.

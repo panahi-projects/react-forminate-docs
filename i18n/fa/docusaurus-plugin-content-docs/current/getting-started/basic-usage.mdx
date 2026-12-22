@@ -1,0 +1,46 @@
+---
+sidebar_position: 2
+---
+import { Code2 } from "@site/src/components/Codes"
+
+# استفادهٔ پایه
+
+شروع کار با **React Forminate** ساده است. تنها چیزی که لازم دارید یک اسکیمای سادهٔ فرم و کامپوننت `DynamicForm` است.
+
+---
+
+### ✨ نمونهٔ شروع سریع {#-quick-start-example}
+
+این یک نمونهٔ کمینه است تا سریع دست‌به‌کار شوید:
+
+<Code2 
+      description="Simple form example with name, email, and date fields using React-Forminate, featuring validation and submission handling."
+      features={[
+        "Multiple field types (text, date)",
+        "Required field validation",
+        "Form submission handling",
+        "Type-safe form schema",
+        "Console logging for debugging"
+      ]}
+      keywords={[
+        "React form example",
+        "form validation",
+        "DynamicForm demo",
+        "form schema",
+        "required fields",
+        "form submission",
+        "React-Forminate tutorial"
+      ]}
+/>
+
+### 💡 چگونه کار می‌کند {#-how-it-works}
+
+- `DynamicForm`: فرم را بر اساس اسکیمای `formData` که دریافت می‌کند رندر می‌کند.
+- `formData`: یک شیء JSON که فیلدها، برچسب‌ها، نوع‌ها و قوانین اعتبارسنجی را تعریف می‌کند.
+- `onSubmit`: تابع callback که هنگام ارسال فرم توسط کاربر، مقادیر فرم و نشانگر معتبر بودن آن را دریافت می‌کند.
+
+### ✅ نکته‌ها {#-notes}
+
+- نیازی به مدیریت دستی state نیست؛ `react-forminate` آن را خودش در داخل مدیریت می‌کند.
+- در این حالت لازم نیست فرم را درون `FormProvider` قرار دهید، مگر اینکه خودتان از `useForm()` استفاده کنید.
+- در صورت نیاز می‌توانید استایل‌ها و رفتار فیلدها را سفارشی کنید؛ برای کاربردهای پیشرفته‌تر بخش‌های کامپوننت‌های فیلد و سفارشی‌سازی را ببینید.

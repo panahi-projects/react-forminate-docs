@@ -1,0 +1,178 @@
+---
+sidebar_position: 1
+---
+import { Code21 } from "@site/src/components/Codes"
+
+# ساختار اسکیمای فرم
+
+پایهٔ React-Forminate اسکیمای اعلانی JSON آن است. این صفحه ساختار اصلی و ویژگی‌های موجود را توضیح می‌دهد.
+
+### ساختار پایهٔ اسکیما {#base-schema-structure}
+
+```ts
+interface FormDataCollectionType {
+  formId: string;          // شناسهٔ یکتای فرم
+  title?: string;          // عنوان نمایشی فرم
+  description?: string;    // متن راهنما
+  fields: FormFieldType[]; // آرایهٔ تعریف فیلدها
+  baseUrl?: string;        // پیشوند endpoint در API
+  options?: FormOptions;   // رفتارهای سراسری فرم
+}
+```
+
+### گزینه‌های سراسری {#global-options}
+
+```ts
+interface FormOptions {
+  validateFieldsOnBlur?: boolean;     // پیش‌فرض: true
+  scrollOnErrorValidation?: boolean;  // پیش‌فرض: false
+  theme?: FormTheme;                  // سیستم طراحی شما: کلاس‌ها و کامپوننت‌ها برای هر بخش
+  disableDefaultStyling?: boolean;    // رندر کنترل‌ها بدون استایل‌های پیش‌فرض
+  submit?: {
+    visible?: boolean;                // پیش‌فرض: true
+    text?: string;                    // پیش‌فرض: "Submit"
+    className?: string;               // کلاس‌های دکمه
+    styles?: React.CSSProperties;
+    containerClassName?: string;      // کلاس‌های دربرگیرندهٔ دکمه
+    containerStyles?: React.CSSProperties;
+    component?: React.ReactNode;      // جایگزینی کامل دکمهٔ پیش‌فرض
+  };
+  loading?: {
+    visible?: boolean;                // نمایش لایهٔ پوشاننده هنگام بارگذاری فیلدها. پیش‌فرض: true
+    component?: React.ReactElement | React.ComponentType; // لودر سفارشی
+  };
+  skeleton?: {
+    visible?: boolean;                // نمایش اسکلتون برای هر فیلد هنگام بارگذاری آن
+    component?: React.ReactNode;      // اسکلتون سفارشی
+  };
+  layout?: {
+    layoutType: "grid" | "flex" | "block";
+    layoutConfig?: React.CSSProperties;
+  };
+}
+```
+
+#### validateFieldsOnBlur {#validatefieldsonblur}
+به‌طور پیش‌فرض، هر فیلد پس از آنکه کاربر از آن خارج شد (blur) اعتبارسنجی می‌شود و سپس با هر تغییر دوباره بررسی می‌شود. برای اعتبارسنجی هنگام تایپ، از همان نخستین کلید (با debounce برابر ۵۰۰ میلی‌ثانیه)، آن را `false` قرار دهید:
+```tsx
+options: {
+  validateFieldsOnBlur: false
+}
+```
+
+#### scrollOnErrorValidation {#scrollonerrorvalidation}
+برای فرم‌های طولانی: وقتی کاربر فرمی نامعتبر را ارسال می‌کند، صفحه به‌نرمی تا **نخستین فیلد دارای خطا** اسکرول می‌شود.
+```tsx
+options: {
+  scrollOnErrorValidation: true
+}
+```
+
+<Code21
+    description="React-Forminate scrollOnErrorValidation option: submitting an invalid long form scrolls to the first field with an error."
+    features={[
+      "Auto-scroll to first error",
+      "Long form UX",
+      "One option, no extra code"
+    ]}
+    keywords={[
+      "react form scroll to error",
+      "scrollOnErrorValidation",
+      "form validation UX",
+      "react-forminate options",
+      "long form"
+    ]}
+/>
+
+#### theme {#theme}
+همهٔ بخش‌های فرم را از یک جا استایل‌دهی کنید:
+```tsx
+options: {
+  theme: {
+    unstyled: true,
+    classNames: {
+      label: "text-sm font-medium",
+      input: "rounded-md border px-3 py-2",
+      error: "text-xs text-red-600"
+    }
+  }
+}
+```
+برای استفاده از یک تم در **همهٔ** فرم‌ها، برنامه را درون `FormThemeProvider` قرار دهید. [تم‌های سفارشی / استایل‌دهی](../customization/custom-themes-styling.mdx) را ببینید.
+
+#### submit {#submit}
+دکمهٔ ارسال داخلی را تغییر دهید یا پنهان کنید:
+```tsx
+options: {
+  submit: {
+    text: "Create account",
+    className: "btn-primary",
+    containerClassName: "flex justify-end"
+  }
+}
+```
+وقتی از [فیلد Button](../built-in-Fields/button-field.mdx) یا دکمهٔ خودتان استفاده می‌کنید، آن را پنهان کنید:
+```tsx
+options: {
+  submit: { visible: false }
+}
+```
+یا عنصر خودتان را به‌جای آن رندر کنید:
+```tsx
+options: {
+  submit: {
+    component: <button type="submit" className="btn-primary">Send</button>
+  }
+}
+```
+
+#### loading {#loading}
+ورودی‌های متنی، date، select، radio، checkbox و textarea بلافاصله آماده‌اند. سایر نوع‌های فیلد نخستین باری که فرمی از آن‌ها استفاده کند بارگذاری می‌شوند و در این فاصله فرم یک لایهٔ پوشاننده با spinner نشان می‌دهد. می‌توانید آن را جایگزین یا پنهان کنید:
+```tsx
+options: {
+  loading: {
+    component: <MyBrandSpinner />
+  }
+}
+```
+
+#### skeleton {#skeleton}
+هر فیلد هنگام بارگذاری کامپوننتش یک اسکلتون جای‌نگهدار نشان می‌دهد. آن را خاموش کنید یا برای همهٔ فیلدها از اسکلتون خودتان استفاده کنید:
+```tsx
+options: {
+  skeleton: {
+    visible: true,                        // پیش‌فرض: true. برای غیرفعال کردن false قرار دهید
+    component: <div className="my-skeleton" />
+  }
+}
+```
+
+#### layout {#layout}
+فیلدها را روی یک گرید ۱۲ ستونه یا با flexbox بچینید. [چیدمان گرید](../advanced-features/grid-layout.mdx) را ببینید.
+
+### ویژگی‌های (props) DynamicForm {#dynamicform-props}
+
+```ts
+interface DynamicFormProps {
+  formData: FormDataCollectionType;                 // اسکیما
+  formId?: string;                                  // پیش‌فرض آن formData.formId است
+  onSubmit?: (values: any, isValid: boolean) => void;
+  isLoading?: boolean;                              // دکمهٔ ارسال را غیرفعال می‌کند و "Submitting..." را نشان می‌دهد
+  customProvider?: React.FC<FormProviderType>;      // به‌جای Provider پیش‌فرض از Provider خودتان استفاده کنید
+}
+```
+
+#### isLoading {#isloading}
+از آن برای جلوگیری از ارسال دوباره هنگام اجرای درخواست استفاده کنید:
+```tsx
+const [isSaving, setIsSaving] = useState(false);
+
+const handleSubmit = async (values, isValid) => {
+  if (!isValid) return;
+  setIsSaving(true);
+  await api.save(values);
+  setIsSaving(false);
+};
+
+<DynamicForm formData={schema} onSubmit={handleSubmit} isLoading={isSaving} />
+```

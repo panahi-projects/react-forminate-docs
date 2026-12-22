@@ -1,0 +1,155 @@
+---
+sidebar_position: 2
+---
+
+# ویژگی‌های مشترک فیلدها
+
+![فیلدهای پایهٔ فرم](/img/form-base-fields.svg)
+
+همهٔ فیلدها این ویژگی‌های پایه را به ارث می‌برند:
+
+```ts
+export interface BaseField {
+  fieldId: string; // شناسهٔ یکتای فیلد (مثلاً "email")
+  type: string; // نوع فیلد (مثلاً "text"، "select"، "file" و غیره)
+
+  // نمایش
+  label?: string | Function; // متن نمایشی یا تابع برچسب پویا. (مثلاً "Email" یا ({ values }) => `${values.lang} Email`)
+  description?: string; // متن راهنما که زیر فیلد نمایش داده می‌شود. (مثلاً "Email must contain `@` and `.`")
+  
+  // اعتبارسنجی
+  required?: boolean | Function; // الزامی بودن فیلد. (مثلاً `true` یا ({ values }) => values.region === 'US')
+  requiredMessage?: string | Function; // پیام خطای سفارشی برای فیلد الزامی. (مثلاً "Email is required" یا ({ values }) => values.age > 18 ? "Email is required for upper 18")
+  validation?: ValidationRule[]; // آرایه‌ای از قوانین اعتبارسنجی
+  
+  // چیدمان و استایل‌دهی
+  className?: string; // کلاس‌های CSS عنصر ورودی (مثلاً در Tailwind: "mb-4 border rounded")
+  containerClassName?: string; // کلاس‌های CSS برای div دربرگیرنده (مثلاً در Tailwind: "mb-4 border rounded")
+  labelClassName?: string; // کلاس‌های CSS برچسب (مثلاً در Tailwind: "mb-4 border rounded")
+  classNames?: Partial<Record<FormSlot, string>>; // کلاس‌های CSS برای هر بخش بر اساس نام آن (مثلاً { description: "italic" })
+  styles?: React.CSSProperties; // استایل‌های درون‌خطی عنصر ورودی (مثلاً { backgroundColor: '#f8f9fa' })
+  containerStyles?: React.CSSProperties; // استایل‌های درون‌خطی دربرگیرنده (مثلاً { backgroundColor: '#f8f9fa' })
+  labelStyles?: React.CSSProperties; // استایل‌های درون‌خطی برچسب (مثلاً { backgroundColor: '#f8f9fa' })
+  disableDefaultStyling?: boolean; // رندر عنصر سادهٔ HTML بدون استایل‌های داخلی
+
+  // سفارشی‌سازی خطا و توضیحات
+  errorClassName?: string; // کلاس‌های CSS پیام خطا
+  errorStyles?: React.CSSProperties; // استایل‌های درون‌خطی پیام خطا
+  errorComponent?: React.ComponentType<{ error: string }>; // پیام خطای خودتان را رندر کنید
+  descriptionClassName?: string; // کلاس‌های CSS متن توضیحات
+  descriptionStyles?: React.CSSProperties; // استایل‌های درون‌خطی متن توضیحات
+  descriptionComponent?: React.ComponentType<{ description: string }>; // توضیحات خودتان را رندر کنید
+
+  // چیدمان گرید (بخش "Grid Layout" را ببینید)
+  gridColumn?: number | string; // تعداد ستون‌هایی که فیلد می‌گیرد (پیش‌فرض: 12)
+  gridRow?: number | string; // تعداد ردیف‌هایی که فیلد می‌گیرد (پیش‌فرض: 1)
+  offsetColumnStart?: number | string; // ستون‌های خالی پیش از فیلد
+  offsetColumnEnd?: number | string; // ستون‌های خالی پس از فیلد
+
+  // دسترس‌پذیری
+  ariaLabel?: string; // پیش‌فرض آن برچسب است
+  ariaDescribedby?: string; // پیش‌فرض آن توضیحات است
+  ariaDisabled?: boolean; // پیش‌فرض آن `disabled` است
+
+  // رفتار
+  visibility?: FieldVisibilityType; // قوانین نمایش شرطی
+  /*
+    e.g. 
+
+    | boolean
+    | {
+      dependsOn: FieldIdType[] | FieldIdType;
+      condition: VisibilityConditionType;
+      value: string | number;
+    };
+  */
+  disabled?: boolean | Function; // وضعیت غیرفعال (ثابت یا پویا). (مثلاً `true` یا ({ values }) => values.region === 'US')
+  
+  // پیشرفته
+  fields?: FormFieldType[]; // فیلدهای فرزند (برای نوع‌های group/container)
+  _defaultValue?: SupportedTypes; // مقدار اولیه (استفادهٔ داخلی)
+}
+```
+
+### سفارشی‌سازی خطاها و توضیحات {#customizing-errors-and-descriptions}
+
+متن خطا و توضیحات داخلی را با کلاس یا استایل درون‌خطی استایل‌دهی کنید:
+
+```tsx
+{
+  fieldId: "email",
+  type: "email",
+  label: "Email",
+  description: "We never share your email.",
+  descriptionClassName: "text-xs text-gray-500",
+  errorClassName: "text-sm text-red-600"
+}
+```
+
+یا آن‌ها را با کامپوننت‌های خودتان رندر کنید. کامپوننت پیام را به‌صورت prop دریافت می‌کند:
+
+```tsx
+const ErrorBadge = ({ error }) => (
+  <span className="error-badge" role="alert">⚠ {error}</span>
+);
+
+const HelpText = ({ description }) => (
+  <small className="help-text">ℹ {description}</small>
+);
+
+{
+  fieldId: "iban",
+  type: "text",
+  label: "IBAN",
+  description: "22 characters, starting with the country code",
+  errorComponent: ErrorBadge,
+  descriptionComponent: HelpText
+}
+```
+
+برای اینکه **همهٔ** فیلدها طراحی یکسانی داشته باشند، کلاس‌ها را تکرار نکنید: آن‌ها را یک بار در یک [تم](../customization/custom-themes-styling.mdx) بنویسید.
+
+### نمونهٔ فیلد {#field-example}
+
+نمونهٔ کامل فیلد ایمیل
+
+```jsx
+function EmailExample() {
+  const emailSchema = {
+    formId: "email-demo",
+    fields: [
+      {
+        fieldId: "email",
+        type: "email", // نوع ورودی مخصوص ایمیل
+        label: "Work Email",
+        placeholder: "your.email@company.com",
+        required: true,
+        requiredMessage: "We need your email to contact you",
+        className: "input-field", // کلاس CSS سفارشی
+        validation: [
+          {
+            pattern: "^\\S+@\\S+\\.\\S+$", // عبارت منظم استاندارد ایمیل
+            message: "Please enter a valid company email"
+          },
+          {
+            custom: (value) => value.endsWith("@company.com"),
+            message: "Only company emails allowed"
+          }
+        ],
+        description: "Use your @company.com email address"
+      }
+    ]
+  };
+
+  return <DynamicForm formData={emailSchema} onSubmit={console.log} />;
+}
+```
+
+**ویژگی‌های کلیدی فیلد ایمیل**
+
+| ویژگی                 | نوع          | توضیحات                       | نمونه                                     |
+|-----------------------|--------------|-------------------------------|-------------------------------------------|
+| `type`                | `"email"`    | بهینه برای ورود ایمیل (صفحه‌کلید موبایل) | `type: "email"`                      |
+| `validation.pattern`  | `string`     | الگوی Regex برای قالب پایه    | `^\\S+@\\S+\\.\\S+$`                     |
+| `validation.custom`   | `function`   | اعتبارسنجی سفارشی دامنه        | `(val) => val.endsWith("@company.com")`  |
+| `description`         | `string`     | متن راهنمای زیر فیلد           | `"Must use company domain"`              |

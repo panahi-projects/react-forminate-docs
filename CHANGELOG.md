@@ -6,6 +6,12 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Persian, light theme, new navbar
+
+- **Persian (`/fa`)**, right to left, chosen with the En / Fa menu; English is the default. Interface, home page, all published docs, the AI page and the blog are translated. Code, `/llms.txt`, `/llms-full.txt` and the live demos stay in English.
+- **Light theme** with a toggle in the navbar; dark stays the default. Live demos are dark in both themes.
+- **Navbar:** blurred bar, clearer active link, GitHub as an icon (it was drawn under its text).
+
 ### Fixed
 
 - Headings are large again and links are visible on every page. The build had no Tailwind step, so `@import "tailwindcss"` in `custom.css` reached the CSS minifier unprocessed and its reset ended up overriding the site's styles. The demos still get Tailwind from the CDN script.
@@ -22,7 +28,7 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ### react-forminate 1.1.0
 
-The pages describe **1.1.0**. The live demos still run the published 1.1.0-beta.15 or later; after 1.1.0 is on npm, run `npm install react-forminate@1.1.0` and deploy.
+The pages describe **1.1.0**, and the live demos run it.
 
 - **New pages** (they were drafts with GridView text):
   - **Customization → Custom Themes / Styling:** design tokens, themes, `unstyled`, `layered.css`, and examples for Tailwind CSS, Bootstrap and CSS Modules;

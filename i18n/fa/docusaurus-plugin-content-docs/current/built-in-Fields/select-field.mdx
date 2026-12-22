@@ -1,0 +1,200 @@
+---
+sidebar_position: 3
+---
+
+# انتخابی
+
+## کامپوننت فیلد انتخابی {#select-field-component}
+
+فیلد Select امکان انتخاب از منوی کشویی را فراهم می‌کند و هم از گزینه‌های ثابت و هم از داده‌های پویای دریافت‌شده از API پشتیبانی می‌کند. این فیلد برای سناریوهای تک‌انتخابی با مجموعه‌گزینه‌های بزرگ بسیار مناسب است. برای چند مقدار، از فیلد [MultiSelect](./multiselect-field.mdx) استفاده کنید.
+
+### ویژگی‌های اصلی {#core-properties}
+
+```tsx
+interface SelectFieldType extends BaseField {
+  type: "select";
+  options?: Array<string | { value: string | number, label: string | number }>;
+  dynamicOptions?: {
+    endpoint: string;                // API URL (supports {{fieldId}} placeholders)
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; // HTTP method (default: GET)
+    dependsOn?: string[];            // Refetch when one of these fields changes
+    params?: Record<string, string>; // Query parameter name -> fieldId whose value is sent
+    headers?: Record<string, string>;
+    resultPath?: string;             // Dot path to the options in the response, e.g. "data.items"
+    transformResponse?: (data: any) => Option[]; // Convert API response
+    fetchOnInit?: boolean;           // Load options on mount (default: false)
+    cacheTime?: number;              // Don't refetch within this time, in ms (default: 30000)
+    pagination?: {                   // Shapes the paging query parameters
+      limit?: number;                // Number of options requested (default: 10)
+      limitKey?: string;             // Default: "limit"
+      pageKey?: string;              // Default: "page"
+    };
+  };
+  placeholder?: string;             // Default prompt text
+}
+```
+
+### استفادهٔ پایه {#basic-usage}
+
+```tsx
+function StaticSelectExample() {
+  const schema = {
+    formId: "static-select",
+    fields: [{
+      fieldId: "education",
+      type: "select",
+      label: "Highest Education",
+      options: ["High School", "Bachelor's", "Master's", "PhD"],
+      required: true,
+      placeholder: "Select your degree"
+    }]
+  };
+  return <DynamicForm formData={schema} />;
+}
+```
+
+### جفت‌های برچسب/مقدار {#labelvalue-pairs}
+```tsx
+{
+  fieldId: "subscription",
+  type: "select",
+  options: [
+    { value: "basic", label: "Basic Plan ($9.99)" },
+    { value: "pro", label: "Pro Plan ($19.99)" }
+  ],
+  _defaultValue: "basic"
+}
+```
+
+### گزینه‌های پویا از API {#dynamic-options-from-api}
+
+#### دریافت ساده از API {#basic-api-fetch}
+```tsx
+{
+  fieldId: "products",
+  type: "select",
+  dynamicOptions: {
+    endpoint: "/api/products",
+    fetchOnInit: true,  // Without it, options load only when a `dependsOn` field changes
+    transformResponse: (data) => 
+      data.map(product => ({ 
+        label: product.name, 
+        value: product.id 
+      }))
+  }
+}
+```
+
+#### منوهای کشویی وابسته {#dependent-dropdowns}
+```tsx
+{
+  fieldId: "city",
+  type: "select",
+  dynamicOptions: {
+    endpoint: "/api/cities",
+    dependsOn: ["country"],  // Reload when country changes
+    params: { 
+      countryId: "country"  // Sends ?countryId=<value of the country field>
+    }
+  }
+}
+```
+می‌توانید مقدار را مستقیماً در URL هم قرار دهید: `endpoint: "/api/countries/{{country}}/cities"`.
+
+### گزینه‌هایی که به فیلد دیگری وابسته‌اند {#options-that-depend-on-another-field}
+وقتی گزینه‌ها را از قبل دارید، به API نیازی نیست. آن‌ها را از مقدارهای فعلی محاسبه کنید:
+```tsx
+{
+  fieldId: "city",
+  type: "select",
+  label: "City",
+  options: ({ values }) => citiesByCountry[String(values.country)] ?? []
+}
+```
+وقتی کاربر کشور را تغییر می‌دهد، شهر انتخاب‌شده‌ای که دیگر در فهرست نیست **در همان مرحله پاک می‌شود**. فرم هرگز شهری را که نمایش نمی‌دهد ارسال نمی‌کند. همین موضوع دربارهٔ `multiSelect`، `radio` و `checkbox` هم صدق می‌کند.
+
+### امکانات پیشرفته {#advanced-features}
+
+#### چندانتخابی {#multi-select}
+برای اینکه کاربر بتواند بیش از یک مقدار انتخاب کند، از فیلد اختصاصی [MultiSelect](./multiselect-field.mdx) استفاده کنید:
+```tsx
+{
+  fieldId: "skills",
+  type: "multiSelect",
+  options: ["JavaScript", "TypeScript", "React", "Node.js"]
+}
+```
+
+#### نتایج صفحه‌بندی‌شدهٔ API {#paginated-api-results}
+هر درخواست گزینه‌ها پارامترهای صفحه‌بندی را در query همراه دارد که به‌طور پیش‌فرض `?page=1&limit=10` است. فیلد Select همیشه **صفحهٔ اول** را درخواست می‌کند و امکان «بارگذاری بیشتر» ندارد؛ پس اگر API شما `limit` را رعایت می‌کند، آن را آن‌قدر بالا بگذارید که همهٔ گزینه‌ها دریافت شوند:
+```tsx
+{
+  fieldId: "users",
+  type: "select",
+  dynamicOptions: {
+    endpoint: "/api/users",
+    fetchOnInit: true,
+    pagination: {
+      limit: 100,          // Sends ?page=1&per_page=100
+      limitKey: "per_page"
+    }
+  }
+}
+```
+
+### نمونه‌های اعتبارسنجی {#validation-examples}
+
+#### انتخاب الزامی {#required-selection}
+```tsx
+{
+  fieldId: "country",
+  type: "select",
+  required: true,
+  requiredMessage: "Please select your country"
+}
+```
+
+#### حداقل تعداد انتخاب {#minimum-selections}
+```tsx
+{
+  fieldId: "languages",
+  type: "multiSelect",
+  validation: [{
+    minItems: 2,
+    message: "Select at least 2 languages"
+  }]
+}
+```
+
+### نکته‌های کارایی {#performance-tips}
+
+1. **فراخوانی‌های API را کش کنید**<br />
+گزینه‌های بارگذاری‌شده به مدت `cacheTime` میلی‌ثانیه (پیش‌فرض ۳۰ ثانیه) دوباره استفاده می‌شوند. تغییر در فیلدی از `dependsOn` همیشه دریافت دوباره را به‌دنبال دارد:
+```tsx
+dynamicOptions: {
+  endpoint: "/api/countries",
+  fetchOnInit: true,
+  cacheTime: 5 * 60 * 1000 // 5 minutes
+}
+```
+
+2. **بارگذاری دادهٔ اولیه**<br />
+برای تجربهٔ کاربری بهتر، گزینه‌های ثابت و پویا را ترکیب کنید:
+```tsx
+options: [{ label: "Loading...", value: "" }], // Initial placeholder
+dynamicOptions: {
+  endpoint: "/api/options",
+  fetchOnInit: true
+}
+```
+
+3. **دسترس‌پذیری**<br />
+```tsx
+{
+  fieldId: "accessible-select",
+  type: "select",
+  ariaLabel: "Select your preferred contact method",
+  // Screen reader instructions:
+  description: "Use arrow keys to navigate options"
+}
+```

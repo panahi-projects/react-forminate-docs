@@ -93,7 +93,8 @@ ${afterTruncate.split("\n").slice(-2).join("\n")}
 
   return (
     <div
-      className={styles.container}
+      className={`${styles.container} rf-demo`}
+      dir="ltr"
       itemScope
       itemType="https://schema.org/Code"
       aria-labelledby={title ? "code-title" : undefined}

@@ -1,0 +1,153 @@
+---
+title: مزیت‌های کلیدی
+sidebar_position: 2
+description: ببینید React Forminate چگونه با معماری مبتنی بر JSON، فیلدهای پویا و امکانات در سطح سازمانی، توسعهٔ فرم را سرعت می‌بخشد.
+---
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+import FeatureCard from '@site/src/components/FeatureCard/FeatureCard';
+import BenefitsDiagram from '@site/static/img/benefits-diagram.svg';
+
+# چرا React Forminate؟
+
+### رویکرد مدرن به فرم‌های پیچیده {#the-modern-approach-to-complex-forms}
+
+‏React Forminate با ترکیب **سادگی JSON** و **توانی آمادهٔ محیط عملیاتی**، توسعهٔ فرم را از نو تعریف می‌کند. دلایل انتخاب آن توسط تیم‌ها:
+
+<BenefitsDiagram />
+
+---
+
+## 💎 مزیت‌های اصلی {#-core-advantages}
+
+<div className="row">
+  <div className="col col--4">
+    <FeatureCard
+      icon="⚡"
+      title="توسعهٔ ۱۰ برابر سریع‌تر"
+      description="فرم‌ها را در چند ساعت بسازید، نه چند روز؛ با ۹۰٪ کد کمتر"
+    />
+  </div>
+  <div className="col col--4">
+    <FeatureCard
+      icon="🧩"
+      title="انعطاف Headless"
+      description="کتابخانهٔ UI خودتان را بیاورید (MUI، Tailwind و غیره)"
+    />
+  </div>
+  <div className="col col--4">
+    <FeatureCard
+      icon="🔗"
+      title="وابستگی‌های بی‌درنگ"
+      description="فیلدهایی که بر اساس ورودی کاربر به‌صورت پویا به‌روز می‌شوند"
+    />
+  </div>
+</div>
+
+---
+
+## 🆚 مقایسه با جایگزین‌ها {#-compared-to-alternatives}
+
+<Tabs>
+  <TabItem value="formik" label="در برابر Formik" default>
+    - **بدون جهنم render props**  
+    - **اسکیمای JSON** در برابر مدیریت دستی state  
+    - **منطق شرطی** داخلی در برابر سیم‌کشی دستی
+  </TabItem>
+  <TabItem value="rhf" label="در برابر React Hook Form">
+    - **فیلدهای مبتنی بر API** به‌صورت آماده  
+    - سازگار با **فرم‌ساز بصری**  
+    - رویکرد اسکیمایِ **مناسب کار تیمی**
+  </TabItem>
+  <TabItem value="custom" label="در برابر راهکارهای سفارشی">
+    - **اعتبارسنجی** مقیاس‌پذیر  
+    - اسکیماهای **بومیِ TypeScript**  
+    - **بدون نیاز به نگهداری** منطق فرم
+  </TabItem>
+</Tabs>
+
+---
+
+## 🚀 امکانات در سطح سازمانی {#-enterprise-grade-features}
+
+### کنترل پویای فیلدها {#dynamic-field-control}
+```json title="Conditional field example"
+{
+  "fieldId": "creditCard",
+  "type": "text",
+  "visibility": {
+    "dependsOn": ["paymentMethod"],
+    "condition": "equals",
+    "value": "credit"
+  }
+}
+```
+
+### اعتبارسنجی یکپارچه {#unified-validation}
+
+<Tabs> 
+    <TabItem value="schema" label="Schema"> 
+        ```json 
+        { 
+            "validation": [ 
+                { 
+                    "pattern": "^\\d{16}$", 
+                    "message": "Must be 16 digits" 
+                }, 
+                { 
+                    "custom": "(val) => luhnCheck(val)", 
+                    "message": "Invalid card number" 
+                } 
+            ] 
+        } 
+        ``` 
+    </TabItem> 
+    <TabItem value="typescript" label="TypeScript"> 
+        ```ts 
+        interface ValidationRule {
+            pattern?: string;
+            message?: string;
+            min?: number;
+            max?: number;
+            minLength?: number;
+            maxLength?: number;
+            custom?: (value: any) => boolean;
+            type?: string; // نوع اختیاری برای مشخص کردن نوع اعتبارسنجی
+            minDate?: DateTimePatternType;
+            maxDate?: DateTimePatternType;
+            minItems?: number;
+            maxItems?: number;
+        }
+        ```
+    </TabItem> 
+</Tabs>
+
+## 📈 تأثیر در دنیای واقعی {#-real-world-impact}
+
+| معیار             | پیش از آن        | با Forminate          |
+|-------------------|------------------|-----------------------|
+| زمان ساخت فرم CRUD | ۳ تا ۵ روز      | ۲ ساعت                |
+| تغییرات منطق      | تغییر کد         | به‌روزرسانی JSON       |
+| باگ‌های اعتبارسنجی | ۴۲٪ از مشکلات    | کمتر از ۵٪ مشکلات      |
+
+
+## 🛠️ آن را در عمل ببینید {#️-see-it-in-action}
+
+```ts
+function DemoForm() {
+  const schema = {
+    fields: [{
+      fieldId: "email",
+      type: "email",
+      label: "Your Email",
+      required: true
+    }]
+  };
+  return <DynamicForm formData={schema} />;
+}
+```
+
+**گام‌های بعدی**:<br />
+👉 [شروع کار](../getting-started/installation.mdx) - نخستین فرم خود را راه‌اندازی کنید<br />
+👉 [راهنمای اسکیما](../getting-started/basic-usage.mdx) - بر ساختار JSON مسلط شوید<br />
+{/* 👉 [API Reference](#) - Explore all features<br /> */}

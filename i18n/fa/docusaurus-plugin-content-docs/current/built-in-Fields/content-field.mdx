@@ -1,0 +1,94 @@
+---
+sidebar_position: 13
+---
+
+# محتوا
+
+## کامپوننت فیلد محتوا {#content-field-component}
+
+فیلد Content **هر JSX دلخواهی** را درون فرم شما رندر می‌کند: یک پاراگراف قوانین، کادر راهنما، تصویر، پیوند یا خلاصه‌ای زنده از آنچه کاربر تایپ کرده است. این فیلد مقداری نگه نمی‌دارد، برچسب ندارد و اعتبارسنجی از آن صرف‌نظر می‌کند.
+
+### ویژگی‌های اصلی {#core-properties}
+
+```tsx
+interface ContentFieldType extends BaseField {
+  type: "content";
+  as?: React.ElementType;   // Wrapper element or component (default: "div")
+  content?: React.ReactNode // Static JSX
+    | { fn: (context) => React.ReactNode, dependsOn?: string[] }; // Functional content
+}
+```
+
+### استفادهٔ پایه {#basic-usage}
+
+```tsx
+{
+  fieldId: "termsText",
+  type: "content",
+  content: (
+    <p>
+      By creating an account you agree to our <a href="/terms">Terms of Service</a>.
+    </p>
+  )
+}
+```
+
+### عنصر دربرگیرندهٔ سفارشی {#custom-wrapper-element}
+```tsx
+{
+  fieldId: "intro",
+  type: "content",
+  as: "section",
+  content: <h3>Personal details</h3>
+}
+```
+
+`as` کامپوننت خودتان را هم می‌پذیرد:
+```tsx
+const InfoBox = ({ children }) => <div className="info-box">{children}</div>;
+
+{
+  fieldId: "hint",
+  type: "content",
+  as: InfoBox,
+  content: "Your password must be at least 8 characters."
+}
+```
+
+### محتوای وابسته به فیلدهای دیگر {#content-based-on-other-fields}
+مانند دیگر [ویژگی‌های تابعی](../advanced-features/functional-props.mdx)، ‏`content` را می‌توان از مقدارهای فعلی فرم محاسبه کرد:
+```tsx
+{
+  fieldId: "summary",
+  type: "content",
+  content: {
+    fn: ({ values }) => (
+      <p>You are ordering <strong>{values.quantity || 0}</strong> item(s).</p>
+    ),
+    dependsOn: ["quantity"] // Re-render when quantity changes
+  }
+}
+```
+
+### نمایش شرطی محتوا {#showing-content-conditionally}
+`visibility` همانند هر فیلد دیگری کار می‌کند:
+```tsx
+{
+  fieldId: "studentNotice",
+  type: "content",
+  content: <p>Students get 50% off. Please upload your student ID below.</p>,
+  visibility: {
+    dependsOn: ["occupation"],
+    condition: "equals",
+    value: "student"
+  }
+}
+```
+
+### نکته‌ها {#tips}
+
+1. **فقط برای نمایش**<br />
+فیلدهای محتوا مقداری ذخیره نمی‌کنند. برای دریافت ورودی، یک فیلد واقعی کنار آن قرار دهید.
+
+2. **دسترس‌پذیری**<br />
+از عناصر معنایی (`as: "section"`، عنوان‌ها، فهرست‌ها) استفاده کنید تا صفحه‌خوان‌ها بتوانند ساختار فرم را دنبال کنند.

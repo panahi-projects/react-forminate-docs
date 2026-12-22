@@ -1,0 +1,121 @@
+---
+sidebar_position: 2
+---
+
+# جایگزینی کامپوننت‌ها
+
+وقتی دیزاین سیستم شما کامپوننت‌های خودش را دارد، **React-Forminate** می‌تواند آن‌ها را به‌جای کامپوننت‌های خودش رندر کند. این کار سه سطح دارد:
+
+1. **جایگزینی یک کنترل بومی** با `theme.components`. منطق فیلد حفظ می‌شود و فقط element تغییر می‌کند.
+2. **جایگزینی کل یک نوع فیلد** با `registerField`. زمانی از آن استفاده کنید که کامپوننت ساختار خودش را دارد، مانند select در Radix یا MUI.
+3. **جایگزینی یک پیام یا دکمه** با یک کامپوننت در اسکیما.
+
+## جایگزینی یک کنترل بومی {#replacing-a-native-control}
+
+`components` مقادیر `input`، `textarea`، `select`، `checkbox`، `radio` و `button` را می‌پذیرد. هر کامپوننت ویژگی‌های (props) همان elementی را دریافت می‌کند که جایگزینش شده است:
+
+```tsx
+import { DynamicForm, FormThemeProvider, type FormTheme } from "react-forminate";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+const theme: FormTheme = {
+  components: { input: Input, button: Button }
+};
+
+<FormThemeProvider theme={theme}>
+  <DynamicForm formData={schema} />
+</FormThemeProvider>;
+```
+
+| نام | برای چه چیزی رندر می‌شود |
+|------|--------------|
+| `input` | فیلدهای متن، ایمیل، عدد، رمز عبور، تاریخ و فایل |
+| `textarea` | Textarea |
+| `select` | Select. گزینه‌ها به‌صورت `children` فرستاده می‌شوند |
+| `checkbox`, `radio` | هر گزینه از یک فیلد checkbox یا radio |
+| `button` | فیلدهای دکمه و دکمه ارسال داخلی |
+
+:::tip
+کامپوننت‌ها و تم خود را **بیرون** از کامپوننتی تعریف کنید که فرم را رندر می‌کند. کامپوننتی که در هر رندر دوباره ساخته شود، فوکوس خود را از دست می‌دهد.
+:::
+
+### کامپوننت‌هایی با ویژگی‌های متفاوت {#components-with-other-props}
+
+بعضی کامپوننت‌ها به‌جای رویداد، مقدار جدید را گزارش می‌دهند. آن‌ها را درون یک کامپوننت دیگر قرار دهید و `onChange` را با ساختار یک رویداد بومی فراخوانی کنید. این checkbox متعلق به shadcn/ui (Radix) است:
+
+```tsx
+const theme: FormTheme = {
+  components: {
+    checkbox: ({ checked, onChange, value, type, ...props }) => (
+      <Checkbox
+        {...props}
+        checked={checked}
+        onCheckedChange={(next) =>
+          onChange({ target: { checked: next === true, value } })
+        }
+      />
+    )
+  }
+};
+```
+
+و این هم یک input از Material UI که ویژگی `error` دارد:
+
+```tsx
+const TextInput = ({ "aria-invalid": invalid, ...props }) => (
+  <OutlinedInput {...props} fullWidth size="small" error={invalid} />
+);
+```
+
+## جایگزینی یک نوع فیلد {#replacing-a-field-type}
+
+`registerField` با نام یکی از نوع‌های داخلی، آن نوع را در همه فرم‌ها جایگزین می‌کند. `useField` مقدار و handlerها را در اختیار شما می‌گذارد:
+
+```tsx
+import { MenuItem, Select } from "@mui/material";
+import { registerField, useField } from "react-forminate";
+
+const SelectField = (props) => {
+  const { fieldId, fieldValue, eventHandlers } = useField(props);
+  const { onChange, onBlur, onFocus } = eventHandlers.htmlHandlers;
+
+  return (
+    <Select
+      id={fieldId}
+      value={fieldValue}
+      error={Boolean(props["aria-invalid"])}
+      onChange={onChange}
+      onBlur={onBlur}
+      onFocus={onFocus}
+    >
+      {props.options?.map(({ value, label }) => (
+        <MenuItem key={value} value={value}>{label}</MenuItem>
+      ))}
+    </Select>
+  );
+};
+
+registerField("select", SelectField);
+```
+
+برچسب، توضیحات و خطا همچنان برای شما رندر می‌شوند. برای ساختن یک نوع جدید، [افزودن یک فیلد سفارشی](./adding-custom-field.mdx) را ببینید.
+
+## جایگزینی پیام‌ها و دکمه ارسال {#replacing-messages-and-the-submit-button}
+
+برای یک فیلد مشخص، از `errorComponent` و `descriptionComponent` استفاده کنید:
+
+```tsx
+{
+  fieldId: "iban",
+  type: "text",
+  label: "IBAN",
+  errorComponent: ({ error }) => <Alert variant="destructive">{error}</Alert>
+}
+```
+
+برای دکمه ارسال، از [`options.submit.component`](../advanced-features/custom-submit.mdx#replacing-the-button) استفاده کنید.
+
+## نمونه‌های کارا {#working-examples}
+
+playground کتابخانه صفحه‌های کاملی برای [shadcn/ui](https://github.com/panahi-projects/react-forminate/blob/main/playground/src/styling/shadcn.tsx) و [Material UI](https://github.com/panahi-projects/react-forminate/blob/main/playground/src/styling/mui.tsx) دارد.

@@ -6,6 +6,7 @@
 
 /* You can override the default Infima variables here. */
 @import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap");
 
 :root {
   --ifm-background-color: #ffffff; /* Base background */
@@ -46,13 +47,6 @@ html[data-theme="light"] {
   --ifm-color-primary-light: #438600;
   --ifm-color-primary-lighter: #478e00;
   --ifm-color-primary-lightest: #53a30f;
-}
-
-/* The home page and the footer are dark in both themes: keep the lime there. */
-html[data-theme="light"] .page-home,
-html[data-theme="light"] .footer {
-  --ifm-color-primary: #85e81c;
-  --ifm-link-color: #85e81c;
 }
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
@@ -117,129 +111,214 @@ body {
   }
 }
 
-/* Navbar container */
-.page-home .navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 80px;
+/* ---------- Navbar ---------- */
+:root {
+  --ifm-navbar-height: 4rem;
+  --navbar-glass: rgba(255, 255, 255, 0.82);
+  --navbar-line: rgba(15, 23, 42, 0.09);
+  --navbar-hover: rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="dark"] {
+  --navbar-glass: rgba(16, 20, 28, 0.8);
+  --navbar-line: rgba(255, 255, 255, 0.09);
+  --navbar-hover: rgba(255, 255, 255, 0.08);
+}
+
+.navbar {
   background: transparent;
-  border-bottom: none !important;
-  padding: 0 2rem;
-  z-index: 1000;
-  transition: all 0.3s ease;
+  box-shadow: none;
+  padding-inline: 1.25rem;
+  border-bottom: 1px solid var(--navbar-line);
 }
 
-/* Navbar inner container */
-.page-home .navbar__inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* Brand/logo styles */
-.page-home .navbar__brand {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.page-home .navbar__logo {
-  height: 32px;
-}
-
-.page-home .navbar__title {
-  color: white;
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin: 0;
-}
-
-/* Navigation links */
-.page-home .navbar__items {
-  display: flex;
-  gap: 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.page-home .navbar__link {
-  color: rgba(255, 255, 255, 0.9) !important;
-  font-weight: 500;
-  font-size: 1rem;
-  text-decoration: none;
-  padding: 0.5rem 0;
-  position: relative;
-  transition: color 0.3s ease;
-  background: none !important;
-  border: none !important;
-}
-
-.page-home .navbar__link:hover {
-  color: white !important;
-}
-
-.page-home .navbar__link--active {
-  color: white !important;
-}
-
-.page-home .navbar__link--active::after {
+/* The blur sits on a pseudo-element: on .navbar itself it would trap the
+   fixed mobile sidebar inside the bar. */
+.navbar::before {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 0;
+  inset: 0;
+  z-index: -1;
+  background: var(--navbar-glass);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+.navbar__inner {
   width: 100%;
-  height: 2px;
-  background: white;
+  max-width: 1440px;
+  margin-inline: auto;
 }
 
-/* Mobile menu toggle */
-.page-home .navbar__toggle {
-  color: white;
+.navbar__items {
+  gap: 0.25rem;
 }
 
-/* Mobile sidebar */
-.page-home .navbar-sidebar {
-  background: rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(10px);
-  z-index: 9999;
-  height: 100vh;
+.navbar__brand {
+  gap: 0.6rem;
+  margin-inline-end: 1.25rem;
 }
 
-/* Responsive adjustments */
-@media (max-width: 996px) {
-  .page-home .navbar {
-    padding: 0 1rem;
-    overflow-y: visible;
-  }
-
-  .page-home .navbar__items--right {
-    display: none;
-  }
+.navbar__brand .navbar__logo {
+  margin: 0;
 }
 
-.page-home .navbar-sidebar__backdrop {
-  background: rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(10px);
-  height: 100vh;
+.navbar__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.navbar__logo img {
+  border-radius: 8px;
+}
+
+/* Below 997px the links live in the drawer: don't bring them back. */
+@media (min-width: 997px) {
+.navbar__items > .navbar__link,
+.navbar__items .dropdown > .navbar__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar__items > .navbar__link:hover,
+.navbar__items .dropdown > .navbar__link:hover {
+  background: var(--navbar-hover);
+}
+
+.navbar__items > .navbar__link--active {
+  background: color-mix(in srgb, var(--ifm-color-primary) 14%, transparent);
+  color: var(--ifm-color-primary);
+}
+}
+
+.navbar__link svg {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* GitHub as an icon button; the mobile menu keeps the word. */
+.navbar__items .navbar-github {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  width: 2.25rem;
+  padding: 0;
+  justify-content: center;
+  font-size: 0 !important;
+}
+
+.navbar__items .navbar-github svg {
+  display: none;
+}
+
+.navbar__items .navbar-github::before {
+  content: "";
+  width: 1.3rem;
+  height: 1.3rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .5C5.6.5.5 5.6.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.6 18.4.5 12 .5z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* On the home page the bar floats over the hero until the page scrolls. */
+.page-home .navbar:not(.navbar--scrolled) {
+  border-bottom-color: transparent;
+}
+
+.page-home .navbar:not(.navbar--scrolled)::before {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+/* ---------- Home page colors ---------- */
+.page-home {
+  --hero-bg: #f6f9f8;
+  --hero-fg: #0f172a;
+  --hero-muted: #475569;
+  --hero-line: rgba(15, 23, 42, 0.12);
+  --on-brand: #ffffff;
+}
+
+html[data-theme="dark"] .page-home {
+  --hero-bg: #0a0f1d;
+  --hero-fg: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.72);
+  --hero-line: rgba(255, 255, 255, 0.12);
+  --on-brand: #0a0f1d;
 }
 
 .page-home .text-primary {
   color: var(--ifm-color-primary);
 }
 
-input,
-select,
-textarea {
+/* ---------- Live demos ----------
+   The demo widget is dark in both themes, like a code editor. */
+html[data-theme="dark"] :is(input, select, textarea),
+.rf-demo :is(input, select, textarea) {
   color: #bcbcbc !important;
   background-color: #1a1a1a !important;
   border: 1px solid #2d2d2d !important;
 }
+
+.rf-demo {
+  color: #e3e3e3;
+  background: #202020;
+  --ifm-font-color-base: #e3e3e3;
+  --ifm-heading-color: #e3e3e3;
+  --ifm-color-primary: #85e81c;
+  --ifm-pre-background: #1e1e1e;
+  --ifm-code-background: transparent;
+}
+
+/* The library draws the MultiSelect box as a light div, not an input. */
+.rf-demo .multiselect-input-container,
+.rf-demo .multiselect-dropdown,
+.rf-demo .multiselect-search-container {
+  background: #1a1a1a;
+  border-color: #2d2d2d;
+}
+
+.rf-demo :is(.multiselect-option-item:hover, .multiselect-option-focused, .multiselect-option-selected) {
+  background: #2d2d2d;
+}
+
+html[data-theme="dark"] form label > span,
+.rf-demo form label > span {
+  color: #dadada !important;
+}
+
+/* ---------- Persian ---------- */
+html[lang="fa-IR"] {
+  --ifm-font-family-base: "Vazirmatn", "Roboto", sans-serif;
+  --ifm-heading-font-family: "Vazirmatn", "Roboto", sans-serif;
+  --ifm-line-height-base: 1.85;
+}
+
+html[lang="fa-IR"] body {
+  font-family: var(--ifm-font-family-base);
+}
+
+/* Code always reads left to right. */
+/* rtl:begin:ignore */
+pre,
+code,
+.rf-demo {
+  direction: ltr;
+  text-align: left;
+}
+
+:not(pre) > code {
+  unicode-bidi: isolate;
+}
+/* rtl:end:ignore */
+
 .field-validation-error {
   border: 1px solid #d70000 !important;
 }

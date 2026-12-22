@@ -1,0 +1,56 @@
+---
+sidebar_position: 1
+---
+
+# نصب
+
+‏React Forminate به‌صورت یک بستهٔ متن‌باز در npm منتشر شده است. می‌توانید آن را با مدیر بستهٔ دلخواهتان در هر پروژهٔ مدرن React یا Next.js نصب کنید.
+
+---
+
+### 📦 نصب با NPM یا Yarn {#-install-via-npm-or-yarn}
+
+```bash
+npm install react-forminate
+```
+یا
+
+```bash
+yarn add react-forminate
+```
+
+### 🎨 وارد کردن استایل‌های پیش‌فرض {#-import-the-default-styles}
+‏React Forminate استایل‌های پیش‌فرض فیلدها را در یک فایل CSS جداگانه ارائه می‌دهد. آن را **فقط یک بار** در ریشهٔ برنامه import کنید:
+
+```tsx
+// main.tsx (Vite) or app/layout.tsx (Next.js)
+import "react-forminate/styles.css";
+```
+
+بدون این import فیلدها همچنان کار می‌کنند، اما به‌صورت عناصر سادهٔ HTML و بدون استایل رندر می‌شوند.
+
+| فایل | چه زمانی استفاده کنیم |
+|------|----------------|
+| `react-forminate/styles.css` | ظاهر پیش‌فرض. می‌توانید رنگ آن را با [توکن‌های طراحی](../customization/custom-themes-styling.mdx#-design-tokens) تغییر دهید |
+| `react-forminate/layered.css` | همان استایل‌ها درون یک cascade layer، تا ابزارک‌های Tailwind CSS v4 بتوانند آن‌ها را بازنویسی کنند |
+| *هیچ‌کدام* | طراحی خودتان را با یک [تم `unstyled`](../customization/custom-themes-styling.mdx#-a-theme-with-your-own-classes) به کار می‌برید |
+
+مسیر قدیمی‌تر `react-forminate/dist/react-forminate.css` همچنان کار می‌کند.
+
+### 🔧 وابستگی‌های همتا (Peer Dependencies) {#-peer-dependencies}
+‏React Forminate برای درست کار کردن به این وابستگی‌های همتا نیاز دارد:
+
+- ‏React `^18.0.0` یا بالاتر
+- ‏TypeScript (اختیاری اما بسیار توصیه می‌شود)
+
+از Next.js استفاده می‌کنید؟ [استفاده با Next.js](../deployment/using-with-nextjs.mdx) را ببینید.
+
+### 🛠️ راه‌اندازی پروژه {#️-project-setup}
+پس از نصب، می‌توانید ساخت فرم‌ها را با کامپوننت‌های اصلی آغاز کنید:
+
+- در صورت نیاز فرم خود را درون `FormProvider` قرار دهید
+- برای دسترسی به state فرم و مدیریت آن از `useForm()` استفاده کنید
+- اسکیمای فرم خود را تعریف کنید (JSON یا شیء JavaScript)
+- فیلدها را با `DynamicForm` رندر کنید
+
+برای دیدن یک نمونهٔ کامل و کارا به [استفادهٔ پایه ←](./basic-usage) بروید.
