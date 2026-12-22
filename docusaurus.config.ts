@@ -66,7 +66,10 @@ const config: Config = {
       } satisfies Preset.Options,
     ],
   ],
-  plugins: [require.resolve("./plugins/rawLoaderPlugin")],
+  plugins: [
+    require.resolve("./plugins/rawLoaderPlugin"),
+    require.resolve("./plugins/llmsTxtPlugin"),
+  ],
   themeConfig: {
     metadata: [
       {
@@ -113,6 +116,7 @@ const config: Config = {
           label: "Document",
         },
         { to: "/blog", label: "Blog", position: "left" },
+        { to: "/ai", label: "AI", position: "left" },
         {
           href: "https://github.com/panahi-projects/react-forminate",
           label: "GitHub",

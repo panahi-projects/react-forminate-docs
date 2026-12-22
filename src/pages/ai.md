@@ -1,0 +1,1205 @@
+---
+title: React-Forminate for AI agents
+description: One-page cheat sheet of react-forminate for AI coding agents and people. Schema, field types, validation, conditional fields, dynamic options, styling, hooks, custom fields and complete examples.
+hide_table_of_contents: false
+---
+
+import AiToolbar from "@site/src/components/AiToolbar";
+
+# React-Forminate for AI agents
+
+Everything you need to build forms with **react-forminate 1.1.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
+
+It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and for people. The same text is available as plain Markdown at [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt), and an index of all pages at [llms.txt](https://react-forminate.netlify.app/llms.txt).
+
+<AiToolbar />
+
+## Prompt for your AI agent
+
+Paste this into your agent before you ask it to build a form:
+
+```text
+You are building forms with the npm package "react-forminate" (React, version 1.1.0).
+Before you write any code, read the full reference:
+https://react-forminate.netlify.app/llms-full.txt
+
+Rules:
+- Describe each form as one schema object (FormDataCollectionType) and render it
+  with <DynamicForm formData={schema} onSubmit={(values, isValid) => ...} />.
+- Use only the field types, props and validation rules in the reference. Do not invent props.
+- onSubmit is called even when the form is invalid: always check isValid first.
+- Import "react-forminate/styles.css" once, unless the project styles the forms
+  with its own theme (FormThemeProvider with unstyled: true).
+- In Next.js, a schema that contains functions must live in a "use client" component.
+- Follow the "Rules of thumb" and "Known limits" sections of the reference.
+```
+
+### Add it to your project rules
+
+To have every agent in a project use the library correctly, add this to `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` or a file in `.cursor/rules/`:
+
+```markdown
+## Forms
+Forms are built with react-forminate (schema-driven). Reference for agents:
+https://react-forminate.netlify.app/llms-full.txt
+Write a schema, render it with DynamicForm, check isValid in onSubmit.
+```
+
+## Rules of thumb
+
+Read these first. Most mistakes come from one of them.
+
+1. **One form is one schema.** `formId` is required and must be unique on the page. Every field needs a `fieldId` (unique in the form) and a `type`.
+2. **`onSubmit(values, isValid)` is called on every submit**, also when the form is invalid. Return early when `isValid` is `false`.
+3. **An `email` or `url` field doesn't check the format by itself.** Add `validation: [{ type: "email" }]` or `validation: [{ type: "url" }]`.
+4. **Compare two fields with `equalTo`** written exactly like this: `{ type: "equalTo", equalTo: "{{password}}" }`. The `type` and the double braces are both needed; without them the text is compared as it is.
+5. **Hidden and disabled fields are not validated**, and neither are the children of a hidden or disabled `group` or `container`. Their values **stay in `values`**: filter them yourself before you send them.
+6. **A field with a `visibility` object is hidden while the field it depends on has no value** (`null` or `undefined`).
+7. **Fields that were never changed and have no `_defaultValue` are missing from `values`.**
+8. **Selects with `dynamicOptions` only load by themselves with `fetchOnInit: true`**, or when a field in `dependsOn` changes.
+9. **`group` needs a `label`** (it renders a `fieldset` with a `legend`).
+10. **Computed props are synchronous.** Async work belongs in `dynamicOptions`, in a `custom` validation rule (it may return a Promise) or in your own code.
+11. **Define a theme, `mergeClassNames` and the components you pass to a theme outside your React component**, so they are not created again on every render.
+12. **Styles:** import `react-forminate/styles.css` once (or `react-forminate/layered.css` for Tailwind). With a theme that has `unstyled: true`, import nothing.
+13. **Next.js:** functions can't go from a server component to a client component. Put a schema with functions in a `"use client"` file. A schema without functions is plain JSON and may come from the server.
+14. **The first failing validation rule wins.** Order the rules from general to specific.
+15. **Empty fields that are not `required` skip all other rules.**
+
+## Install
+
+```bash
+npm install react-forminate
+```
+
+React 18 or newer is required. The only dependency is `react-loading-skeleton`.
+
+```tsx
+import "react-forminate/styles.css"; // once, e.g. in main.tsx or app/layout.tsx
+```
+
+## A minimal form
+
+```tsx
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+const formData: FormDataCollectionType = {
+  formId: "contact",
+  fields: [
+    { fieldId: "name", type: "text", label: "Name", required: true },
+    {
+      fieldId: "email",
+      type: "email",
+      label: "Email",
+      required: true,
+      validation: [{ type: "email" }]
+    },
+    {
+      fieldId: "topic",
+      type: "select",
+      label: "Topic",
+      options: ["Sales", "Support", "Other"]
+    },
+    { fieldId: "message", type: "textarea", label: "Message", rows: 4 }
+  ]
+};
+
+export const ContactForm = () => (
+  <DynamicForm
+    formData={formData}
+    onSubmit={(values, isValid) => {
+      if (!isValid) return;
+      console.log(values); // { name: "…", email: "…", topic: "Sales", message: "…" }
+    }}
+  />
+);
+```
+
+## Schema
+
+```ts
+interface FormDataCollectionType {
+  formId: string;            // Required, unique on the page
+  title?: string;            // Kept with the schema; not rendered
+  description?: string;      // Kept with the schema; not rendered
+  fields: FormFieldType[];   // Required
+  options?: FormOptions;     // See "Form options"
+  baseUrl?: string;          // Stored only; not used for requests
+}
+```
+
+### DynamicForm props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `formData` | `FormDataCollectionType` | The schema. Required |
+| `onSubmit` | `(values, isValid) => void` | Called on every submit after the form was validated |
+| `isLoading` | `boolean` | Shows the loading overlay and disables the built-in submit button ("Submitting...") |
+| `formId` | `string` | Overrides `formData.formId` |
+| `customProvider` | `React.FC` | Your own provider in place of the built-in `FormProvider` (advanced) |
+
+### Form options
+
+All are optional and go in `formData.options`.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `validateFieldsOnBlur` | `true` | `true`: a field is validated when it loses focus, then on every change. `false`: validated while typing |
+| `scrollOnErrorValidation` | `false` | Scroll to the first invalid field on submit |
+| `theme` | none | A `FormTheme` for this form only (see Styling) |
+| `disableDefaultStyling` | `false` | Older switch that removes the default classes of the controls. Prefer `theme.unstyled` |
+| `layout` | block | `{ layoutType: "grid", layoutConfig }` (see Layout) |
+| `submit` | visible | `{ visible, text, className, styles, containerClassName, containerStyles, component }` |
+| `skeleton` | visible | `{ visible, component }`: placeholder shown while a field type loads |
+| `loading` | visible | `{ visible, component }`: overlay shown while `isLoading` is `true` |
+
+```ts
+options: {
+  validateFieldsOnBlur: true,
+  scrollOnErrorValidation: true,
+  submit: { text: "Create account", className: "btn btn-primary" },
+  layout: { layoutType: "grid" }
+}
+```
+
+- `submit.visible: false` hides the button (use a `button` field or your own button instead).
+- `submit.component` renders your element in place of the button. A `type="submit"` button inside it submits the form as usual.
+- The submit button's default text is "Submit".
+- The loading overlay is `position: absolute`: give the form's container `position: relative`.
+
+## Common field properties
+
+Every field type accepts these.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `fieldId` | `string` | Required. Key in `values` and `errors`, and the `id` of the control |
+| `type` | `string` | Required. A built-in type or one you registered |
+| `label` | `string` or computed | Label text |
+| `description` | `string` | Help text under the control |
+| `required` | `boolean` or computed | Adds a required check and a `*` to the label |
+| `requiredMessage` | `string` or computed | Message when a required field is empty. Default: "This field is required." |
+| `validation` | `ValidationRule[]` or computed | See Validation |
+| `visibility` | `boolean`, object or computed | See Conditional fields. Default: visible |
+| `disabled` | `boolean` or computed | Disables the control and skips its validation |
+| `_defaultValue` | any | Initial value |
+| `placeholder` | `string` or computed | For text-like fields and selects |
+| `className` | `string` or computed | Classes of the control |
+| `containerClassName` | `string` | Classes of the field's wrapper |
+| `labelClassName` | `string` | Classes of the label |
+| `classNames` | object | Classes per part, e.g. `{ label: "…", error: "…" }` (see Styling) |
+| `styles`, `containerStyles`, `labelStyles` | `CSSProperties` | Inline styles. `styles` doesn't reach text inputs |
+| `errorClassName`, `errorStyles` | | Classes and styles of the error message |
+| `descriptionClassName`, `descriptionStyles` | | Classes and styles of the description |
+| `errorComponent` | `ComponentType` with prop `error` | Renders the error message |
+| `descriptionComponent` | `ComponentType` | Renders the description |
+| `disableDefaultStyling` | `boolean` | Removes the default classes of this control |
+| `gridColumn`, `gridRow` | `number` or `string` | Columns and rows the field spans in a grid layout |
+| `offsetColumnStart`, `offsetColumnEnd` | `number` or `string` | Empty columns before or after the field |
+| `offsetColumnStartStyles`, `offsetColumnEndStyles` | `CSSProperties` | Styles of the empty areas |
+| `offsetStartChildren`, `offsetEndChildren` | `ReactNode` | Content of the empty areas |
+| `events` | object | Event callbacks (see Events) |
+| `aria-*`, `role` | | Passed to the control |
+| `meta`, `extraProps` | object | Free data for your own code and custom fields |
+
+Any other valid HTML attribute in the schema, such as `autoComplete`, `inputMode`, `maxLength` or `enterKeyHint`, is passed to the control.
+
+## Field types
+
+| `type` | Renders | Value in `values` |
+|--------|---------|-------------------|
+| `text`, `email`, `password`, `tel`, `url`, `search` | `input` | `string` |
+| `number` | `input type="number"` | `number` |
+| `date` | `input type="date"` | `string`, `"YYYY-MM-DD"` |
+| `textarea` | `textarea` | `string` |
+| `select` | `select` | `string`: the chosen option's `value`, as text |
+| `multiSelect` | Searchable dropdown with tags | array of values |
+| `radio` | Radio group | `string`: the chosen option's `value`, as text |
+| `checkbox` | One checkbox, or a group when it has `options` | one: `"true"` / `""` by default; group: array of the checked values |
+| `file` | File input | depends on `storageFormat` (default: `File` or `File[]`) |
+| `group` | `fieldset` with `legend` around `fields` | no value of its own |
+| `container` | Layout box around `fields` | no value of its own |
+| `gridview` | Grid of cards from an API, with pagination | the chosen item's value |
+| `button` | `button` | no value |
+| `content` | Text or React content | no value |
+| `spacer` | Empty space | no value |
+
+Fields inside `group` and `container` store their values flat in `values`, by their own `fieldId`.
+
+### Options
+
+`select`, `multiSelect`, `radio` and `checkbox` take `options`:
+
+```ts
+options: ["Red", "Green"]                                    // value = label
+options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
+```
+
+Options can also be computed from other values (see Computed props), or loaded from an API with `dynamicOptions` (`select`, `multiSelect`, `gridview`).
+
+### Text-like fields
+
+`text`, `number`, `email`, `password`, `tel`, `url`, `search`: `placeholder`, `autoComplete`, `autoFocus`, `autoCorrect`, `autoCapitalize`, `spellCheck`, `step` (number), `min`, `max`, `maxLength`, `inputMode`, … (HTML attributes are passed on).
+
+### textarea
+
+`rows`, `cols`, `placeholder`, `maxLength`, `wrap`.
+
+### date
+
+A native date input. Limit the range with a validation rule: `{ minDate: "2025-01-01", maxDate: "2025-12-31" }`.
+
+### select
+
+| Prop | Description |
+|------|-------------|
+| `options` | Options (see above) |
+| `placeholder` | First, empty option. Default: "Select an option" |
+| `dynamicOptions` | Load the options from an API |
+
+A value that is not among the options shows the placeholder.
+
+### multiSelect
+
+Everything of `select`, plus:
+
+| Prop | Default | Description |
+|------|---------|-------------|
+| `placeholder` | "Select options" | Text while nothing is selected |
+| `showClearAll` | `false` | Shows a "Clear all" button |
+| `debounceSearch` | `300` | Milliseconds before searching |
+
+Use `{ minItems: 1 }` / `{ maxItems: 3 }` rules to limit the number of choices.
+
+### radio
+
+| Prop | Description |
+|------|-------------|
+| `options` | The choices |
+| `layout` | `"inline"` (default) or `"column"` |
+| `itemsClassName`, `itemsStyles` | Classes and styles of each option |
+| `innerItemsClassName`, `innerItemsStyles` | Classes and styles inside each option |
+
+### checkbox
+
+Without `options` it is **one** checkbox (e.g. "I accept the terms"); with `options` it is a group and stores an array.
+
+| Prop | Default | Description |
+|------|---------|-------------|
+| `options` | none | Turns it into a group |
+| `singlePositiveAnswerValue` | `"true"` | Value of one checked checkbox. May be `true` |
+| `singleNegativeAnswerValue` | `""` | Value of one unchecked checkbox. May be `false` |
+| `layout` | `"column"` | `"inline"` for a row |
+
+A `required` single checkbox must be checked, whatever its unchecked value is.
+
+```ts
+{
+  fieldId: "terms",
+  type: "checkbox",
+  label: "I accept the terms",
+  required: true,
+  requiredMessage: "Please accept the terms.",
+  singlePositiveAnswerValue: true,
+  singleNegativeAnswerValue: false
+}
+```
+
+### file
+
+| Prop | Default | Description |
+|------|---------|-------------|
+| `accept` | none | `"image/*"` or `["image/png", ".pdf"]` |
+| `multiple` | `false` | Allow several files |
+| `maxSizeMB` | none | Largest file size. Adds a validation rule by itself |
+| `minFiles` | none | Fewest files. Adds a validation rule by itself |
+| `fileTypes` | none | Allowed MIME types. Adds a validation rule by itself |
+| `preview` | none | Show previews of chosen images |
+| `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata`, `remoteUrl` |
+| `onUpload`, `onRemove`, `onError` | | Callbacks |
+
+Send `File` values with `FormData`, not with `JSON.stringify`. See Known limits for `remoteUrl`.
+
+### group
+
+```ts
+{
+  fieldId: "address",
+  type: "group",
+  label: "Address",               // Required: the legend
+  legendClassName: "font-semibold",
+  fields: [
+    { fieldId: "street", type: "text", label: "Street" },
+    { fieldId: "city", type: "text", label: "City" }
+  ]
+}
+```
+
+### container
+
+A layout box. It has no label of its own.
+
+| Prop | Default | Description |
+|------|---------|-------------|
+| `fields` | | Child fields |
+| `as` | `"div"` | Tag or component to render, e.g. `"section"` |
+| `columns` | `1` | Columns of its own grid |
+| `gap` | `16` | Gap in px |
+| `header`, `footer` | none | `ReactNode` before and after the fields |
+| `itemsParentAttributes` | none | Per child, by `fieldId`: `{ colSpan, className, style, … }` for the child's cell |
+
+```ts
+{
+  fieldId: "name-row",
+  type: "container",
+  columns: 2,
+  gap: 12,
+  itemsParentAttributes: { bio: { colSpan: 2 } },
+  fields: [
+    { fieldId: "first", type: "text", label: "First name" },
+    { fieldId: "last", type: "text", label: "Last name" },
+    { fieldId: "bio", type: "textarea", label: "Bio" }
+  ]
+}
+```
+
+### button
+
+| Prop | Default | Description |
+|------|---------|-------------|
+| `text` | | Button text |
+| `buttonType` | `"button"` | `"button"`, `"submit"` or `"reset"` |
+| `onClick` | | `(event, values, isValid) => void`. `isValid` is only passed by a submit button |
+| `variant` | none | `primary`, `secondary`, `tertiary`, `link` |
+| `size` | none | `small`, `medium`, `large` |
+| `loading` | `false` | Shows a loading state and disables the button |
+| `icon`, `iconPosition` | | An icon, `"left"` or `"right"` of the text |
+
+A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. A `"reset"` button resets the form.
+
+### content
+
+Text or React content between the fields.
+
+```ts
+{ fieldId: "note", type: "content", as: "p", content: "All prices include VAT." }
+```
+
+`content` can be computed: `content: ({ values }) => "Total: " + values.qty * 10`. `as` defaults to `"div"`.
+
+### spacer
+
+```ts
+{ fieldId: "gap1", type: "spacer", height: 24 }   // width defaults to "100%", height to 16
+```
+
+### gridview
+
+Cards loaded from an API, for picking one item (e.g. a product or a plan).
+
+```ts
+{
+  fieldId: "plan",
+  type: "gridview",
+  label: "Choose a plan",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/plans",
+    transformResponse: (res) =>
+      res.items.map((p) => ({ value: p.id, label: p.name, image: p.image, price: p.price })),
+    pagination: { limit: 6 }
+  }
+}
+```
+
+Items are `{ value, label, image?, price? }`. A gridview fetches when it mounts, unless `fetchOnInit: false`.
+
+## Computed props
+
+These props can be **computed from the form's values**: `label`, `required`, `disabled`, `visibility`, `className`, `options`, `placeholder`, `validation`, `requiredMessage`, `content`.
+
+Three ways to write one:
+
+```ts
+// 1. A plain value
+required: true
+
+// 2. A function: the values it reads are tracked for you
+required: ({ values }) => values.contact === "phone"
+
+// 3. An object with the fields it depends on
+required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
+```
+
+The function receives `{ fieldId, values, fieldSchema, formSchema }` and must return the value **synchronously**.
+
+```ts
+{
+  fieldId: "city",
+  type: "select",
+  label: ({ values }) => (values.country === "us" ? "State" : "City"),
+  options: ({ values }) => citiesByCountry[values.country] ?? [],
+  disabled: ({ values }) => !values.country,
+  placeholder: ({ values }) => (values.country ? "Pick one" : "Pick a country first")
+}
+```
+
+When computed `options` change, a selected value that is no longer offered is cleared.
+
+## Conditional fields
+
+`visibility` shows or hides a field. Use an object for simple rules and a function for anything else:
+
+```ts
+// Object: shown when "hasCar" equals "yes"
+visibility: { dependsOn: "hasCar", condition: "equals", value: "yes" }
+
+// Function: any logic
+visibility: ({ values }) => values.age >= 18 && values.country !== "de"
+```
+
+| `condition` | Shown when the value of `dependsOn` … |
+|-------------|----------------------------------------|
+| `equals` / `not_equals` | is / isn't `value` |
+| `greater_than`, `greater_than_or_equal` | is greater (or equal) |
+| `less_than`, `less_than_or_equal` | is smaller (or equal) |
+| `contains` / `not_contains` | contains / doesn't contain `value` (text or array) |
+| `in` / `not_in` | is / isn't one of the values in an array `value` |
+
+- Numbers are compared as numbers only when both sides are numbers: write `value: 18`, not `"18"`, for a `number` field.
+- With an array `dependsOn`, `equals` and the comparisons are true when **any** of the fields matches; `not_equals` and `not_contains` when **all** of them do.
+- The field is hidden while the value it depends on is `null` or `undefined`.
+- There is no `empty` / `not_empty` condition: use a function, `({ values }) => !!values.email`.
+- `in` and `not_in` need an array `value`, which the TypeScript type doesn't allow: use a function instead, `({ values }) => ["a", "b"].includes(values.plan)`.
+- A single checkbox stores `"true"` when checked (or your `singlePositiveAnswerValue`): `{ dependsOn: "newsletter", condition: "equals", value: "true" }`.
+- `visibility` on a `group` or `container` hides all its fields.
+
+## Validation
+
+`validation` is a list of rules. They run in order; the first failing one sets the error.
+
+```ts
+validation: [
+  { minLength: 3, message: "At least 3 characters" },
+  { pattern: "^[a-z0-9_]+$", message: "Lowercase letters, digits and _ only" }
+]
+```
+
+| Rule | Checks | Default message |
+|------|--------|-----------------|
+| `required: true` on the field | Not empty (a required single checkbox must be checked) | "This field is required." (or `requiredMessage`) |
+| `{ type: "email" }` | Email format | "Invalid email format." |
+| `{ type: "url" }` | URL. Options: `requireAbsolute`, `requireHttps`, `allowRelative`, `validateAs: "ip"` or `"ipPort"` | "Invalid URL format" |
+| `{ minLength, maxLength }` | Length of text | "Length must be minimum N characters" / maximum |
+| `{ min, max }` | Number range | "Value must be minimum N" / maximum |
+| `{ minDate, maxDate }` | Date range, e.g. `"2025-01-01"` | "Date must be after …" / before |
+| `{ minItems, maxItems }` | Number of items (multiSelect, checkbox group, files) | "Array must contain minimum N items" / maximum |
+| `{ pattern: "regex" }` | Regular expression, written as a string | "Pattern validation failed." |
+| `{ type: "password" }` | Strength. Defaults: `minLength: 8`, `requireUpperCase`, `requireLowerCase`, `requireNumber`, `requireSpecialChar` all `true`; `specialCharsPattern` | Lists what is missing |
+| `{ type: "equalTo", equalTo: "{{fieldId}}" }` | Same value as another field. `caseSensitive` (default `true`). `equalTo` can also be `(values) => value` | "Values do not match." |
+| `{ custom: (value) => boolean }` | Your check. May return a Promise | "Custom validation failed." |
+| `{ type: "string" }`, `"number"`, `"array"`, `"date"` | The value's type | |
+| `maxSizeMB`, `minFiles`, `fileTypes` on a `file` field | Files | Added for you |
+
+Every rule takes a `message`. Rules are picked by `type`, or by the first key they contain (`minLength`/`maxLength` → length, `min`/`max` → number, and so on), so put one kind of check in each rule.
+
+```ts
+// Confirm password
+{
+  fieldId: "confirm",
+  type: "password",
+  label: "Repeat password",
+  required: true,
+  validation: [{ type: "equalTo", equalTo: "{{password}}", message: "Passwords don't match" }]
+}
+
+// Password strength with your own rules
+validation: [{ type: "password", minLength: 10, requireSpecialChar: false }]
+
+// Async check against your API
+validation: [{
+  custom: async (value) => (await fetch(`/api/username-free?u=${value}`)).ok,
+  message: "This username is taken"
+}]
+```
+
+A `custom` function receives only the field's value. To compare with other fields, use `equalTo` with a function, a computed `validation`, or your own strategy:
+
+```ts
+import { validationEngine } from "react-forminate";
+
+validationEngine.registerStrategy("iban", {
+  validate: (value, rule, values) => ({
+    isValid: /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(String(value).replace(/\s/g, "")),
+    message: rule.message || "Invalid IBAN"
+  })
+});
+
+// In a field
+validation: [{ type: "iban" }]
+```
+
+**When validation runs**
+
+- With `validateFieldsOnBlur: true` (default): when a field loses focus for the first time, then on each change (debounced by 500 ms per field).
+- With `validateFieldsOnBlur: false`: on each change while typing.
+- On submit: all visible, enabled fields.
+- Empty fields that are not `required` pass all rules. Hidden and disabled fields are not validated.
+
+## Options from an API
+
+`dynamicOptions` loads the options of a `select`, `multiSelect` or `gridview`.
+
+```ts
+{
+  fieldId: "country",
+  type: "select",
+  label: "Country",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/countries",
+    fetchOnInit: true,
+    transformResponse: (res) => res.map((c) => ({ value: c.code, label: c.name }))
+  }
+},
+{
+  fieldId: "city",
+  type: "select",
+  label: "City",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/countries/{{country}}/cities",
+    dependsOn: "country",
+    resultPath: "data.items",
+    transformResponse: (items) => items.map((c) => ({ value: c.id, label: c.name }))
+  }
+}
+```
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `endpoint` | | Required. URL; `{{fieldId}}` is replaced by that field's value |
+| `method` | `"GET"` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`. No body is sent; values go in the URL |
+| `headers` | none | Request headers, e.g. `Authorization` |
+| `params` | none | Query parameters from fields: `{ q: "searchField" }` adds `?q=<value of searchField>` |
+| `dependsOn` | none | Field id or ids. A change refetches the options and clears a choice that is no longer offered |
+| `fetchOnInit` | `false` | Load when the form mounts. Needed for a select that depends on nothing |
+| `resultPath` | none | Path to the list in the response, e.g. `"data.items"`. Applied before `transformResponse` |
+| `transformResponse` | none | `(response) => { value, label }[]` or `string[]` |
+| `pagination` | `limit: 10` | `{ limit, pageKey: "page", limitKey: "limit", pageMode: "page" or "skip", skipKey: "skip", startPage: 1, maxPage }` |
+| `cacheTime` | `30000` | Milliseconds before the same request is sent again |
+| `forceRefresh` | `false` | Ignore the cache |
+
+- Without `transformResponse`, the response (after `resultPath`) must already be `{ value, label }[]` or `string[]`.
+- Every request carries `page` and `limit` query parameters (`?page=1&limit=10` by default).
+- A failed request is tried once more, then the options stay empty and the error is logged.
+- Requests are made in the browser, also with SSR.
+- Options that don't need the network are better written as computed `options` (see Computed props).
+
+## Layout
+
+By default each field takes a full row. For columns, turn on the 12-column grid:
+
+```ts
+options: { layout: { layoutType: "grid" } },
+fields: [
+  { fieldId: "first", type: "text", label: "First name", gridColumn: 6 },
+  { fieldId: "last", type: "text", label: "Last name", gridColumn: 6 },
+  { fieldId: "zip", type: "text", label: "ZIP", gridColumn: 4 },
+  { fieldId: "city", type: "text", label: "City", gridColumn: 8 },
+  { fieldId: "code", type: "text", label: "Code", gridColumn: 6, offsetColumnStart: 3, offsetColumnEnd: 3 }
+]
+```
+
+- `layoutType`: `"grid"`, `"flex"` or `"block"` (default).
+- `layoutConfig` takes CSS: `gridTemplateColumns` (default `"repeat(12, 1fr)"`), `columnGap` (default `"1rem"`), `rowGap`, `gap`, `alignItems`, …
+- `gridColumn` is the number of columns a field spans (default: the full row).
+- For a responsive layout, use classes instead: `theme.classNames.fields: "grid gap-4 sm:grid-cols-2"` and `containerClassName: "sm:col-span-2"` (see Styling).
+- `container` (with `columns`) and `group` structure parts of a form.
+
+## Events
+
+Callbacks go in `events`. They run in addition to the library's own handling:
+
+```ts
+{
+  fieldId: "email",
+  type: "email",
+  label: "Email",
+  events: {
+    onCustomBlur: (event, fieldId, values, fieldSchema, formSchema) => {
+      console.log(fieldId, values[fieldId]);
+    }
+  }
+}
+```
+
+Available: `onCustomChange`, `onCustomBlur`, `onCustomFocus`, `onCustomKeyDown`, `onCustomKeyUp`, `onCustomClick`, `onCustomMouseEnter`, `onCustomMouseLeave`, `onCustomMouseDown`, `onCustomContextMenu`, `onCustomSearch` (multiSelect), `onCustomUpload`, `onCustomRemove` (file), `onCustomChangeItems`, `onCustomAddItems`, `onCustomRemoveItems`.
+
+To set another field when one changes, call `setValue` from `useFormActions` (see Hooks), or compute the other field's props.
+
+## Submitting
+
+**Built-in button** (default). Change it with `options.submit`, or replace it with `options.submit.component`:
+
+```tsx
+options: {
+  submit: { component: <button type="submit" className="btn-primary">Send</button> }
+}
+```
+
+**A button field in the schema**:
+
+```ts
+options: { submit: { visible: false } },
+fields: [
+  /* … */
+  { fieldId: "save", type: "button", text: "Save", buttonType: "submit" }
+]
+```
+
+**A button outside the form**: wrap both in `FormRegistryProvider` and use the form's `formId`:
+
+```tsx
+import { DynamicForm, FormRegistryProvider, useFormActions, useFormValues } from "react-forminate";
+
+const SaveButton = () => {
+  const { validateForm } = useFormActions("profile");
+  const values = useFormValues("profile");
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        if (await validateForm(profileSchema)) save(values);
+      }}
+    >
+      Save
+    </button>
+  );
+};
+
+export const Page = () => (
+  <FormRegistryProvider>
+    <DynamicForm formData={{ ...profileSchema, options: { submit: { visible: false } } }} />
+    <SaveButton />
+  </FormRegistryProvider>
+);
+```
+
+**While saving**, pass `isLoading` to show the overlay and disable the built-in button. Your own `submit.component` is not disabled for you.
+
+```tsx
+const [saving, setSaving] = useState(false);
+
+<DynamicForm
+  formData={formData}
+  isLoading={saving}
+  onSubmit={async (values, isValid) => {
+    if (!isValid) return;
+    setSaving(true);
+    try { await api.save(values); } finally { setSaving(false); }
+  }}
+/>
+```
+
+## Hooks
+
+Inside the form (e.g. in a custom field) call the hooks without a `formId`. Anywhere else, wrap the app or page once in `FormRegistryProvider` and pass the `formId`.
+
+| Hook | Returns |
+|------|---------|
+| `useFormValues(formId?)` | All values |
+| `useFormValue(fieldId, formId?)` | One value; re-renders only when it changes |
+| `useFormErrors(formId?)` | All errors, `Record<fieldId, string>` |
+| `useFormError(fieldId, formId?)` | One error, `""` when valid |
+| `useFormActions(formId?)` | Actions, see below |
+| `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions }` |
+| `useFormSchema`, `useFormOptions`, `useFormTouched`, `useFormBlurred`, `useFormDynamicOptions` | One part of the meta |
+| `useFormFieldSchema(fieldId, formId?)` | The field's schema with computed props resolved |
+| `useShouldShowField(fieldId, formId?)` | `true` while the field is visible |
+| `useFormTheme()` | The current theme |
+| `useForm()` | Older all-in-one hook: values, errors, actions, … |
+
+**Actions** from `useFormActions`:
+
+| Action | Description |
+|--------|-------------|
+| `setValue(fieldId, value)` | Sets a value, as if the user typed it |
+| `validateField(fieldId, value)` | Validates one field |
+| `validateForm(schema)` | Validates all fields; `Promise<boolean>` |
+| `resetForm()` | Back to the initial values, errors cleared |
+| `setTouched(fieldId, bool)`, `setBlurred(fieldId, bool)` | Touched / blurred state |
+| `getFieldSchema(fieldId)` | A field's schema |
+| `shouldShowField(field)` | Visibility of a field schema |
+| `fetchDynamicOptions(fieldId, values?, { page, limit }?)` | Loads a field's options now |
+
+A form registers after its first render: until then `useFormActions(formId)` returns an empty object. Call actions from event handlers or effects.
+
+## Styling
+
+Pick one way, or combine them:
+
+| You want | Do this |
+|----------|---------|
+| The default look in your colors | Import `react-forminate/styles.css` and set `--rf-*` CSS variables |
+| Tailwind, Bootstrap, CSS Modules or your own CSS | A theme with `unstyled: true` and `classNames` |
+| The default look, adjusted with Tailwind v4 | Import `react-forminate/layered.css` and give classes in a theme |
+| shadcn/ui, MUI or other components | `theme.components` |
+| One field | `className`, `containerClassName`, `classNames` on the field |
+
+### Design tokens
+
+```css
+:root {
+  --rf-primary: #7c3aed;
+  --rf-primary-hover: #6d28d9;
+  --rf-radius: 10px;
+}
+```
+
+Tokens: `--rf-primary`, `--rf-primary-hover`, `--rf-on-primary`, `--rf-text`, `--rf-text-muted`, `--rf-background`, `--rf-background-muted`, `--rf-border`, `--rf-border-strong`, `--rf-selected`, `--rf-tag`, `--rf-ring`, `--rf-error`, `--rf-error-ring`, `--rf-radius`, `--rf-height`, `--rf-padding`, `--rf-font`, `--rf-font-size`, `--rf-select-arrow`.
+
+### Theme
+
+```tsx
+import { DynamicForm, FormThemeProvider, type FormTheme } from "react-forminate";
+import { twMerge } from "tailwind-merge";
+
+const theme: FormTheme = {
+  unstyled: true,              // No default classes: no stylesheet needed
+  mergeClassNames: twMerge,    // Optional: later classes win
+  classNames: {
+    fields: "grid gap-4 sm:grid-cols-2",
+    container: "flex flex-col gap-1",
+    label: "text-sm font-medium text-slate-700",
+    required: "ml-0.5 text-rose-500",
+    input: "rounded-lg border border-slate-300 px-3 py-2 text-sm",
+    inputError: "border-rose-400",
+    error: "min-h-4 text-xs text-rose-600",
+    errorPlaceholder: "min-h-4",
+    submit: "rounded-lg bg-indigo-600 px-4 py-2 text-white"
+  },
+  fields: {
+    textarea: { container: "flex flex-col gap-1 sm:col-span-2" }
+  }
+};
+
+export const App = () => (
+  <FormThemeProvider theme={theme}>
+    <DynamicForm formData={formData} />
+  </FormThemeProvider>
+);
+```
+
+| Theme key | Description |
+|-----------|-------------|
+| `classNames` | Classes per part, for all field types |
+| `fields` | Classes per part for one field type, e.g. `fields.select.input`. Used **in place of** `classNames` for that part |
+| `unstyled` | Leave out all default classes |
+| `mergeClassNames` | `(...classNames) => string`, e.g. `twMerge`. Default: joined with a space |
+| `components` | Your components for `input`, `textarea`, `select`, `checkbox`, `radio`, `button` |
+
+- `FormThemeProvider` styles every form below it; `options.theme` styles one form and wins over the provider, part by part. `fields[type]` beats `classNames` wherever each is written.
+- A field's own `className`, `containerClassName` and `classNames` are added to the theme's.
+- `submit` falls back to the classes of `button`.
+- `inputError` is added to `input` while the field has an error. `errorPlaceholder` takes the error's place while there is none; give it the error's height so the form doesn't jump.
+- Tailwind only generates classes it finds in your source. Classes that arrive in a JSON schema from a server need a safelist (`@source inline(...)` in Tailwind v4).
+
+### Parts of a form
+
+| Belongs to | Parts |
+|------------|-------|
+| Form | `form`, `fields`, `submitContainer`, `submit` |
+| Every field | `container`, `label`, `required`, `description`, `error`, `errorPlaceholder` |
+| Text, number, date, file, select, textarea, multiSelect | `input`, `inputError` |
+| Checkbox and radio | `options`, `option`, `optionInput`, `optionLabel` |
+| Button | `button` |
+| Group | `group`, `legend` |
+| multiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
+| gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
+| file | `filePreview`, `fileRemove` |
+
+### Tailwind v4 on top of the default look
+
+```css
+@layer theme, base, react-forminate, components, utilities;
+@import "tailwindcss";
+@import "react-forminate/layered.css";   /* instead of styles.css, not together */
+```
+
+```ts
+const theme = { classNames: { input: "rounded-full px-5" } };   // no unstyled here
+```
+
+### Your own components
+
+Each component receives the props of the element it replaces (`className`, `value`, `onChange`, `aria-*`, …):
+
+```tsx
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+const theme: FormTheme = { unstyled: true, components: { input: Input, button: Button } };
+```
+
+| Component | Rendered for |
+|-----------|--------------|
+| `input` | text, email, number, password, date and file fields |
+| `textarea` | textarea |
+| `select` | select; the options arrive as `children` |
+| `checkbox`, `radio` | each option of a checkbox or radio field |
+| `button` | button fields and the built-in submit button |
+
+A component that reports a value instead of an event needs a wrapper that calls `onChange` with an event-like object:
+
+```tsx
+checkbox: ({ checked, onChange, value, type, ...props }) => (
+  <Checkbox
+    {...props}
+    checked={checked}
+    onCheckedChange={(next) => onChange({ target: { checked: next === true, value } })}
+  />
+)
+```
+
+For a component with its own structure (e.g. a Radix or MUI select), replace the field type with `registerField` (see Custom fields).
+
+### Data attributes
+
+Every field's wrapper has `data-field="<type>"`, and `data-invalid` while it has an error. A multiSelect has `data-open`, its options `data-focused`; a button has `data-variant` and `data-size`.
+
+```css
+[data-invalid] label { color: #e11d48; }
+```
+
+## Custom fields
+
+Register a component under a name and use the name as `type`. The label, description, error, visibility and validation are handled for you.
+
+```tsx
+import { registerField, useClassNames, useField } from "react-forminate";
+
+const RatingField = (props) => {
+  const { fieldId, fieldValue, setValue } = useField(props);
+  const cn = useClassNames(props);
+
+  return (
+    <div id={fieldId} role="radiogroup" className={cn("options")}>
+      {[1, 2, 3, 4, 5].map((stars) => (
+        <button
+          key={stars}
+          type="button"
+          role="radio"
+          aria-checked={fieldValue === stars}
+          aria-label={`${stars} stars`}
+          className={cn("option")}
+          onClick={() => setValue(fieldId, stars)}
+        >
+          {stars <= Number(fieldValue) ? "★" : "☆"}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+registerField("rating", RatingField);   // once, at module level, before the form renders
+
+// In a schema
+{ fieldId: "service", type: "rating", label: "How was our service?", required: true }
+```
+
+- `registerField(type, Component)` with a built-in name (e.g. `"select"`) replaces that type in every form. `unregisterField(type)` removes a registration.
+- Give the main element `id={fieldId}` so the label and `scrollOnErrorValidation` find it, and `type="button"` to buttons.
+- Read your own schema props from `props` (e.g. `props.max`) or put them in `meta`.
+
+`useField(props)` returns:
+
+| Key | Description |
+|-----|-------------|
+| `fieldId`, `fieldValue` | The id and current value |
+| `setValue(fieldId, value)` | Change a value |
+| `validateField(fieldId, value)` | Validate |
+| `fieldErrors` | This field's error, or empty |
+| `eventHandlers.htmlHandlers` | `onChange`, `onBlur`, `onFocus`, … to spread on a native control |
+| `fieldParams` | Ready-made props for a native control |
+| `isDisable`, `isTouched`, `hasBeenFocused` | State |
+| `values`, `errors`, `dynamicOptions` | The whole form (reading them re-renders on every change) |
+| `processedProps`, `formSchema` | The field's and the form's schema |
+
+`useClassNames(props)` returns `cn(part, defaultClass?, ownClass?, hasError?)`: the classes of a part, following the theme. A theme can style your type by its name: `fields: { rating: { option: "text-amber-400" } }`.
+
+## TypeScript
+
+Everything is typed. The most useful types:
+
+```ts
+import type {
+  FormDataCollectionType,   // A schema
+  FormFieldType,            // Any field
+  FormOptions,
+  FormTheme,
+  ValidationRule
+} from "react-forminate";
+```
+
+Field types such as `TextFieldType`, `SelectFieldType`, `CheckboxFieldType`, `InputFileType`, `ContainerFieldType` and `GroupFieldType` are exported too. A schema typed as `FormDataCollectionType` gets checked and autocompleted.
+
+## Next.js and SSR
+
+- The package carries `"use client"`, so it works in the App Router.
+- Text-like fields, date, select, radio, checkbox and textarea are in the main bundle and render on the server.
+- `group`, `container`, `multiSelect`, `file`, `gridview`, `content`, `button` and `spacer` load in the browser. Until they are loaded (also during hydration), they show a skeleton.
+- Import the stylesheet in `app/layout.tsx` (App Router) or `pages/_app.tsx` (Pages Router).
+- Validate on the server too: requests can be sent without the form.
+
+```tsx title="app/contact/ContactForm.tsx"
+"use client";
+
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+const formData: FormDataCollectionType = {
+  formId: "contact",
+  fields: [
+    { fieldId: "email", type: "email", label: "Email", required: true, validation: [{ type: "email" }] },
+    { fieldId: "message", type: "textarea", label: "Message", required: true }
+  ]
+};
+
+export const ContactForm = () => (
+  <DynamicForm
+    formData={formData}
+    onSubmit={async (values, isValid) => {
+      if (!isValid) return;
+      await fetch("/api/contact", { method: "POST", body: JSON.stringify(values) });
+    }}
+  />
+);
+```
+
+## Recipes
+
+### Sign-up form with password confirmation
+
+```tsx
+const signUp: FormDataCollectionType = {
+  formId: "sign-up",
+  options: { layout: { layoutType: "grid" }, submit: { text: "Create account" } },
+  fields: [
+    { fieldId: "firstName", type: "text", label: "First name", required: true, gridColumn: 6 },
+    { fieldId: "lastName", type: "text", label: "Last name", required: true, gridColumn: 6 },
+    {
+      fieldId: "email",
+      type: "email",
+      label: "Email",
+      required: true,
+      autoComplete: "email",
+      validation: [{ type: "email", message: "Enter a valid email" }]
+    },
+    {
+      fieldId: "password",
+      type: "password",
+      label: "Password",
+      required: true,
+      gridColumn: 6,
+      autoComplete: "new-password",
+      validation: [{ type: "password" }]
+    },
+    {
+      fieldId: "confirm",
+      type: "password",
+      label: "Repeat password",
+      required: true,
+      gridColumn: 6,
+      validation: [{ type: "equalTo", equalTo: "{{password}}", message: "Passwords don't match" }]
+    },
+    {
+      fieldId: "terms",
+      type: "checkbox",
+      label: "I accept the terms",
+      required: true,
+      requiredMessage: "Please accept the terms"
+    }
+  ]
+};
+```
+
+### Conditional questions
+
+```ts
+fields: [
+  { fieldId: "employed", type: "radio", label: "Are you employed?", options: ["yes", "no"], layout: "inline" },
+  {
+    fieldId: "company",
+    type: "text",
+    label: "Company",
+    required: true,
+    visibility: { dependsOn: "employed", condition: "equals", value: "yes" }
+  },
+  {
+    fieldId: "since",
+    type: "date",
+    label: "Employed since",
+    visibility: { dependsOn: "employed", condition: "equals", value: "yes" },
+    validation: [{ maxDate: "2026-12-31" }]
+  },
+  {
+    fieldId: "reason",
+    type: "textarea",
+    label: "What are you looking for?",
+    visibility: ({ values }) => values.employed === "no"
+  }
+]
+```
+
+### Country and city from an API
+
+```ts
+fields: [
+  {
+    fieldId: "country",
+    type: "select",
+    label: "Country",
+    required: true,
+    dynamicOptions: {
+      endpoint: "https://api.example.com/countries",
+      fetchOnInit: true,
+      transformResponse: (list) => list.map((c) => ({ value: c.code, label: c.name }))
+    }
+  },
+  {
+    fieldId: "city",
+    type: "select",
+    label: "City",
+    required: true,
+    disabled: ({ values }) => !values.country,
+    dynamicOptions: {
+      endpoint: "https://api.example.com/countries/{{country}}/cities",
+      dependsOn: "country",
+      transformResponse: (list) => list.map((c) => ({ value: c.id, label: c.name }))
+    }
+  }
+]
+```
+
+### Options that depend on another field, without an API
+
+```ts
+const models = { audi: ["A3", "A4", "Q5"], bmw: ["X1", "X3", "M3"] };
+
+fields: [
+  { fieldId: "brand", type: "select", label: "Brand", options: [{ value: "audi", label: "Audi" }, { value: "bmw", label: "BMW" }] },
+  { fieldId: "model", type: "select", label: "Model", options: ({ values }) => models[values.brand] ?? [] }
+]
+```
+
+### Sections with group and container
+
+```ts
+fields: [
+  {
+    fieldId: "personal",
+    type: "group",
+    label: "Personal details",
+    fields: [
+      {
+        fieldId: "name-row",
+        type: "container",
+        columns: 2,
+        fields: [
+          { fieldId: "first", type: "text", label: "First name", required: true },
+          { fieldId: "last", type: "text", label: "Last name", required: true }
+        ]
+      },
+      { fieldId: "birthday", type: "date", label: "Birthday" }
+    ]
+  },
+  {
+    fieldId: "shipping",
+    type: "group",
+    label: "Shipping address",
+    visibility: ({ values }) => values.delivery === "ship",
+    fields: [
+      { fieldId: "street", type: "text", label: "Street", required: true },
+      { fieldId: "zip", type: "text", label: "ZIP", required: true, validation: [{ pattern: "^\\d{5}$", message: "5 digits" }] }
+    ]
+  }
+]
+```
+
+### A schema from your backend
+
+A schema without functions is plain JSON, so it can be stored in a database or CMS and sent by an API:
+
+```json
+{
+  "formId": "feedback",
+  "fields": [
+    { "fieldId": "rating", "type": "radio", "label": "Rating", "options": ["1", "2", "3", "4", "5"], "layout": "inline", "required": true },
+    { "fieldId": "comment", "type": "textarea", "label": "Comment", "validation": [{ "maxLength": 500 }] },
+    { "fieldId": "contactMe", "type": "checkbox", "label": "You may contact me" },
+    {
+      "fieldId": "email",
+      "type": "email",
+      "label": "Email",
+      "visibility": { "dependsOn": "contactMe", "condition": "equals", "value": "true" },
+      "required": true,
+      "validation": [{ "type": "email" }]
+    }
+  ]
+}
+```
+
+```tsx
+const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
+  <DynamicForm formData={schema} onSubmit={(values, isValid) => isValid && send(values)} />
+);
+```
+
+Things that need functions (`custom` rules, computed props, `transformResponse`, event callbacks) can be added on the client before rendering.
+
+### Fill and reset a form from outside
+
+```tsx
+const Toolbar = () => {
+  const { setValue, resetForm } = useFormActions("profile");
+  return (
+    <>
+      <button type="button" onClick={() => { setValue("first", "Ada"); setValue("last", "Lovelace"); }}>Fill</button>
+      <button type="button" onClick={() => resetForm()}>Reset</button>
+    </>
+  );
+};
+
+// Both inside <FormRegistryProvider> … </FormRegistryProvider>
+```
+
+### Initial values
+
+```ts
+{ fieldId: "country", type: "select", options: ["de", "fr"], _defaultValue: "de" }
+{ fieldId: "tags", type: "multiSelect", options: ["a", "b", "c"], _defaultValue: ["a"] }
+```
+
+## Known limits
+
+Work around these instead of expecting them to behave otherwise:
+
+- `onSubmit` runs when the form is invalid too: check `isValid`.
+- Values of hidden fields are submitted: remove them yourself if needed.
+- `dynamicOptions` requests always carry `page` and `limit` query parameters, have no body, and the response status isn't checked.
+- `dynamicOptions.pagination.metadataPath` is not used.
+- Right after a parent field changes, there is a short moment (up to about half a second) in which a dependent `dynamicOptions` field still holds the old choice. Check dependent values on the server.
+- `{ type: "url" }` accepts relative URLs unless you set `requireAbsolute: true` or `allowRelative: false`.
+- `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are in the types but do nothing yet. `storageFormat: "remoteUrl"` doesn't upload either; it stores a made-up URL. Upload in your own `onSubmit` instead. One chosen `File` (without `multiple`) has no preview.
+- A field's `styles` doesn't reach text inputs: use `className` or a theme.
+- `gridview` ignores `dependsOn`, `disabled` and the `onCustom*` events, and with `fetchOnInit: false` it stays empty.
+- Skeletons ignore `gridColumn` / `gridRow`.
+- The built-in texts ("Submit", "Select an option", "Clear all", the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder` and `submit.text` for other languages.
+- Computed props can't be async.
+
+## Links
+
+- Documentation: https://react-forminate.netlify.app/docs/intro
+- Styling guide: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
+- npm: https://www.npmjs.com/package/react-forminate
+- Source and issues: https://github.com/panahi-projects/react-forminate
+- Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
+- Changelog: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
+
+This page describes react-forminate 1.1.0.

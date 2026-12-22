@@ -6,6 +6,16 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Headings are large again and links are visible on every page. The build had no Tailwind step, so `@import "tailwindcss"` in `custom.css` reached the CSS minifier unprocessed and its reset ended up overriding the site's styles. The demos still get Tailwind from the CDN script.
+- Light mode uses a darker green for links and buttons; the logo's lime was unreadable on white. Dark mode, the home page and the footer keep the lime.
+
+### AI page
+
+- **New page `/ai`, linked as "AI" in the navbar:** a cheat sheet of the whole library for AI coding agents and people. It has a prompt to paste into an agent, rules of thumb, every field type and prop, validation, conditional fields, dynamic options, styling, hooks, custom fields, recipes and known limits, and a button that copies it as Markdown.
+- **`/llms-full.txt`** (the same cheat sheet as Markdown) and **`/llms.txt`** (an index of all pages, see [llmstxt.org](https://llmstxt.org)) are written by the build.
+
 ### New logo
 
 - The navbar, the browser tab, the introduction page and the link preview show the new React-Forminate logo.
