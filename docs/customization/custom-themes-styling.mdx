@@ -156,7 +156,7 @@ Keep the theme in a file that Tailwind scans. Classes that come from your backen
 ### One App or One Form
 
 - **`FormThemeProvider`** styles every form below it.
-- **`options.theme`** in the schema styles one form. It wins over the provider, part by part.
+- **`options.theme`** in the schema styles one form. It wins over the provider, part by part. Classes under `fields` are more specific than those under `classNames`, wherever they are written: `fields.select.input` in the provider still beats `classNames.input` in the form.
 
 ```tsx
 const formData = {
@@ -207,7 +207,7 @@ const theme: FormTheme = {
 | `classNames` | `Partial<Record<FormSlot, string>>` | Classes per part |
 | `fields` | `Record<string, FormClassNames>` | Classes per part, for one field type |
 | `unstyled` | `boolean` | Leave out all default classes |
-| `mergeClassNames` | `(...classNames) => string` | Joins the classes. Default: with a space |
+| `mergeClassNames` | `(...classNames) => string` | Joins the classes. Default: with a space. Define it outside your component |
 | `components` | See [below](#-your-own-components) | Components in place of the native controls |
 
 ---

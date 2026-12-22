@@ -66,6 +66,10 @@ Create chained selects where options depend on another field's value:
 }
 ```
 
+:::note
+The options are requested about half a second after the last change of the parent field. When they arrive, a selection that is no longer offered is cleared. A user who submits before that still sends the old selection, so check the combination on your server too.
+:::
+
 ### Pagination
 For large datasets, enable pagination:
 ```tsx

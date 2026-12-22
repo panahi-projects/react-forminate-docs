@@ -37,7 +37,7 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | `headers`           | `Record<string, string>`      | Optional custom headers.                                            |
 | `transformResponse` | `(res) => { label, value }[]` | Function to transform API response.                                 |
 | `resultPath`        | `string`                      | Path to extract list (e.g., `data.items`).                          |
-| `fetchOnInit`       | `boolean`                     | Whether to fetch on mount (default: `true`).                        |
+| `fetchOnInit`       | `boolean`                     | Keep the default, `true`. With `false` the grid stays empty.        |
 
 ### **`pagination` (Dynamic Pagination)**
 
