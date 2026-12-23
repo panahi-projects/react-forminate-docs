@@ -139,6 +139,15 @@ transformResponse: (res) => {
 
 یک `endpoint` نسبی مانند `/users` پس از [`baseUrl`](../form-schema/global-options.mdx) اسکیما قرار می‌گیرد.
 
+### امنیت {#security}
+اسکیما تعیین می‌کند که مقدار فیلدها به کجا فرستاده شوند. اگر از منبعی می‌آید که به آن اعتماد ندارید، سایت‌های مجاز را فهرست کنید:
+
+```tsx
+<DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />
+```
+
+درخواست به هر سایت دیگری، به‌جز origin صفحهٔ خودتان، فرستاده نمی‌شود. از نسخه **1.2.0** مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`. اسکیما همچنان می‌تواند به رمز عبور واکنش نشان دهد، مثلاً با `visibility`؛ پس برای فرم‌هایی که به آن‌ها اعتماد ندارید `allowedOrigins` را تنظیم کنید. [اسکیمای نامطمئن](../form-schema/untrusted-schemas.mdx) را ببینید.
+
 ## مثال کامل {#complete-example}
 ```tsx
 import { DynamicForm } from "react-forminate";

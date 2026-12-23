@@ -46,7 +46,7 @@ interface ContentFieldType extends BaseField {
 }
 ```
 
-`as` کامپوننت خودتان را هم می‌پذیرد:
+تگ‌های HTML به [فهرستی از تگ‌های چیدمان و متن](../form-schema/untrusted-schemas.mdx#allowed-tags) محدودند. برای هر چیز دیگری، مانند لینک، `as` کامپوننت خودتان را هم می‌پذیرد:
 ```tsx
 const InfoBox = ({ children }) => <div className="info-box">{children}</div>;
 

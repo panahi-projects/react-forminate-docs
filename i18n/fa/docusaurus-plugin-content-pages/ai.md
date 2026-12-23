@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate برای عامل‌های هوش مصنوعی
 
-همه آنچه برای ساخت فرم با **react-forminate 1.1.1** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+همه آنچه برای ساخت فرم با **react-forminate 1.2.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
 
 این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
 
@@ -19,7 +19,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.1.1).
+You are building forms with the npm package "react-forminate" (React, version 1.2.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -31,6 +31,7 @@ Rules:
 - Import "react-forminate/styles.css" once, unless the project styles the forms
   with its own theme (FormThemeProvider with unstyled: true).
 - In Next.js, a schema that contains functions must live in a "use client" component.
+- If you write a schema as JSON, check it with validateSchema(schema) and fix every issue.
 - Follow the "Rules of thumb" and "Known limits" sections of the reference.
 ```
 
@@ -64,6 +65,7 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 13. **Next.js:** تابع‌ها نمی‌توانند از server component به client component منتقل شوند. اسکیمای دارای تابع را در فایلی با `"use client"` قرار دهید. اسکیمای بدون تابع JSON ساده است و می‌تواند از سرور بیاید.
 14. **اولین قانون اعتبارسنجی ناموفق برنده است.** قانون‌ها را از عمومی به خاص مرتب کنید.
 15. **فیلدهای خالی که `required` نیستند همه قانون‌های دیگر را رد می‌کنند.**
+16. **اسکیمایی را که کد خودتان ننوشته است** (از API، کاربر یا مدل زبانی) با `validateSchema` بررسی کنید و `allowedOrigins` را تنظیم کنید. بخش «اسکیما از منابع نامطمئن» را ببینید.
 
 ## نصب {#install}
 
@@ -136,6 +138,7 @@ interface FormDataCollectionType {
 | `isLoading` | `boolean` | دکمهٔ ارسال داخلی را غیرفعال می‌کند و روی آن "Submitting..." نشان می‌دهد |
 | `formId` | `string` | شناسه فرم برای هوک‌ها. بر `formData.formId` اولویت دارد |
 | `customProvider` | `React.FC` | Provider خودتان به‌جای `FormProvider` داخلی (پیشرفته) |
+| `allowedOrigins` | `string[]` | از نسخه 1.2.0. ‏`dynamicOptions` فقط می‌تواند از origin خود صفحه و این originها درخواست کند. اگر تنظیم نشود: هر سایتی. اسکیما نمی‌تواند آن را تنظیم کند. درون یک `FormProvider`، آن را روی بیرونی‌ترین `FormProvider` بگذارید |
 
 ### گزینه‌های فرم {#form-options}
 
@@ -342,7 +345,7 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | Prop | پیش‌فرض | توضیحات |
 |------|---------|-------------|
 | `fields` | | فیلدهای فرزند |
-| `as` | `"div"` | تگ یا کامپوننتی که رندر می‌شود، مثلاً `"section"` |
+| `as` | `"div"` | تگ مجاز (بخش content را ببینید) یا کامپوننتی که رندر می‌شود، مثلاً `"section"` |
 | `columns` | `1` | ستون‌های grid خودش |
 | `gap` | `16` | فاصله بر حسب px |
 | `header`, `footer` | ندارد | `ReactNode` پیش و پس از فیلدها |
@@ -387,6 +390,8 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 ```
 
 `content` می‌تواند محاسباتی باشد: `content: ({ values }) => "Total: " + values.qty * 10`. پیش‌فرض `as` برابر `"div"` است.
+
+`as` در `content`، `container`، `group` و `spacer` از میان نام تگ‌ها فقط این‌ها را می‌پذیرد: `div`, `span`, `p`, `section`, `article`, `main`, `header`, `footer`, `aside`, `nav`, `fieldset`, `h1` تا `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `small`, `strong`, `em`, `label`, `figure`, `figcaption`، و `hr` در یک `content` یا `spacer` خالی. هر تگ دیگری به‌صورت `div` رندر می‌شود و در کنسول هشدار ثبت می‌شود. برای عنصر دیگری، مانند لینک، یک کامپوننت React بدهید.
 
 ### spacer {#spacer}
 
@@ -591,6 +596,8 @@ validation: [{ type: "iban" }]
 - بدون `transformResponse`، پاسخ (پس از `resultPath`) باید از قبل به شکل `{ value, label }[]` یا `string[]` باشد.
 - هر درخواست پارامترهای query به نام `page` و `limit` دارد (به‌طور پیش‌فرض `?page=1&limit=10`).
 - درخواست ناموفق (همچنین وضعیت 4xx یا 5xx) یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند و خطا در log ثبت می‌شود. پاسخی که فهرست نباشد هم خطاست.
+- مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`.
+- با prop به نام `allowedOrigins`، درخواست به originی که در فهرست نیست فرستاده نمی‌شود؛ گزینه‌ها خالی می‌مانند و خطا در کنسول ثبت می‌شود.
 - درخواست‌ها در مرورگر انجام می‌شوند، حتی با SSR.
 - گزینه‌هایی که به شبکه نیاز ندارند بهتر است به‌صورت `options` محاسباتی نوشته شوند (ویژگی‌های محاسباتی را ببینید).
 
@@ -1157,6 +1164,26 @@ const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
 
 چیزهایی که به تابع نیاز دارند (قانون‌های `custom`، ویژگی‌های محاسباتی، `transformResponse`، callbackهای رویداد) را می‌توان پیش از رندر در کلاینت اضافه کرد.
 
+### اسکیما از منابع نامطمئن {#schemas-from-untrusted-sources}
+
+اسکیمایی را که از سرور، کاربر یا مدل زبانی می‌آید، پیش از رندر بررسی کنید (از نسخه 1.2.0):
+
+```tsx
+const errors = validateSchema(schema).filter((issue) => issue.severity === "error");
+// [{ severity: "error", path: "fields[2].type", message: "Unknown field type …" }]
+
+if (!errors.length)
+  return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
+```
+
+- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز و endpointهایی را که به بیرون از سایت شما می‌روند پیدا می‌کند.
+- `customTypes` نام نوع فیلدها و قانون‌های اعتبارسنجی خودتان است که در محل بررسی ثبت نشده‌اند.
+- در Node و بدون DOM اجرا می‌شود (باید `react` نصب باشد) و تا وقتی آن را import نکنید، چیزی به باندل اضافه نمی‌کند.
+- فهرست خالی یعنی مشکلی پیدا نشده است، نه اینکه اسکیما امن است.
+- در اسکیما نادیده گرفته می‌شوند: `dangerouslySetInnerHTML`، `is`، `srcDoc`، `formAction` و موارد مشابه، handlerهایی که به‌صورت متن نوشته شده‌اند، ویژگی‌های ناشناخته روی تگ‌های چیدمان، و نام تگ‌ها در `options.theme.components` (آنجا کامپوننت بدهید، یا نام تگ را در `FormThemeProvider` بنویسید).
+- هر گزینهٔ فیلد `radio` این‌ها را می‌گیرد: `value`، `label`، `id`، `title`، `style`، `disabled`، `tabIndex`، `data-*` و `aria-*`؛ بقیه نادیده گرفته می‌شوند.
+- **محافظت نمی‌شود:** فرمی که چیزی می‌پرسد که نباید (فیلد `text` با برچسب «رمز عبور» یک فیلد `password` نیست)، رمز عبوری که یک شرط `visibility` با آن تعیین می‌کند درخواستی فرستاده شود یا نه (`allowedOrigins` را تنظیم کنید)، درخواست به origin خودتان، ریدایرکت از سوی سرور مجاز، `customProvider`ی که خودش درخواست می‌فرستد، `styles` و `className` که صفحه را بپوشانند یا تصویر بارگذاری کنند، الگوهای کند، ویژگی `form` که با آن یک فیلد می‌تواند جزئی از فرم دیگری در صفحه شود و یک دکمه آن را ارسال کند، و ویژگی‌هایی مانند `href` که کامپوننت‌های خودتان بدون بررسی به کار می‌برند. مقدارهای خراب دیگر هنوز ممکن است خطا پرتاب کنند: یک error boundary دور فرم بگذارید.
+
 ### پر کردن و بازنشانی فرم از بیرون {#fill-and-reset-a-form-from-outside}
 
 ```tsx
@@ -1205,4 +1232,4 @@ const Toolbar = () => {
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - تغییرات نسخه‌ها: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
 
-این صفحه react-forminate 1.1.1 را توصیف می‌کند.
+این صفحه react-forminate 1.2.0 را توصیف می‌کند.

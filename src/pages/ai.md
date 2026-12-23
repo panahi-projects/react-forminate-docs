@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate for AI agents
 
-Everything you need to build forms with **react-forminate 1.1.1** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
+Everything you need to build forms with **react-forminate 1.2.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
 
 It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and for people. The same text is available as plain Markdown at [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt), and an index of all pages at [llms.txt](https://react-forminate.netlify.app/llms.txt).
 
@@ -19,7 +19,7 @@ It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and f
 Paste this into your agent before you ask it to build a form:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.1.1).
+You are building forms with the npm package "react-forminate" (React, version 1.2.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -31,6 +31,7 @@ Rules:
 - Import "react-forminate/styles.css" once, unless the project styles the forms
   with its own theme (FormThemeProvider with unstyled: true).
 - In Next.js, a schema that contains functions must live in a "use client" component.
+- If you write a schema as JSON, check it with validateSchema(schema) and fix every issue.
 - Follow the "Rules of thumb" and "Known limits" sections of the reference.
 ```
 
@@ -64,6 +65,7 @@ Read these first. Most mistakes come from one of them.
 13. **Next.js:** functions can't go from a server component to a client component. Put a schema with functions in a `"use client"` file. A schema without functions is plain JSON and may come from the server.
 14. **The first failing validation rule wins.** Order the rules from general to specific.
 15. **Empty fields that are not `required` skip all other rules.**
+16. **Check a schema that your own code didn't write** (from an API, a user or a language model) with `validateSchema`, and set `allowedOrigins`. See "Schemas from untrusted sources".
 
 ## Install
 
@@ -136,6 +138,7 @@ interface FormDataCollectionType {
 | `isLoading` | `boolean` | Disables the built-in submit button and shows "Submitting..." on it |
 | `formId` | `string` | The form's id for the hooks. Wins over `formData.formId` |
 | `customProvider` | `React.FC` | Your own provider in place of the built-in `FormProvider` (advanced) |
+| `allowedOrigins` | `string[]` | Since 1.2.0. `dynamicOptions` may only request the page's own origin and these. Unset: any site. A schema can't set it. Inside a `FormProvider`, set it on the outermost `FormProvider` instead |
 
 ### Form options
 
@@ -342,7 +345,7 @@ A layout box. It has no label of its own.
 | Prop | Default | Description |
 |------|---------|-------------|
 | `fields` | | Child fields |
-| `as` | `"div"` | Tag or component to render, e.g. `"section"` |
+| `as` | `"div"` | Allowed tag (see content) or component to render, e.g. `"section"` |
 | `columns` | `1` | Columns of its own grid |
 | `gap` | `16` | Gap in px |
 | `header`, `footer` | none | `ReactNode` before and after the fields |
@@ -387,6 +390,8 @@ Text or React content between the fields.
 ```
 
 `content` can be computed: `content: ({ values }) => "Total: " + values.qty * 10`. `as` defaults to `"div"`.
+
+As a tag name, `as` on `content`, `container`, `group` and `spacer` accepts only `div`, `span`, `p`, `section`, `article`, `main`, `header`, `footer`, `aside`, `nav`, `fieldset`, `h1` to `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `small`, `strong`, `em`, `label`, `figure`, `figcaption`, and `hr` on an empty `content` or `spacer`. Any other tag renders as a `div`, with a console warning. For another element, such as a link, pass a React component.
 
 ### spacer
 
@@ -591,6 +596,8 @@ validation: [{ type: "iban" }]
 - Without `transformResponse`, the response (after `resultPath`) must already be `{ value, label }[]` or `string[]`.
 - Every request carries `page` and `limit` query parameters (`?page=1&limit=10` by default).
 - A failed request (also a 4xx or 5xx status) is tried once more, then the options are empty and the error is logged. A response that is not a list is an error too.
+- The value of a `password` field is never put into a request, neither in `endpoint` nor in `params`.
+- With the `allowedOrigins` prop, a request to an origin that is not listed is not sent; the options stay empty and the error is logged.
 - Requests are made in the browser, also with SSR.
 - Options that don't need the network are better written as computed `options` (see Computed props).
 
@@ -1157,6 +1164,26 @@ const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
 
 Things that need functions (`custom` rules, computed props, `transformResponse`, event callbacks) can be added on the client before rendering.
 
+### Schemas from untrusted sources
+
+Check a schema from a server, a user or a language model before you render it (since 1.2.0):
+
+```tsx
+const errors = validateSchema(schema).filter((issue) => issue.severity === "error");
+// [{ severity: "error", path: "fields[2].type", message: "Unknown field type …" }]
+
+if (!errors.length)
+  return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
+```
+
+- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, references to missing fields, misspelled properties, tags that are not allowed and endpoints that leave your site.
+- `customTypes` names your own field types and validation rules that are not registered where the check runs.
+- It runs in Node without a DOM (`react` must be installed) and adds nothing to the bundle unless you import it.
+- An empty list means that nothing was found, not that the schema is safe.
+- Ignored in a schema: `dangerouslySetInnerHTML`, `is`, `srcDoc`, `formAction` and its like, handlers written as text, unknown attributes on layout tags, and tag names in `options.theme.components` (use a component there, or a tag name in `FormThemeProvider`).
+- An option of a `radio` field takes `value`, `label`, `id`, `title`, `style`, `disabled`, `tabIndex`, `data-*` and `aria-*`; anything else is ignored.
+- **Not protected:** a form that asks for things it shouldn't (a `text` field labelled "Password" is not a `password` field), a password that a `visibility` condition probes to decide whether a request is made (set `allowedOrigins`), requests to your own origin, redirects by an allowed server, a `customProvider` with its own requests, `styles` and `className` that cover the page or load images, slow patterns, the `form` attribute, which lets a field join and a `button` submit another form of the page, and props such as `href` that your own components use unchecked. Other malformed values can still throw: keep an error boundary around the form.
+
 ### Fill and reset a form from outside
 
 ```tsx
@@ -1205,4 +1232,4 @@ Work around these instead of expecting them to behave otherwise:
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - Changelog: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
 
-This page describes react-forminate 1.1.1.
+This page describes react-forminate 1.2.0.

@@ -28,7 +28,7 @@ The `container` field type allows you to group and arrange other fields in a gri
 
 | Prop                   | Type           | Description                                     | Default     |
 |------------------------|----------------|-------------------------------------------------|-------------|
-| `as`                   | `string \| ComponentType` | HTML element or your own component to use as container | `"div"` |
+| `as`                   | `string \| ComponentType` | An [allowed tag](../form-schema/untrusted-schemas.mdx#allowed-tags) or your own component to use as container | `"div"` |
 | `columns`              | `number`       | Number of columns in the grid                   | `1`         |
 | `gap`                  | `number`       | Gap between grid items in pixels                | `16`        |
 | `fields`               | `array`        | Array of fields to render inside container      | `[]`        |
@@ -78,7 +78,7 @@ const MyFooter = () => <p>Section notes</p>;
 ```
 
 ### Custom Container Component
-Besides an HTML tag, `as` accepts any React component. It receives the fields as `children`, so you can wrap them in your own card, panel or design-system component.
+Besides an HTML tag, `as` accepts any React component. It receives the fields as `children`, so you can wrap them in your own card, panel or design-system component. HTML tags are limited to a [list of layout and text tags](../form-schema/untrusted-schemas.mdx#allowed-tags); use a component for anything else. Other props reach the tag only if they are common HTML attributes, `data-*`, `aria-*` or handler functions; your own component gets all of them.
 
 **Important:** forward the `ref` it receives to a DOM element. React-Forminate uses that ref to know the container has loaded. A component that drops it keeps the form in its loading state.
 ```tsx

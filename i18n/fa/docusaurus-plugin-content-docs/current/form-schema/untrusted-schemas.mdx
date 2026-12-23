@@ -1,0 +1,135 @@
+---
+title: "اسکیما از منابع نامطمئن"
+description: "اسکیمای فرمی را که از API، کاربر یا مدل زبانی می‌آید بررسی و رندر کنید: تابع validateSchema، ویژگی allowedOrigins، تگ‌های مجاز و محدودیت‌ها."
+sidebar_label: "اسکیمای نامطمئن"
+sidebar_position: 4
+---
+
+# اسکیما از منابع نامطمئن
+
+اسکیمای بدون تابع JSON ساده است، پس می‌تواند از بک‌اند، CMS، کاربر یا یک مدل زبانی بیاید. اگر آن را کد خودتان ننوشته است، مثل هر ورودی دیگری با آن رفتار کنید: اول بررسی‌اش کنید و دسترسی‌اش را محدود کنید.
+
+:::warning این یک sandbox نیست
+حتی یک اسکیمای معتبر هم تعیین می‌کند که فرم چه چیزی بپرسد و گزینه‌هایش را از کجا بگیرد. کتابخانه جلوی بدترین موارد را می‌گیرد که در ادامه آمده‌اند، اما نمی‌تواند تشخیص دهد که یک فرم صادقانه است یا نه.
+:::
+
+:::info
+همهٔ موارد این صفحه به **react-forminate 1.2.0** یا بالاتر نیاز دارند.
+:::
+
+## اول بررسی، بعد رندر {#check-then-render}
+
+```tsx
+import { DynamicForm, validateSchema, type FormDataCollectionType } from "react-forminate";
+import { Component, type ReactNode } from "react";
+
+class FormBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  render() {
+    return this.state.failed ? <p>This form can't be shown.</p> : this.props.children;
+  }
+}
+
+const RemoteForm = ({ schema }: { schema: FormDataCollectionType }) => {
+  const errors = validateSchema(schema).filter((issue) => issue.severity === "error");
+
+  if (errors.length > 0) {
+    console.error(errors);
+    return <p>This form can't be shown.</p>;
+  }
+
+  return (
+    <FormBoundary key={schema.formId}>
+      <DynamicForm
+        formData={schema}
+        allowedOrigins={["https://api.example.com"]}
+        onSubmit={(values, isValid) => isValid && send(values)}
+      />
+    </FormBoundary>
+  );
+};
+```
+
+این بررسی همه‌ی اشتباه‌ها را پیدا نمی‌کند و `FormBoundary` بقیه را می‌گیرد. بدون error boundary یک مقدار خراب می‌تواند کل برنامه را خالی کند.
+
+## تابع validateSchema {#validateschema}
+
+`validateSchema(schema, options?)` فهرستی از مشکلات را برمی‌گرداند. هر چیزی به آن بدهید، خطا پرتاب نمی‌کند.
+
+```ts
+interface SchemaIssue {
+  severity: "error" | "warning";
+  path: string;    // e.g. "fields[2].validation[0].pattern"
+  message: string;
+}
+```
+
+| شدت | نمونه‌ها |
+|----------|----------|
+| `error` | نبودن `formId`، `fieldId` یا `type`، ‏`fieldId` تکراری، نوع فیلد یا قانون اعتبارسنجی ناشناخته، `pattern` نامعتبر، `visibility`، `dependsOn` یا `equalTo` که به فیلدی ناموجود اشاره کند، گزینه‌هایی که فهرست نیستند، تگ غیرمجاز در `as`، یک object در جایی که متن نمایش داده می‌شود، نام تگ در `theme.components`، فیلدهایی که خودشان را در بر دارند |
+| `warning` | ویژگی‌ای که به نظر غلط املایی دارد، مانند `requierd`، ‏endpointی در `dynamicOptions` که به بیرون از سایت شما می‌رود، استفاده از فیلد `password` در endpoint، ویژگی‌هایی که نادیده گرفته می‌شوند، مانند `onfocus` یا `formAction` |
+
+- **نوع‌های خودتان.** نوع فیلدها و قانون‌های اعتبارسنجی‌ای را که در محل بررسی ثبت نشده‌اند (مثلاً روی سرور) نام ببرید: `validateSchema(schema, { customTypes: ["rating"] })`.
+- **روی سرور.** به DOM نیاز ندارد، پس در Node ساده هم اجرا می‌شود؛ مثلاً پیش از ذخیره کردن اسکیما. فقط باید `react` آنجا نصب باشد.
+- **حجم باندل.** تا وقتی آن را import نکنید، چیزی به باندل شما اضافه نمی‌کند.
+
+فهرست خالی یعنی مشکلی پیدا نشده است، نه اینکه اسکیما امن است.
+
+## محدود کردن مبدأ گزینه‌ها {#limit-where-options-load-from}
+
+[`dynamicOptions`](../advanced-features/dynamic-options.mdx) می‌تواند مقدار فیلدها را در URL بگذارد. در اسکیمایی که به آن اعتماد ندارید، این یعنی ممکن است نوشته‌های کاربر به هر سایتی فرستاده شود. `allowedOrigins` درخواست‌ها را به origin صفحهٔ خودتان و originهایی که فهرست می‌کنید محدود می‌کند:
+
+```tsx
+<DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />
+```
+
+- منظور از origin، پروتکل و دامنه و پورت است، بدون مسیر. فهرست خالی `[]` فقط origin صفحهٔ خودتان را مجاز می‌کند.
+- درخواست مسدودشده فرستاده نمی‌شود. فیلد گزینه‌ای نخواهد داشت و در کنسول خطا ثبت می‌شود.
+- فقط به‌صورت prop کار می‌کند. نوشتن `allowedOrigins` داخل اسکیما هیچ اثری ندارد.
+- بدون این prop، درخواست‌ها می‌توانند به هر سایتی بروند.
+- **اگر `DynamicForm` شما درون یک `FormProvider` است، `allowedOrigins` را روی بیرونی‌ترین `FormProvider` بگذارید.** در این حالت همین prop روی `DynamicForm` اثری ندارد و کنسول هم این را اعلام می‌کند.
+
+### رمز عبور {#passwords}
+
+مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، چه `allowedOrigins` را تنظیم کرده باشید چه نه.
+
+با این حال اسکیما می‌تواند چیزی دربارهٔ آن بفهمد. مثلاً می‌تواند با `visibility` فیلدی را که گزینه بارگذاری می‌کند فقط وقتی نشان دهد که رمز عبور حرف خاصی دارد؛ آن وقت خودِ درخواست این را لو می‌دهد. `allowedOrigins` جلوی رسیدن این درخواست‌ها به سایت‌های دیگر را هم می‌گیرد، پس هر وقت فرمی از منبع نامطمئن فیلد رمز عبور دارد، آن را تنظیم کنید.
+
+## تگ‌های مجاز {#allowed-tags}
+
+در `container`، `group`، `content` و `spacer`، ‏`as` این تگ‌ها را می‌پذیرد:
+
+`div`, `span`, `p`, `section`, `article`, `main`, `header`, `footer`, `aside`, `nav`, `fieldset`, `h1` تا `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `small`, `strong`, `em`, `label`, `figure`, `figcaption`
+
+`content` و `spacer` تگ `hr` را هم می‌پذیرند، به شرطی که چیزی درون آن نباشد.
+
+هر تگ دیگری، مانند `iframe` یا `a`، به‌صورت `div` رندر می‌شود و در کنسول هشدار ثبت می‌شود. اگر به عنصر دیگری نیاز دارید، یک کامپوننت React بدهید. JSON نمی‌تواند کامپوننت داشته باشد، پس فقط کد خودتان می‌تواند این کار را بکند:
+
+```tsx
+const HelpLink = ({ children }) => <a href="/help">{children}</a>;
+
+{ fieldId: "help", type: "content", as: HelpLink, content: "Need help?" }
+```
+
+این عنصرها، و گزینه‌های فیلد `radio`، فقط ویژگی‌های شناخته‌شده را می‌گیرند. اسکیما نمی‌تواند این‌ها را اضافه کند:
+
+- `dangerouslySetInnerHTML`، `is` و `srcDoc`
+- `formAction`، `formMethod` و دیگر ویژگی‌هایی که نحوهٔ ارسال فرم را تغییر می‌دهند
+- handlerهایی که به‌صورت متن نوشته شده‌اند، مانند `onfocus`. تابع‌ها در کد خودتان کار می‌کنند.
+
+هر گزینهٔ فیلد `radio` علاوه بر `value` و `label` این‌ها را می‌پذیرد: `id`، `title`، `style`، `disabled`، `tabIndex`، `data-*` و `aria-*`.
+
+در `options.theme.components` یک اسکیما فقط کامپوننت‌های React به حساب می‌آیند. برای استفاده از یک custom element مانند `my-input`، آن را در `FormThemeProvider` برنامهٔ خودتان تنظیم کنید.
+
+## چه چیزهایی محافظت نمی‌شوند {#what-is-not-protected}
+
+- **فرم‌های گمراه‌کننده.** یک فرم می‌تواند هر چیزی بپرسد. فیلد `text` با برچسب «رمز عبور» یک فیلد `password` نیست، پس مقدارش ممکن است فرستاده شود.
+- **سرور خودتان.** درخواست به origin صفحهٔ خودتان همیشه مجاز است، با هر مسیر، متد و هدری.
+- **ریدایرکت.** سروری که مجاز کرده‌اید می‌تواند درخواست را به سایت دیگری هدایت کند.
+- **`customProvider` خودتان.** اگر گزینه‌ها را با کد خودش بگیرد، `allowedOrigins` شامل آن نمی‌شود.
+- **استایل‌ها و تصویرها.** `styles` و `className` می‌توانند بخشی از صفحه را بپوشانند. استایل‌ها و مقدار پیش‌فرض فیلد `file` می‌توانند از هر سایتی تصویر بارگذاری کنند.
+- **الگوهای کند.** یک `pattern` معتبر هم ممکن است آن‌قدر کند باشد که مرورگر را قفل کند.
+- **فرم‌های دیگر صفحه.** با ویژگی `form`، یک فیلد می‌تواند جزئی از فرم دیگری در صفحهٔ شما شود و یک دکمه می‌تواند آن فرم را به آدرس خودش ارسال کند. یک `label` هم می‌تواند به کنترلی بیرون از فرم اشاره کند.
+- **کامپوننت‌های خودتان.** کامپوننتی که در `as`، در تم یا با `registerField` به کار می‌برید ممکن است هر prop ای دریافت کند. مقدارهایی مانند `href` را پیش از استفاده بررسی کنید.
+- **مقدارهای خراب دیگر.** خراب بودن `fields`، `options`، الگوها، برچسب‌ها و محتوا دیگر فرم را از کار نمی‌اندازد، اما مقدارهای نادرست دیگر، مانند متن در `styles`، هنوز ممکن است این کار را بکنند. یک error boundary دور فرم بگذارید.

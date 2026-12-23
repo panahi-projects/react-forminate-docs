@@ -162,8 +162,12 @@ interface DynamicFormProps {
   onSubmit?: (values: any, isValid: boolean) => void;
   isLoading?: boolean;                              // دکمهٔ ارسال را غیرفعال می‌کند و "Submitting..." را نشان می‌دهد
   customProvider?: React.FC<FormProviderType>;      // به‌جای Provider پیش‌فرض از Provider خودتان استفاده کنید
+  allowedOrigins?: string[];                        // از نسخه 1.2.0: سایت‌هایی که dynamicOptions علاوه بر سایت خودتان مجاز است از آن‌ها درخواست کند
 }
 ```
+
+#### allowedOrigins {#allowedorigins}
+درخواست‌های `dynamicOptions` را به origin صفحهٔ خودتان و originهایی که فهرست می‌کنید محدود می‌کند. وقتی اسکیما از جایی می‌آید که به آن اعتماد ندارید، آن را تنظیم کنید. [اسکیمای نامطمئن](./untrusted-schemas.mdx) را ببینید.
 
 #### isLoading {#isloading}
 از آن برای جلوگیری از ارسال دوباره هنگام اجرای درخواست استفاده کنید:

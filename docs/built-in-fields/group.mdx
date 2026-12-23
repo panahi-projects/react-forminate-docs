@@ -29,7 +29,7 @@ The `group` field type allows you to logically organize related fields together 
 |------------------|--------------------------|---------------------------------------------------------------|---------------|
 | `type`           | `"group"`                | Must be `"group"` to identify field type                      | **required**  |
 | `fieldId`        | `string`                 | Unique identifier for the group                               | **required**  |
-| `as`             | `string`                 | HTML element to use as container (`"fieldset"` or valid tag)  | `"fieldset"`  |
+| `as`             | `string`                 | HTML element to use as container, one of the [allowed tags](../form-schema/untrusted-schemas.mdx#allowed-tags) | `"fieldset"`  |
 | `label`          | `string` \| `ReactNode`  | Label or legend for the group                                 | **required**  |
 | `fields`         | `array`                  | Array of fields to render inside the group                    | **required**  |
 | `className`      | `string`                 | CSS classes for the group container                           | `""`          |

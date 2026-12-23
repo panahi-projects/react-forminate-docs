@@ -43,6 +43,8 @@ const theme: FormTheme = {
 Define your components and the theme **outside** the component that renders the form. A component that is created again on every render loses its focus.
 :::
 
+In `FormThemeProvider` you can also name a custom element, such as `"my-input"`. Since **1.2.0** a tag name in the `options.theme` of a schema is ignored, because a schema may come from somewhere you don't trust. There, use a component.
+
 ### Components With Other Props
 
 Some components report a new value instead of an event. Wrap them and call `onChange` with the shape of a native event. This is the checkbox of shadcn/ui (Radix):
