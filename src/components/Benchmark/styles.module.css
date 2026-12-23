@@ -1,0 +1,161 @@
+/* The Persian build mirrors left and right, so only logical properties here. */
+.chart {
+  --chart-surface: #ffffff;
+  --chart-ink: #191919;
+  --chart-ink-2: #5a5a5a;
+  --chart-line: #c2c2c2;
+  --chart-forminate: #3d7a00;
+  --chart-rhf: #e0457b;
+  --chart-formik: #257de0;
+  /* Room after the longest bar for its value. */
+  --value-room: 7.5rem;
+
+  margin: 1.75rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--navbar-line);
+  border-radius: 12px;
+  background: var(--chart-surface);
+  color: var(--chart-ink);
+  font-weight: 400;
+}
+
+html[data-theme="dark"] .chart {
+  --chart-surface: #1b1b1d;
+  --chart-ink: #efefef;
+  --chart-ink-2: #a8a8a8;
+  --chart-line: #4a4a4a;
+  --chart-forminate: #5fae12;
+  --chart-rhf: #e85a8c;
+  --chart-formik: #4c8df0;
+}
+
+.title,
+.subtitle {
+  display: block;
+}
+
+.title {
+  font-size: 1.05rem;
+}
+
+.subtitle,
+.note {
+  color: var(--chart-ink-2);
+  font-size: 0.875rem;
+}
+
+.group {
+  margin-block-start: 1rem;
+}
+
+.groupTitle {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.chart .bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chart .row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.plot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  border-inline-start: 1px solid var(--chart-line);
+}
+
+.bar {
+  flex: none;
+  width: calc((100% - var(--value-room)) * var(--share));
+  height: 1.125rem;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+.forminate {
+  background: var(--chart-forminate);
+}
+
+.rhf {
+  background: var(--chart-rhf);
+}
+
+.formik {
+  background: var(--chart-formik);
+}
+
+.value {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.note {
+  margin-block-start: 1rem;
+}
+
+.note p {
+  margin: 0;
+}
+
+@media (max-width: 576px) {
+  .chart {
+    padding: 1rem;
+  }
+
+  .chart .row {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: 0.5rem;
+  }
+}
+
+/* Colours are dropped in Windows high contrast mode; keep the bars. */
+@media (forced-colors: active) {
+  .bar {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+.imageRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(15rem, 1fr);
+  gap: 1rem;
+  overflow-x: auto;
+  margin-block: 1.25rem;
+}
+
+.imageRow p {
+  margin: 0;
+}
+
+.imageRow img {
+  display: block;
+  border: 1px solid var(--navbar-line);
+  border-radius: 10px;
+}
+
+.imageRow em {
+  display: block;
+  margin-block-start: 0.35rem;
+  font-size: 0.875rem;
+  font-style: normal;
+}
+
+@media (min-width: 577px) {
+  .imageRow.imageRow {
+    grid-auto-columns: minmax(11.5rem, 1fr);
+  }
+}

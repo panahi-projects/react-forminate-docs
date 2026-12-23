@@ -1,0 +1,357 @@
+---
+slug: react-hook-form-vs-formik-vs-react-forminate
+title: کدام کتابخانه فرم React مناسب شماست؟
+description: "React Hook Form، Formik یا React-Forminate؟ همان ۸ فرم را با هر سه ساختم و حجم کد، دانلود، زمان بارگذاری و سرعت تایپ را سنجیدم. هر کدام کجا به کار می‌آید؟"
+date: 2026-12-23
+authors: [panahsa]
+tags: [reactforminate, reacthookform, formik, reactforms, perfoptimization, dx]
+image: ./cover.png
+---
+import { BarChart, ImageRow } from "@site/src/components/Benchmark"
+import { Code23 } from "@site/src/components/Codes"
+
+![تعداد خط کد برای همان ۸ فرم: React-Forminate با 541 خط، Formik با 642 خط و React Hook Form با 683 خط](./cover.png)
+
+## مقدمه {#introduction}
+
+React Hook Form (یا RHF)، Formik یا React-Forminate؟ برای اینکه جواب این سؤال عدد باشد نه سلیقه، هشت فرم یکسان را با هر سه کتابخانه ساختم و حجم کد، حجم دانلود و سرعت آن‌ها را اندازه گرفتم.
+
+هیچ کتابخانه‌ای در همه چیز برنده نشد. در بعضی پروژه‌ها RHF یا Formik انتخاب بهتری است. اما اگر فرم‌های شما پویا هستند، اگر سرور تعیین می‌کند چه فیلدهایی نمایش داده شوند، یا اگر فقط نمی‌خواهید زیاد کد بنویسید، **React-Forminate می‌تواند بهترین انتخاب باشد**. در این مطلب دلیلش را می‌بینید و همین‌طور جاهایی را که دو کتابخانه دیگر جلوترند.
+
+{/* truncate */}
+
+**خلاصه نتایج:**
+
+- **کد:** React-Forminate به ۱۶٪ خط کمتر از Formik و ۲۱٪ خط کمتر از RHF نیاز داشت.
+- **دانلود:** حدود ۲۲ کیلوبایت، در برابر ۲۶ کیلوبایت برای Formik + Yup و ۳۹ کیلوبایت برای RHF + zod.
+- **زمان بارگذاری:** هم‌سطح با Formik، و هم‌سطح با RHF یا جلوتر از آن.
+- **تایپ در فرم ۲۰۰ فیلدی:** RHF از همه سریع‌تر است. React-Forminate ‏۱٫۴ برابر کندتر از RHF و حدود ۴ برابر سریع‌تر از Formik است.
+- **فرم‌های کوچک:** هر سه آن‌قدر سریع جواب می‌دهند که کاربر تفاوتی حس نمی‌کند.
+
+## چه چیزی را اندازه گرفتم {#what-i-measured}
+
+هشت فرم این‌ها هستند: ورود، ثبت‌نام، تماس، ارسال کالا، پروفایل، درخواست شغل با فیلدهای شرطی، انتخاب کشور و شهر، و یک فرم بزرگ که با کد تولید می‌شود و ۵۰ یا ۲۰۰ فیلد دارد. هر فرم در هر سه کتابخانه همان فیلدها، همان قواعد و همان پیام‌های خطا را دارد. RHF با zod اعتبارسنجی می‌کند، Formik با Yup و React-Forminate با قواعد داخلی خودش.
+
+این فرم درخواست شغل است، بعد از ارسال با فیلدهای خالی:
+
+<ImageRow>
+
+![فرم درخواست شغل با React-Forminate: گزینه Employed انتخاب شده، دو فیلد اضافه دیده می‌شود و سه فیلد اجباری خطا دارند](./job-application-forminate.webp) *React-Forminate، استایل پیش‌فرض*
+
+![همان فرم با React Hook Form، با همان فیلدها و همان سه خطا](./job-application-rhf.webp) *React Hook Form، یک استایل کوچک مشترک*
+
+![همان فرم با Formik، با همان فیلدها و همان سه خطا](./job-application-formik.webp) *Formik، همان استایل مشترک*
+
+</ImageRow>
+
+من نگه‌دارنده React-Forminate هستم و همه فرم‌ها را خودم نوشته‌ام، پس فقط به حرف من اکتفا نکنید. [فرم‌ها، اسکریپت‌ها و گزارش کامل](https://github.com/panahi-projects/react-forminate/tree/main/benchmark) در دسترس همه است.
+
+## کد کمتر {#less-code}
+
+<BarChart
+  title="تعداد خط کد در هر ۸ فرم"
+  subtitle="بدون خط خالی و کامنت. کوتاه‌تر بهتر است."
+  unit="خط"
+  groups={[{ bars: [["forminate", 541], ["formik", 642], ["rhf", 683]] }]}
+/>
+
+React-Forminate در هفت فرم از هشت فرم کوتاه‌ترین کد را داشت:
+
+| فرم                    | React-Forminate | Formik + Yup | RHF + zod |
+| ---------------------- | --------------: | -----------: | --------: |
+| ورود                   |          **36** |           47 |        53 |
+| ثبت‌نام                |          **70** |           75 |        98 |
+| تماس                   |          **57** |           67 |        72 |
+| ارسال کالا             |         **104** |          119 |       126 |
+| پروفایل                |          **84** |          111 |       112 |
+| درخواست شغل            |          **84** |          106 |       104 |
+| کشور و شهر             |              73 |       **70** |    **70** |
+| بزرگ، ۵۰ یا ۲۰۰ فیلد   |          **33** |           47 |        48 |
+
+فرم کشور و شهر استثناست و ۳ خط بیشتر شد. وقتی آن را می‌نوشتم، React-Forminate برای پاک کردن شهر بعد از تغییر کشور به یک راه‌حل کمکی کوچک نیاز داشت. از نسخه 1.1.0 خود کتابخانه این کار را انجام می‌دهد، ولی من عدد اندازه‌گیری‌شده را تغییر نداده‌ام.
+
+اگر [مقایسه قبلی من](/blog/less-code-more-power-why-react-forminate) را خوانده باشید، شاید «حدود ۴۳٪ کد کمتر» یادتان باشد. آن عدد از یک فرم ثبت‌نام آمده بود که استایلش داخل JSX نوشته شده بود. هشت فرم با markup ساده و یکسان معیار منصفانه‌تری است، پس لطفاً از این به بعد همان ۱۶ تا ۲۱٪ را ملاک بگیرید.
+
+### این خط‌ها کجا خرج می‌شوند {#where-the-lines-go}
+
+یک فیلد از فرم درخواست شغل را در نظر بگیرید: «Company name» که اجباری است و فقط به کسانی نشان داده می‌شود که شاغل‌اند. هر کتابخانه برای این فیلد به این بخش‌ها نیاز دارد:
+
+**React Hook Form + zod**
+
+```tsx
+// In the zod schema
+companyName: z.string().min(1, "Company name is required").optional(),
+
+// In the options of useForm
+shouldUnregister: true,
+defaultValues: { companyName: "" },
+
+// In the component
+const employmentStatus = useWatch({ control, name: "employmentStatus" });
+
+// In the JSX
+{employmentStatus === "employed" && (
+  <div className="field">
+    <label htmlFor="companyName">Company name</label>
+    <input id="companyName" {...register("companyName")} />
+    <Alert message={errors.companyName?.message} />
+  </div>
+)}
+```
+
+**Formik + Yup**
+
+```tsx
+// In the Yup schema
+companyName: Yup.string().when("employmentStatus", {
+  is: "employed",
+  then: (schema) => schema.required("Company name is required"),
+}),
+
+// In initialValues
+companyName: "",
+
+// In the JSX
+{values.employmentStatus === "employed" && (
+  <div className="field">
+    <label htmlFor="companyName">Company name</label>
+    <Field id="companyName" name="companyName" />
+    <ErrorMessage name="companyName" component={Alert} />
+  </div>
+)}
+```
+
+**React-Forminate**
+
+```tsx
+{
+  fieldId: "companyName",
+  type: "text",
+  label: "Company name",
+  required: true,
+  requiredMessage: "Company name is required",
+  visibility: {
+    dependsOn: "employmentStatus",
+    condition: "equals",
+    value: "employed",
+  },
+},
+```
+
+برای یک فیلد، تعداد خط‌ها به هم نزدیک است. تفاوت در جای کد است. در RHF، کد این فیلد در چهار جا پخش می‌شود. در Formik سه جاست و شرط را هم باید دو بار بنویسید. در React-Forminate همه چیز فیلد داخل یک شیء است.
+
+بقیه صرفه‌جویی از کدی می‌آید که اصلاً نمی‌نویسید: کامپوننت `Alert`، مقادیر اولیه، و markup مربوط به برچسب، ورودی و خطا. این هم کل فرم که روی نسخه 1.1.1 اجرا می‌شود. گزینه «Employed» یا «Student» را انتخاب کنید تا فیلدهای اضافه را ببینید:
+
+<Code23
+    description="The job application form of the benchmark in React-Forminate, with fields that appear depending on the employment status."
+    keywords={["react-forminate", "conditional-fields", "react-forms", "form-benchmark"]}
+    features={["Conditional fields", "Required messages", "URL validation"]}
+/>
+
+## کم‌حجم‌ترین دانلود {#the-smallest-download}
+
+<BarChart
+  title="حجم JavaScript و CSS فرم درخواست شغل"
+  subtitle="کیلوبایت بعد از gzip، جدا از خود React. کوتاه‌تر بهتر است."
+  unit="کیلوبایت"
+  digits={1}
+  groups={[{ bars: [["forminate", 22.3], ["formik", 26.0], ["rhf", 39.5]] }]}
+>
+
+عدد RHF شامل zod و resolver آن است و عدد Formik شامل Yup. نسخه React-Forminate اینجا 1.1.1 است.
+
+</BarChart>
+
+فرم‌های دیگر هم همین وضعیت را دارند: ۲۲٫۱ تا ۲۲٫۷ کیلوبایت برای React-Forminate، ۲۵٫۷ تا ۲۶٫۲ کیلوبایت برای Formik و ۳۹٫۱ تا ۳۹٫۶ کیلوبایت برای RHF.
+
+این ۲۲ کیلوبایت فقط state فرم و اعتبارسنجی نیست. برچسب‌ها، پیام‌های خطا همراه با ویژگی‌های ARIA، استایل پیش‌فرض، [فیلدهای شرطی](/docs/advanced-features/conditional-fields)، [گزینه‌های پویا از API](/docs/advanced-features/dynamic-options)، [چیدمان Grid](/docs/advanced-features/grid-layout) و [اسکلتون بارگذاری](/docs/advanced-features/skeleton-loading) هم داخل آن است. در RHF و Formik این بخش‌ها را خودتان می‌نویسید.
+
+دو نکته را در نظر داشته باشید. هر صفحه حدود ۸۱ کیلوبایت هم برای React و کد آزمایش دانلود می‌کند، پس تفاوت در کل صفحه کمتر از چیزی است که نمودار نشان می‌دهد. همچنین RHF به zod وابسته نیست و با قواعد داخلی خودش حجم کمتری خواهد داشت. من آن حالت را اندازه نگرفته‌ام.
+
+## زمان بارگذاری {#load-time}
+
+<BarChart
+  title="زمان تا وقتی که فرم قابل استفاده شود"
+  subtitle="شبکه کند (تأخیر ۱۵۰ میلی‌ثانیه، ۱٫۶ مگابیت بر ثانیه) و پردازنده ۴ برابر کندتر. کوتاه‌تر بهتر است."
+  unit="میلی‌ثانیه"
+  groups={[
+    { title: "فرم درخواست شغل", bars: [["forminate", 1075], ["formik", 1098], ["rhf", 1171]] },
+    { title: "۲۰۰ فیلد", bars: [["forminate", 1129], ["formik", 1152], ["rhf", 1247]] },
+  ]}
+/>
+
+هر فرم را در سه حالت بارگذاری کردم: با سرعت کامل، با پردازنده کندتر، و با پردازنده کندتر روی شبکه کند. با حساب هر دو اندازه فرم بزرگ، این می‌شود ۲۷ مقایسه.
+
+فقط وقتی یک تفاوت را واقعی حساب می‌کنم که میانه‌ها بیش از ۱۰٪ فاصله داشته باشند و نیمه میانی اجراها با هم هم‌پوشانی نداشته باشد. با این معیار، React-Forminate در هر ۲۷ مورد هم‌سطح Formik بود. از RHF در ۸ مورد جلوتر بود، از جمله در فرم ۲۰۰ فیلدی در هر سه حالت، و در ۱۹ مورد دیگر هم‌سطح.
+
+پس بهای کد کوتاه‌تر، بارگذاری کندتر نیست.
+
+## تایپ {#typing}
+
+اینجا RHF برنده است:
+
+<BarChart
+  title="زمان پردازش هر کلید"
+  subtitle="پردازنده ۴ برابر کندتر. کوتاه‌تر بهتر است."
+  unit="میلی‌ثانیه"
+  digits={1}
+  groups={[
+    { title: "فرم درخواست شغل", bars: [["rhf", 3.4], ["forminate", 5.8], ["formik", 8.6]] },
+    { title: "۲۰۰ فیلد", bars: [["rhf", 11.1], ["forminate", 15.8], ["formik", 61.6]] },
+  ]}
+>
+
+نمایشگری که ۶۰ بار در ثانیه به‌روز می‌شود، هر ۱۶٫۷ میلی‌ثانیه یک فریم تازه نشان می‌دهد.
+
+</BarChart>
+
+دلیلش رفتار هر کتابخانه با فشردن کلید است:
+
+- **RHF** مقدار را در خود input مرورگر نگه می‌دارد، پس تا پیش از اولین ارسال، هنگام تایپ React به‌روزرسانی نمی‌شود.
+- **React-Forminate** با هر کلید یک بار React را به‌روز می‌کند، آن هم فقط برای فیلدی که در آن تایپ می‌کنید.
+- **Formik** با هر کلید دو بار به‌روز می‌شود و هر بار کل فرم را رندر می‌کند.
+
+در این بنچمارک از `<Field>` معمولی Formik استفاده شده است. Formik کامپوننت `<FastField>` را هم دارد که برای کم کردن رندرهای دوباره در فرم‌های بزرگ ساخته شده. من آن را اندازه نگرفته‌ام، پس زمان‌های تایپ Formik را مربوط به حالت پیش‌فرض بدانید.
+
+در هفت فرم کوچک، کندترین نتیجه هم ۱۰٫۸ میلی‌ثانیه بود، پس هیچ‌کس متوجه نمی‌شود کدام کتابخانه را انتخاب کرده‌اید. در فرم ۲۰۰ فیلدی اما مهم است. Formik برای هر کلید ۶۱٫۶ میلی‌ثانیه وقت گرفت که باعث افتادن فریم می‌شود، در حالی که React-Forminate ‏۱۵٫۸ میلی‌ثانیه لازم داشت. با سرعت کامل پردازنده فاصله کمتر است: ۹٫۵ میلی‌ثانیه در برابر ۱۹٫۱ برای Formik و ۸٫۲ برای RHF.
+
+## پر کردن، ارسال و حافظه {#filling-submitting-and-memory}
+
+بقیه نتایج فرم ۲۰۰ فیلدی را در این جدول می‌بینید. بهترین عدد هر ردیف پررنگ است:
+
+| ۲۰۰ فیلد                                       | React-Forminate |         RHF |       Formik |
+| ---------------------------------------------- | --------------: | ----------: | -----------: |
+| پر کردن همه فیلدها (زمان main thread)، ثانیه    |             5.5 |     **3.9** |         10.0 |
+| ارسال خالی تا نمایش همه خطاها، میلی‌ثانیه       |            27.2 |    **17.5** |         31.6 |
+| حافظه، بیشتر از صفحه خالی، کیلوبایت             |           2,311 |       2,695 |    **1,766** |
+
+- **پر کردن فرم:** React-Forminate حدود نصف زمان Formik را لازم داشت. RHF در همه فرم‌ها کمترین میانه را داشت. در این فرم اجراهای RHF و React-Forminate هم‌پوشانی دارند، ولی در هفت فرم از هشت فرم دیگر برتری RHF روشن است.
+- **ارسال خالی:** در فرم‌های بزرگ RHF از همه سریع‌تر است. در فرم‌های کوچک هر سه بین حدود ۶ تا ۱۲ میلی‌ثانیه زمان می‌برند.
+- **حافظه:** در فرم‌های بزرگ Formik از همه سبک‌تر است. در فرم‌های کوچک با React-Forminate هم‌سطح است و RHF بیشترین حافظه را مصرف می‌کند.
+
+## محدودیت این اعداد {#the-limits-of-these-numbers}
+
+- همه چیز روی یک دستگاه (Intel i7-12650H) و در Chrome 158 بدون رابط گرافیکی (headless) اجرا شد. اعداد، میانه ۵ یا ۱۰ اجرا هستند. نتیجه شما فرق خواهد کرد، پس به نسبت‌ها بیشتر از میلی‌ثانیه‌ها اعتماد کنید.
+- زمان‌ها را روی شاخه 1.1.0 از React-Forminate و کمی قبل از انتشارش گرفتم (کامیت `33a2f29`). نسخه فعلی npm ‏1.1.1 است که ۴۴ باگ در آن رفع شده. حجم‌های دانلود بالا مربوط به 1.1.1 است که حدود ۱٫۴ کیلوبایت بزرگ‌تر از نسخه زمان‌گیری‌شده است. این حجم‌ها را جداگانه اندازه گرفتم، بنابراین در گزارش عمومی حجم‌های کوچک‌ترِ نسخه زمان‌گیری‌شده آمده است. زمان‌ها را دوباره اندازه نگرفته‌ام.
+- نسخه بقیه: RHF 7.93.0 با zod 4.6.7، ‏Formik 2.4.9 با Yup 1.7.1 و React 19.3.1.
+- React با نسخه profiling اجرا شد که از نسخه معمولی کندتر است. این نسخه به کتابخانه‌هایی که زیاد رندر می‌کنند بیشتر فشار می‌آورد، پس فاصله‌ها در تایپ و پر کردن فرم ممکن است در محیط عملیاتی کمتر باشد.
+- زمان‌بندی اعتبارسنجی هر کتابخانه روی پیش‌فرض خودش ماند. شاید کس دیگری هر کدام از این فرم‌ها را کوتاه‌تر یا سریع‌تر بنویسد.
+
+## فرم‌هایی که از سرور می‌آیند {#forms-that-come-from-your-server}
+
+یکی از دلایل انتخاب React-Forminate چیزی است که بنچمارک آن را اندازه نگرفته: فرم، داده است. اسکیمای بدون تابع همان JSON ساده است و API شما می‌تواند آن را بفرستد. به این ترتیب پنل مدیریت، CMS یا پایگاه داده می‌تواند فیلدی اضافه کند یا قاعده‌ای را تغییر دهد، بدون اینکه لازم باشد فرانت‌اند را دوباره منتشر کنید.
+
+این پاسخ سرور است:
+
+```json title="GET /api/forms/feedback"
+{
+  "formId": "feedback",
+  "fields": [
+    {
+      "fieldId": "topic",
+      "type": "select",
+      "label": "Topic",
+      "required": true,
+      "dynamicOptions": { "endpoint": "/api/topics", "fetchOnInit": true }
+    },
+    {
+      "fieldId": "orderNumber",
+      "type": "text",
+      "label": "Order number",
+      "required": true,
+      "validation": [
+        { "pattern": "^[0-9]{6}$", "message": "An order number has 6 digits" }
+      ],
+      "visibility": {
+        "dependsOn": "topic",
+        "condition": "equals",
+        "value": "order"
+      }
+    }
+  ]
+}
+```
+
+و این همه کدی است که آن را نمایش می‌دهد:
+
+```tsx title="FeedbackForm.tsx"
+import { useEffect, useState } from "react";
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+import "react-forminate/styles.css";
+
+export function FeedbackForm() {
+  const [schema, setSchema] = useState<FormDataCollectionType>();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/forms/feedback")
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.json();
+      })
+      .then(setSchema)
+      .catch(() => setFailed(true));
+  }, []);
+
+  if (failed) return <p>The form could not be loaded.</p>;
+  if (!schema) return <p>Loading the form…</p>;
+
+  return (
+    <DynamicForm
+      formData={schema}
+      onSubmit={(values, isValid) => {
+        if (isValid) console.log("Form Data:", values);
+      }}
+    />
+  );
+}
+```
+
+این کار با RHF و Formik هم شدنی است، اما بخشی که JSON را به ورودی، قاعده و شرط تبدیل می‌کند باید خودتان بنویسید و نگه دارید.
+
+JSON نمی‌تواند تابع داشته باشد و مرز کار همین‌جاست:
+
+| از سرور می‌آید                                                                | در کد شما می‌ماند                                       |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------- |
+| فیلدها، برچسب‌ها، گزینه‌های ثابت، چیدمان                                      | `onSubmit` و توابع رویداد                               |
+| قواعد داخلی: اجباری، طول، بازه، `pattern`، `email`، `equalTo` و موارد دیگر     | قواعد `custom`                                          |
+| شرط‌های `visibility`                                                          | propهای محاسباتی، مثل برچسب یا گزینه‌ای که تابع می‌سازد |
+| `dynamicOptions`: ‏endpoint، `params`، `dependsOn`، `resultPath`               | `transformResponse`                                     |
+| نام نوع فیلد سفارشی                                                           | کامپوننت آن فیلد که با `registerField` ثبت می‌شود       |
+
+دو هشدار: اسکیما را فقط از منبعی بگیرید که به آن اعتماد دارید، چون اسکیما می‌تواند از راه `dynamicOptions` چیزی را که کاربر تایپ می‌کند به هر نشانی‌ای بفرستد. مقادیر ارسال‌شده را هم روی سرور دوباره بررسی کنید، با هر کتابخانه‌ای که کار می‌کنید. React-Forminate مقدار فیلدهای پنهان را هم ارسال می‌کند، مثل شماره سفارشی که پیش از تغییر موضوع تایپ شده؛ پس سرور شما باید آن‌ها را نادیده بگیرد.
+
+## کدام را انتخاب کنید؟ {#which-one-should-you-choose}
+
+**React Hook Form می‌تواند بهترین انتخاب باشد اگر:**
+
+- فرم‌های خیلی بزرگ دارید و هر میلی‌ثانیه تایپ برایتان مهم است؛
+- می‌خواهید کنترل کامل markup دست خودتان باشد، مثلاً با دیزاین‌سیستم خودتان؛
+- کاربر ردیف اضافه و حذف می‌کند، مثل ردیف‌های یک فاکتور: RHF برای این کار `useFieldArray` دارد (و Formik هم `FieldArray`) و React-Forminate فیلد آماده‌ای برای آن ندارد؛
+- می‌خواهید نوع‌های TypeScript از اسکیمای zod ساخته شوند، یا کتابخانه‌ای بالغ با جامعه کاربری بزرگ می‌خواهید.
+
+**Formik می‌تواند بهترین انتخاب باشد اگر:**
+
+- برنامه شما همین حالا از آن استفاده می‌کند و مشکلی ندارد؛
+- تیم شما دوست دارد کل state فرم را یک‌جا ببیند و فرم‌هایتان کوچک یا متوسط است؛
+- در فرم‌های بزرگ، مصرف حافظه برایتان مهم‌تر از سرعت تایپ است.
+
+**React-Forminate می‌تواند بهترین انتخاب باشد اگر:**
+
+- **فرم‌های پویا دارید.** فیلدها بر اساس جواب‌های دیگر ظاهر می‌شوند، تغییر می‌کنند یا گزینه‌هایشان را بارگذاری می‌کنند. فرم درخواست شغل یک نمونه است: ۸۴ خط در برابر ۱۰۴ و ۱۰۶ خط. البته همیشه کوتاه‌تر نیست: فرم کشور و شهر ۳ خط بیشتر شد.
+- **سرور فیلدها را تولید می‌کند.** اسکیما به‌صورت JSON می‌رسد و `DynamicForm` آن را رندر می‌کند.
+- **نمی‌خواهید زیاد کد بنویسید.** شما فیلدها را توصیف می‌کنید و برچسب، خطا، اعتبارسنجی و چیدمان همراهشان می‌آید.
+
+این را هم در نظر بگیرید که React-Forminate کتابخانه جوانی است، با یک نگه‌دارنده و جامعه کاربری کوچک. برای پروژه‌ای که باید سال‌ها عمر کند، این هم معیار مهمی است.
+
+## جمع‌بندی {#conclusion}
+
+اگر دغدغه اصلی شما سرعت تایپ در فرم‌های خیلی بزرگ است، React Hook Form را انتخاب کنید. اگر Formik در برنامه شما کارش را خوب انجام می‌دهد، دلیلی برای جایگزین کردنش نیست. اما وقتی فرم پویا لازم دارید، می‌خواهید سرور فیلدها را تولید کند یا نمی‌خواهید زیاد کد بنویسید، React-Forminate می‌تواند بهترین انتخاب باشد: ۱۶ تا ۲۱٪ کد کمتر، کم‌حجم‌ترین دانلود میان این سه، و زمان بارگذاری‌ای به خوبی بقیه.
+
+ساده‌ترین راه برای تصمیم گرفتن این است که یک فرم کوچک با آن بسازید:
+
+```bash
+npm install react-forminate
+```
+
+از [راهنمای نصب](/docs/getting-started/installation) و [استفاده پایه](/docs/getting-started/basic-usage) شروع کنید. اگر هم می‌خواهید اعداد من را بررسی کنید، [بنچمارک](https://github.com/panahi-projects/react-forminate/tree/main/benchmark) در دسترس شماست.

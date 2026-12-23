@@ -6,6 +6,10 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Blog
+
+- **New post, "Which React Form Library Should You Use?"**, in English and Persian: React-Forminate, React Hook Form and Formik compared with the library's benchmark, when each one fits, and how to render a form that your server sends as JSON. Its bar charts (`src/components/Benchmark`) are plain HTML and work without JavaScript.
+
 ### Search engines and AI agents
 
 - **Changed URLs:** the field pages moved from `/docs/built-in-Fields/…` to `/docs/built-in-fields/…` (also under `/fa`). Netlify already redirected the old address to the new one, while the page and the sitemap still named the old one. Old links keep working on Netlify.
