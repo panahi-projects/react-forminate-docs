@@ -32,6 +32,7 @@ jobs:
           DOCS_URL: https://panahi-projects.github.io
           DOCS_BASE_URL: /react-forminate-docs/
           DOCS_NOINDEX: "true"
+          DOCS_GOOGLE_VERIFICATION: 1C-EPW4GaB6Ize-hPrK-IHECFkeCFx-hPPhrqXuD1Ic
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build
