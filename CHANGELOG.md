@@ -6,6 +6,13 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### New landing page
+
+- **Live editor:** change the schema of a sign-up form and the form next to it follows. It has its own syntax theme, keeps the last working form while the code has a mistake, says what is wrong, and shows what `onSubmit` receives.
+- **Animated background:** the parts of a form (inputs, checkboxes, radios, braces) drift and link up. It stops off screen and in hidden tabs, and doesn't move for visitors who prefer reduced motion.
+- New layout in both themes and both languages, with the install command to copy. The browser tab says what the library does instead of "Hello from React-Forminate".
+- **Fixed:** the GitHub icon in the navbar was tiny on the published site. The CSS minifier had reordered two rules.
+
 ### react-forminate 1.1.1
 
 The pages and the AI page, in English and Persian, describe **1.1.1**, and the live demos run it.

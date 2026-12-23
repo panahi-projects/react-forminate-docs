@@ -203,8 +203,9 @@ html[data-theme="dark"] {
   flex-shrink: 0;
 }
 
-/* GitHub as an icon button; the mobile menu keeps the word. */
-.navbar__items .navbar-github {
+/* GitHub as an icon button; the mobile menu keeps the word. The extra class
+   has to beat the padding above: the minifier reorders equal rules. */
+.navbar__items .navbar__link.navbar-github {
   display: inline-flex;
   align-items: center;
   min-height: 2.25rem;
@@ -220,8 +221,9 @@ html[data-theme="dark"] {
 
 .navbar__items .navbar-github::before {
   content: "";
-  width: 1.3rem;
-  height: 1.3rem;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .5C5.6.5.5 5.6.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.6 18.4.5 12 .5z'/%3E%3C/svg%3E")
     center / contain no-repeat;
@@ -239,28 +241,30 @@ html[data-theme="dark"] {
 
 /* ---------- Home page colors ---------- */
 .page-home {
-  --hero-bg: #f6f9f8;
+  --hero-bg: #f7faf9;
   --hero-fg: #0f172a;
   --hero-muted: #475569;
   --hero-line: rgba(15, 23, 42, 0.12);
+  --hero-glow-a: rgba(133, 232, 28, 0.2);
+  --hero-glow-b: rgba(34, 211, 238, 0.2);
+  --hero-title: linear-gradient(95deg, #3d7a00, #087d96);
   --on-brand: #ffffff;
 }
 
 html[data-theme="dark"] .page-home {
-  --hero-bg: #0a0f1d;
+  --hero-bg: #080d19;
   --hero-fg: #ffffff;
-  --hero-muted: rgba(255, 255, 255, 0.72);
+  --hero-muted: #a9b6ca;
   --hero-line: rgba(255, 255, 255, 0.12);
+  --hero-glow-a: rgba(133, 232, 28, 0.14);
+  --hero-glow-b: rgba(34, 211, 238, 0.15);
+  --hero-title: linear-gradient(95deg, #85e81c, #22d3ee);
   --on-brand: #0a0f1d;
-}
-
-.page-home .text-primary {
-  color: var(--ifm-color-primary);
 }
 
 /* ---------- Live demos ----------
    The demo widget is dark in both themes, like a code editor. */
-html[data-theme="dark"] :is(input, select, textarea),
+html[data-theme="dark"] :is(input, select, textarea):not(.page-home *),
 .rf-demo :is(input, select, textarea) {
   color: #bcbcbc !important;
   background-color: #1a1a1a !important;
@@ -289,7 +293,7 @@ html[data-theme="dark"] :is(input, select, textarea),
   background: #2d2d2d;
 }
 
-html[data-theme="dark"] form label > span,
+html[data-theme="dark"] form label > span:not(.page-home *),
 .rf-demo form label > span {
   color: #dadada !important;
 }
@@ -323,7 +327,7 @@ code,
   border: 1px solid #d70000 !important;
 }
 
-form label > span {
+form label > span:not(.page-home *) {
   color: #dadada !important;
 }
 

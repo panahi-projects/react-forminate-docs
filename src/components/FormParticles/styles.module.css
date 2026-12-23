@@ -1,0 +1,13 @@
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Quieter behind the headline, so that it stays easy to read. */
+  mask-image: radial-gradient(
+    ellipse 46rem 24rem at 50% 19rem,
+    rgba(0, 0, 0, 0.16) 35%,
+    #000 100%
+  );
+}

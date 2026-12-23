@@ -1,0 +1,455 @@
+/* The editor is dark in both themes; the preview follows the site's theme.
+   Only logical properties: the window stays left to right on the Persian site,
+   and the build mirrors every left and right. */
+.window {
+  --pane: #ffffff;
+  --pane-line: #e2e8f0;
+  --pane-fg: #0f172a;
+  --pane-muted: #526077;
+  --control: #ffffff;
+  --control-line: #b6c2d2;
+  --invalid: #c81e3a;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--hero-line);
+  border-radius: 16px;
+  box-shadow: 0 30px 70px -25px rgba(3, 10, 25, 0.55);
+  text-align: start;
+}
+
+.window pre {
+  text-align: start;
+}
+
+html[data-theme="dark"] .window {
+  --pane: #101829;
+  --pane-line: #223049;
+  --pane-fg: #eef3fb;
+  --pane-muted: #9fb0c9;
+  --control: #0b1220;
+  --control-line: #40516e;
+  --invalid: #ff8095;
+}
+
+.editorPane,
+.previewPane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 35rem;
+}
+
+.editorPane {
+  background: #0b1220;
+  color: #d7e1f0;
+}
+
+.previewPane {
+  position: relative;
+  background: var(--pane);
+  color: var(--pane-fg);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.9rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid #1d2940;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.previewPane .bar {
+  border-color: var(--pane-line);
+}
+
+.hint {
+  padding: 0.1rem 0.5rem;
+  border-radius: 5px;
+  background: rgba(133, 232, 28, 0.14);
+  color: #a6e65b;
+  font-size: 0.75rem;
+}
+
+.reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #a9b8d0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reset:hover:not(:disabled) {
+  background: #1a2539;
+  color: #ffffff;
+}
+
+.reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4fb80a;
+}
+
+/* ---------- Editor ---------- */
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: #33425e transparent;
+}
+
+/* Both layers share one cell, so they always scroll and grow together. */
+.code {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  counter-reset: line;
+}
+
+.code > * {
+  grid-area: 1 / 1;
+}
+
+.code .highlight,
+.code .textarea {
+  margin: 0;
+  padding-block: 0.9rem;
+  padding-inline: 3.4rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.code .highlight {
+  overflow: visible;
+  color: #d7e1f0;
+  pointer-events: none;
+}
+
+.line {
+  position: relative;
+  min-height: 1.6em;
+}
+
+.code .line::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  inset-inline-end: calc(100% + 1.1rem);
+  color: #566783;
+}
+
+.code .textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  outline: none;
+  color: transparent;
+  caret-color: #ffffff;
+}
+
+.textarea::selection {
+  background: rgba(103, 212, 241, 0.28);
+}
+
+.editorPane:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(133, 232, 28, 0.55);
+}
+
+.usage {
+  flex: none;
+  margin: 0;
+  padding: 0.8rem 1.25rem;
+  overflow-x: auto;
+  border-top: 1px solid #1d2940;
+  border-radius: 0;
+  background: #0e172a;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ---------- Preview: the classes of the form's theme ---------- */
+.preview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1.6rem 1.75rem;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--pane-fg);
+}
+
+.required {
+  margin-inline-start: 0.2rem;
+  color: var(--invalid);
+}
+
+.input {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--pane-fg);
+  font: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input::placeholder {
+  color: var(--pane-muted);
+}
+
+.input:focus-visible {
+  border-color: var(--ifm-color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 25%, transparent);
+}
+
+.inputError {
+  border-color: var(--invalid);
+}
+
+.description {
+  font-size: 0.8rem;
+  color: var(--pane-muted);
+}
+
+.error,
+.errorPlaceholder {
+  min-height: 1.5rem;
+  padding-top: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.3rem;
+}
+
+.error {
+  color: var(--invalid);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.option {
+  display: flex;
+  flex: 1 1 7rem;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--control);
+  font-size: 0.95rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option:has(input:checked) {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 10%, var(--control));
+}
+
+.option:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 25%, transparent);
+}
+
+.optionInput {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--ifm-color-primary);
+}
+
+.submit {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ifm-color-primary);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit:hover {
+  filter: brightness(1.08);
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--pane-fg);
+  outline-offset: 2px;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.result {
+  margin-top: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.result p {
+  margin: 0 0 0.4rem;
+  color: var(--pane-muted);
+}
+
+.result pre {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--pane-line);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--pane-fg);
+  font-size: 0.8rem;
+}
+
+.problem {
+  flex: none;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--invalid);
+  background: color-mix(in srgb, var(--invalid) 12%, var(--pane));
+  color: var(--invalid);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .window {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorPane {
+    height: 26rem;
+  }
+
+  .previewPane {
+    height: auto;
+    min-height: 28rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .preview {
+    padding: 1.25rem;
+  }
+
+  /* Smaller text makes iOS zoom in when the field gets the focus. */
+  .input {
+    font-size: 1rem;
+  }
+}
+
+/* Not in the example, but visitors can add them. */
+.group {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid var(--pane-line);
+  border-radius: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0.3rem 0.2rem 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 18%, var(--control));
+  font-size: 0.85rem;
+}
+
+.iconButton {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.placeholder {
+  color: var(--pane-muted);
+}
+
+.dropdown {
+  margin-top: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--control);
+}
+
+.dropdownOption {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dropdownOption:hover,
+.dropdownOption[data-focused],
+.dropdownOption[aria-selected="true"] {
+  background: color-mix(in srgb, var(--ifm-color-primary) 14%, var(--control));
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}

@@ -1,4 +1,3 @@
-import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
 import { translate } from "@docusaurus/Translate";
 import type { ReactNode } from "react";
@@ -10,11 +9,13 @@ function HomepageHeader() {
 }
 
 export default function Home(): ReactNode {
-  const { siteConfig } = useDocusaurusContext();
   return (
     <div className="page-home">
       <Layout
-        title={`Hello from ${siteConfig.title}`}
+        title={translate({
+          id: "home.metaTitle",
+          message: "Build React forms from a JSON schema",
+        })}
         description={translate({
           id: "home.metaDescription",
           message:
