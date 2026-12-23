@@ -94,6 +94,11 @@ const config: Config = {
         content:
           "React-Forminate is a comprehensive React form library with built-in validation, dynamic fields, and customizable components for building complex forms with ease.",
       },
+      // Google Search Console ownership, for both hosts. Removing it unverifies them.
+      {
+        name: "google-site-verification",
+        content: "CmkA8ipFKOZAT6bHyGAmanDE2A_xinbdNwS9aLFf4-I",
+      },
       { property: "og:type", content: "website" },
       { property: "og:image:alt", content: "React-Forminate Logo" },
       { name: "twitter:card", content: "summary_large_image" },
