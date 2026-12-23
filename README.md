@@ -55,7 +55,7 @@ react-forminate-docs
 │  │  ├─ query-params.md
 │  │  ├─ skeleton-loading.md
 │  │  └─ _category_.json
-│  ├─ built-in-Fields
+│  ├─ built-in-fields
 │  │  ├─ checkbox-field.mdx
 │  │  ├─ custom-field.mdx
 │  │  ├─ datepicker-field.mdx
@@ -144,8 +144,7 @@ react-forminate-docs
 │  │  └─ custom.css
 │  ├─ pages
 │  │  ├─ index.module.css
-│  │  ├─ index.tsx
-│  │  └─ markdown-page.md
+│  │  └─ index.tsx
 │  └─ theme
 │     ├─ Footer
 │     │  ├─ Copyright

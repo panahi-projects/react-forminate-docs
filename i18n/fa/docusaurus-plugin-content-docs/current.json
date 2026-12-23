@@ -8,7 +8,7 @@
     "description": "The label for category Introduction in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Introduction.link.generated-index.description": {
-    "message": "نمای کلی react-forminate",
+    "message": "React Forminate چیست، چه مزیت‌هایی نسبت به کتابخانه‌های دیگر فرم در React دارد و چه زمانی مناسب پروژهٔ شماست.",
     "description": "The generated-index page description for category Introduction in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Getting Started": {
@@ -24,7 +24,7 @@
     "description": "The label for category Form Schema in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Form Schema.link.generated-index.description": {
-    "message": "معماری مبتنی بر JSON را با مفاهیم اصلی و مثال‌های عملی بیاموزید: تعریف فرم به‌صورت داده، با فیلدهای پویا، منطق شرطی و اعتبارسنجی آنی.",
+    "message": "فرم در React-Forminate چگونه به‌صورت داده توصیف می‌شود: ساختار اسکیما و گزینه‌ها، ویژگی‌های مشترک فیلدها و قوانین اعتبارسنجی.",
     "description": "The generated-index page description for category Form Schema in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Built-in Fields": {
@@ -32,7 +32,7 @@
     "description": "The label for category Built-in Fields in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Built-in Fields.link.generated-index.description": {
-    "message": "فیلدهای آمادهٔ React-Forminate، از ورودی‌های ساده تا شبکه‌های داده، با مثال و نکته.",
+    "message": "همهٔ انواع فیلد آمادهٔ React-Forminate، از ورودی متن، لیست انتخابی و بارگذاری فایل تا کانتینر و شبکهٔ متصل به API، همراه با مثال.",
     "description": "The generated-index page description for category Built-in Fields in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.GridView": {
@@ -40,7 +40,7 @@
     "description": "The label for category GridView in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.GridView.link.generated-index.description": {
-    "message": "استفاده از فیلد GridView برای ساخت چیدمان‌های ساختاریافته با سطر و ستون در فرم.",
+    "message": "با فیلد GridView کاربر یک آیتم را از شبکه‌ای صفحه‌بندی‌شده از کارت‌ها با تصویر، عنوان و قیمت انتخاب می‌کند که از API می‌آید.",
     "description": "The generated-index page description for category GridView in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Advanced Features": {
@@ -56,7 +56,7 @@
     "description": "The label for category Customization in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Customization.link.generated-index.description": {
-    "message": "فرم‌های React-Forminate را استایل دهید و کامپوننت‌های داخلی را با کامپوننت‌های خودتان جایگزین کنید.",
+    "message": "فرم‌های React-Forminate را با تم استایل دهید، کامپوننت‌های داخلی را جایگزین کنید و فیلدهای تازهٔ هماهنگ با آن بسازید.",
     "description": "The generated-index page description for category Customization in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.TypeScript Support": {
@@ -64,7 +64,7 @@
     "description": "The label for category TypeScript Support in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.TypeScript Support.link.generated-index.description": {
-    "message": "اسکیمای فرم‌ها را تایپ کنید و اینترفیس‌های React-Forminate را گسترش دهید.",
+    "message": "اسکیمای فرم، فیلدها، گزینه‌های محاسبه‌شده و تم را با نوع‌های TypeScript که React-Forminate صادر می‌کند تایپ کنید.",
     "description": "The generated-index page description for category TypeScript Support in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Deployment": {
@@ -72,7 +72,7 @@
     "description": "The label for category Deployment in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Deployment.link.generated-index.description": {
-    "message": "استفاده از React-Forminate در پروژه‌های Next.js و Vite + React.",
+    "message": "استفاده از React-Forminate در پروژهٔ Next.js: استایل‌ها، کامپوننت‌های کلاینت و اسکیمای فرمی که از سرور شما می‌آید.",
     "description": "The generated-index page description for category Deployment in sidebar tutorialSidebar"
   }
 }

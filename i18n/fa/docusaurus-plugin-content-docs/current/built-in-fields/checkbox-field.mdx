@@ -1,0 +1,231 @@
+---
+title: "فیلد چک‌باکس و گروه چک‌باکس"
+description: "افزودن یک چک‌باکس یا گروه چک‌باکس به اسکیمای فرم React: پذیرش قوانین، مقدار بولی واقعی، چیدمان، استایل و حداقل تعداد انتخاب."
+sidebar_label: "چک‌باکس"
+sidebar_position: 5
+---
+
+# چک‌باکس
+
+## کامپوننت چک‌باکس {#checkbox-component}
+
+فیلدهای چک‌باکس به کاربر امکان می‌دهند چند گزینه را از یک مجموعه انتخاب کند (گروه چک‌باکس) یا یک انتخاب دوحالته را روشن و خاموش کند (چک‌باکس تکی). این فیلدها برای انتخاب‌های غیرانحصاری و تأیید موافقت‌نامه‌ها بسیار مناسب‌اند.
+
+### ویژگی‌های اصلی {#core-properties}
+
+```tsx
+interface CheckboxFieldType extends BaseField {
+  type: "checkbox";
+  options?: Array<string | { value: string | number, label: string | number }>;
+  layout?: "inline" | "column"; // Display direction
+  itemsClassName?: string;      // CSS classes per checkbox
+  itemsStyles?: CSSProperties;  // Inline styles per checkbox
+  
+  // For single checkbox mode:
+  singlePositiveAnswerValue?: string | boolean; // Value when checked (default: "true")
+  singleNegativeAnswerValue?: string | boolean; // Value when unchecked (default: "")
+}
+```
+
+### استفادهٔ پایه {#basic-usage}
+
+#### گروه چک‌باکس {#checkbox-group}
+```tsx
+function CheckboxGroupExample() {
+  const schema = {
+    formId: "checkbox-group",
+    fields: [{
+      fieldId: "interests",
+      type: "checkbox",
+      label: "Your Interests",
+      options: ["Sports", "Music", "Technology", "Travel"],
+      required: true,
+      layout: "inline"
+    }]
+  };
+  return <DynamicForm formData={schema} />;
+}
+```
+
+#### جفت‌های برچسب/مقدار {#labelvalue-pairs}
+```tsx
+{
+  fieldId: "languages",
+  type: "checkbox",
+  label: "Languages",
+  required: true,
+  requiredMessage: "An item must be selected",
+  options: [
+    {
+      value: "persian",
+      label: "Persian",
+    },
+    {
+      value: "english",
+      label: "English",
+    },
+    {
+      value: "germany",
+      label: "Germany",
+    },
+    {
+      value: "spanish",
+      label: "Spanish",
+    },
+    {
+      value: "arabic",
+      label: "Arabic",
+    },
+    {
+      value: "chinese",
+      label: "Chinese",
+    },
+  ],
+  _defaultValue: ["persian"]
+}
+```
+
+#### چک‌باکس تکی (موافقت‌نامه) {#single-checkbox-agreement}
+```tsx
+{
+  fieldId: "acceptTerms",
+  type: "checkbox",
+  label: "Terms Agreement",
+  description: "I accept the terms and conditions",
+  required: true,
+  singlePositiveAnswerValue: "accepted", // Custom checked value
+  singleNegativeAnswerValue: "declined"  // Custom unchecked value
+}
+```
+
+#### چک‌باکس تکی با مقدار بولی واقعی {#single-checkbox-with-real-booleans}
+به‌طور پیش‌فرض، چک‌باکس علامت‌خورده متن `"true"` را ذخیره می‌کند. از نسخهٔ **1.1.0** می‌توانید مقدار بولی ذخیره کنید:
+```tsx
+{
+  fieldId: "newsletter",
+  type: "checkbox",
+  description: "Send me the newsletter",
+  singlePositiveAnswerValue: true,
+  singleNegativeAnswerValue: false
+}
+```
+چک‌باکسی که `required` است باید **علامت خورده باشد**؛ مقدار حالت بدون علامت پاسخ به حساب نمی‌آید.
+
+### گزینه‌های چیدمان {#layout-options}
+
+#### گروه چک‌باکس در یک خط {#inline-checkbox-group}
+```tsx
+{
+  fieldId: "notifications",
+  type: "checkbox",
+  layout: "inline",
+  options: ["Email", "SMS", "Push"]
+}
+```
+
+#### چیدمان ستونی (پیش‌فرض) {#column-layout-default}
+```tsx
+{
+  fieldId: "skills",
+  type: "checkbox",
+  layout: "column",
+  options: ["JavaScript", "React", "Node.js", "TypeScript"]
+}
+```
+
+### نمونه‌های استایل‌دهی {#styling-examples}
+
+#### استایل‌دهی با کلاس CSS {#css-class-styling}
+```tsx
+{
+  fieldId: "preferences",
+  type: "checkbox",
+  options: ["Dark Mode", "Notifications", "Newsletter"],
+  className: "p-4 border rounded-lg bg-gray-50",
+  itemsClassName: "p-2 hover:bg-gray-100 rounded",
+  labelClassName: "font-medium text-lg mb-2"
+}
+```
+
+#### استایل‌های درون‌خطی سفارشی {#custom-inline-styles}
+```tsx
+{
+  fieldId: "features",
+  type: "checkbox",
+  options: ["Advanced", "Beta", "Experimental"],
+  containerStyles: { 
+    backgroundColor: "#f8f9fa",
+    padding: "1rem"
+  },
+  itemsStyles: {
+    marginRight: "2rem",
+    color: "#333",
+    fontSize: "0.9rem"
+  }
+}
+```
+
+### امکانات پیشرفته {#advanced-features}
+
+#### گزینه‌های پویا {#dynamic-options}
+```tsx
+{
+  fieldId: "permissions",
+  type: "checkbox",
+  options: {
+    fn: ({ values }) => 
+      values.userType === "admin" 
+        ? ["Manage Users", "Edit Content", "View Reports"]
+        : ["View Content"],
+    dependsOn: ["userType"]
+  }
+}
+```
+وقتی گزینه‌ها تغییر می‌کنند، موارد انتخاب‌شده‌ای که دیگر ارائه نمی‌شوند از مقدار حذف می‌شوند.
+
+#### نمونه‌های اعتبارسنجی {#validation-examples}
+```tsx
+{
+  fieldId: "selections",
+  type: "checkbox",
+  options: ["A", "B", "C"],
+  validation: [{
+    minItems: 2,
+    message: "Select at least 2 options"
+  }]
+}
+```
+
+#### چک‌باکس شرطی {#conditional-checkbox}
+```tsx
+{
+  fieldId: "parentalConsent",
+  type: "checkbox",
+  visibility: {
+    dependsOn: ["age"],
+    fn: ({ values }) => values.age < 21
+  },
+  description: "Parental consent required for users under 21"
+}
+```
+
+### مدیریت رویدادها {#event-handling}
+
+#### پیگیری تغییرات {#change-tracking}
+```tsx
+{
+  fieldId: "preferences",
+  type: "checkbox",
+  options: ["Dark Mode", "Notifications"],
+  events: {
+    onCustomChange: (e) => {
+      // write the code you want to run on the field change event
+    },
+  }
+}
+```
+
+### نکته‌های کارایی {#performance-tips}
+1. تعداد گزینه‌ها را محدود کنید - گروه‌های چک‌باکس با ۲ تا ۱۰ گزینه بهترین عملکرد را دارند
+2. فهرست‌های بلند را مجازی‌سازی کنید - برای بیش از ۱۰ گزینه، فهرست مجازی‌شده را در نظر بگیرید
+3. گزینه‌ها را memoize کنید - در گزینه‌های پویا، آرایه را memoize کنید تا از رندرهای دوباره جلوگیری شود

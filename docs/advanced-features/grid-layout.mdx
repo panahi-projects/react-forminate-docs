@@ -1,4 +1,7 @@
 ---
+title: "Grid Layout for Multi-Column Forms"
+description: "Lay out React form fields on a 12-column grid or with flexbox from the schema: column spans, offsets and flex options, without extra CSS."
+sidebar_label: "Grid Layout"
 sidebar_position: 7
 ---
 import { Code20 } from "@site/src/components/Codes"
@@ -139,4 +142,4 @@ Halves are `6`, thirds are `4`, quarters are `3`. A row is full when the spans (
 `layoutConfig` is plain CSS, so it can't change per screen size. For a responsive form, set `gridColumn` from your own breakpoint hook, or keep `layoutType: "block"` on small screens.
 
 3. **Groups and containers**<br />
-A [Container](../built-in-Fields/container.mdx) has its own `columns` option for the fields inside it. The form layout only places the top-level fields.
+A [Container](../built-in-fields/container.mdx) has its own `columns` option for the fields inside it. The form layout only places the top-level fields.

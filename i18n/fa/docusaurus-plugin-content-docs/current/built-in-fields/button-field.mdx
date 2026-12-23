@@ -1,0 +1,136 @@
+---
+title: "فیلد دکمه: ارسال، بازنشانی و اکشن"
+description: "یک دکمه داخل اسکیمای فرم React بگذارید تا فرم را با اعتبارسنجی ارسال کند، آن را بازنشانی کند یا با مقادیر فعلی فرم یک اکشن سفارشی اجرا کند."
+sidebar_label: "دکمه"
+sidebar_position: 12
+---
+import { Code19 } from "@site/src/components/Codes"
+
+# دکمه
+
+## کامپوننت فیلد دکمه {#button-field-component}
+
+فیلد Button یک دکمه را **درون** اسکیمای فرم شما قرار می‌دهد. این دکمه می‌تواند فرم را (همراه با اعتبارسنجی) ارسال کند، آن را بازنشانی کند یا هر اقدام دلخواهی را اجرا کند و `onClick` آن مقدارهای فعلی فرم را دریافت می‌کند. این ساده‌ترین راه برای جایگزین کردن دکمهٔ ارسال پیش‌فرض یا افزودن یک اقدام دوم در کنار آن است.
+
+### ویژگی‌های اصلی {#core-properties}
+
+```tsx
+interface ButtonFieldType extends BaseField {
+  type: "button";
+  text: string;                                   // Button caption
+  buttonType?: "button" | "submit" | "reset";     // Default: "button"
+  onClick: (
+    event: React.MouseEvent<HTMLButtonElement>,
+    formValues: Record<string, any>,              // Current values of the form
+    isValid?: boolean                             // Only for buttonType: "submit"
+  ) => void;
+  disabled?: boolean | Function;                  // Static or functional
+  variant?: "primary" | "secondary" | "tertiary" | "link";
+  size?: "small" | "medium" | "large";
+  loading?: boolean;                              // Spinner; also disables the button
+  icon?: React.ReactNode;
+  iconPosition?: "left" | "right";                // Default: "left"
+  iconSize?: number;                              // In px
+  iconColor?: string;
+  iconBackgroundColor?: string;
+  className?: string;
+  styles?: React.CSSProperties;
+  disableDefaultStyling?: boolean;                // Render a plain <button>
+}
+```
+
+### انواع دکمه {#button-types}
+
+| `buttonType` | آنچه با کلیک رخ می‌دهد |
+|--------------|-----------------------|
+| `"button"`   | `onClick(event, formValues)` را فراخوانی می‌کند. کار دیگری انجام نمی‌شود. |
+| `"submit"`   | کل فرم را اعتبارسنجی می‌کند، `onClick(event, formValues, isValid)` را فراخوانی می‌کند و سپس فرم ارسال می‌شود؛ بنابراین `onSubmit` فرم هم اجرا می‌شود. |
+| `"reset"`    | مقدارها، خطاها و وضعیت لمس‌شدن را به وضعیت اولیهٔ اسکیما برمی‌گرداند و سپس `onClick(event, formValues)` را فراخوانی می‌کند. |
+
+### استفادهٔ پایه {#basic-usage}
+
+```tsx
+{
+  fieldId: "save",
+  type: "button",
+  text: "Save",
+  buttonType: "submit",
+  onClick: (event, values, isValid) => {
+    if (isValid) {
+      console.log("Saving", values);
+    }
+  }
+}
+```
+
+<Code19
+    description="فیلد دکمهٔ React-Forminate که به‌عنوان دکمه‌های ارسال و بازنشانی درون اسکیمای فرم استفاده شده و دکمهٔ ارسال پیش‌فرض آن پنهان است."
+    features={[
+      "دکمهٔ ارسال درون اسکیما",
+      "دکمهٔ بازنشانی",
+      "دسترسی به مقدارهای فرم در onClick",
+      "نتیجهٔ اعتبارسنجی در onClick",
+      "دکمهٔ ارسال پیش‌فرض پنهان"
+    ]}
+    keywords={[
+      "react form button",
+      "react-forminate button field",
+      "form reset button",
+      "custom submit button",
+      "dynamic form actions"
+    ]}
+/>
+
+### پنهان کردن دکمهٔ ارسال پیش‌فرض {#hiding-the-default-submit-button}
+وقتی دکمهٔ ارسال خودتان را اضافه می‌کنید، دکمهٔ داخلی را با [گزینه‌های](../form-schema/global-options.mdx#submit) فرم پنهان کنید:
+```tsx
+const schema = {
+  formId: "newsletter",
+  options: {
+    submit: { visible: false }
+  },
+  fields: [ /* ...your fields and buttons */ ]
+};
+```
+
+### دکمهٔ بازنشانی {#reset-button}
+```tsx
+{
+  fieldId: "clear",
+  type: "button",
+  text: "Clear form",
+  buttonType: "reset"
+}
+```
+
+### اقدام سفارشی {#custom-action}
+```tsx
+{
+  fieldId: "preview",
+  type: "button",
+  text: "Preview",
+  onClick: (event, values) => openPreviewModal(values)
+}
+```
+
+### قرار دادن دکمه‌ها کنار هم {#placing-buttons-side-by-side}
+برای قرار دادن دکمه‌ها در یک ردیف، آن‌ها را با [چیدمان گرید](../advanced-features/grid-layout.mdx) ترکیب کنید:
+```tsx
+options: { layout: { layoutType: "grid" } },
+fields: [
+  // ...fields
+  { fieldId: "save", type: "button", text: "Save", buttonType: "submit", gridColumn: 6, onClick: () => {} },
+  { fieldId: "clear", type: "button", text: "Clear", buttonType: "reset", gridColumn: 6, onClick: () => {} }
+]
+```
+
+### نکته‌ها {#tips}
+
+1. **`onClick` را فراموش نکنید**<br />
+`onClick` از نظر نوع (type) الزامی است، حتی برای دکمه‌های بازنشانی. اگر به آن نیاز ندارید، یک تابع خالی بدهید.
+
+2. **یک مسیر ارسال**<br />
+دکمه‌ای با `buttonType: "submit"` رویداد `onSubmit` فرم را هم اجرا می‌کند. منطق ارسال را فقط در یکی از این دو بنویسید، نه هر دو.
+
+3. **دسترس‌پذیری**<br />
+از `text` گویا استفاده کنید («ذخیرهٔ نمایه» بهتر از «تأیید» است). دکمه یک عنصر واقعی `<button>` است، بنابراین صفحه‌کلید و صفحه‌خوان‌ها بدون تنظیم اضافه کار می‌کنند.

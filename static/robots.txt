@@ -1,2 +1,5 @@
 User-agent: *
 Disallow:
+
+Sitemap: https://react-forminate.netlify.app/sitemap.xml
+Sitemap: https://react-forminate.netlify.app/fa/sitemap.xml

@@ -1,0 +1,53 @@
+---
+description: "همهٔ انواع فیلد داخلی React-Forminate در یک نگاه، از متن، انتخابی و فایل تا گروه، کانتینر و GridView، با کاربرد و ویژگی‌های کلیدی هر کدام."
+sidebar_position: 1
+---
+
+# انواع فیلدهای داخلی
+
+React-Forminate مجموعه‌ای غنی از کامپوننت‌های فیلد آماده دارد که بیشتر سناریوهای فرم را پوشش می‌دهند. می‌توانید این فیلدها را بدون هیچ پیکربندی اضافه‌ای مستقیماً در اسکیمای فرم خود به کار ببرید.
+
+## خلاصهٔ انواع فیلد {#field-type-summary}
+
+| نوع فیلد | توضیحات | نمونهٔ کاربرد | ویژگی‌های اصلی |
+|------------------|-------------|------------------|----------------|
+| **Text**         | ورودی متنی تک‌خطی | نام، ایمیل، جستجو | `type: "text"`, `placeholder`, `maxLength` |
+| **Email**        | ورودی ایمیل بهینه‌شده همراه با اعتبارسنجی | فرم ورود، فرم تماس | `type: "email"`, `autoComplete: "email"` |
+| **Date**         | انتخاب‌گر تاریخ با پشتیبانی از بازه | تاریخ تولد، وقت ملاقات | `type: "date"`, `minDate`, `maxDate` |
+| **Select**       | منوی کشویی تک‌انتخابی | انتخاب کشور، دسته‌بندی‌ها | `type: "select"`, `options`, `dynamicOptions` |
+| **MultiSelect**  | منوی کشویی قابل جستجو با چند مقدار | مهارت‌ها، برچسب‌ها | `type: "multiSelect"`, `options`, `showClearAll` |
+| **Radio**        | گروه دکمه‌های رادیویی | گزینه‌های تک‌انتخابی | `type: "radio"`, `options`, `layout: "horizontal"` |
+| **Checkbox**     | گروه چک‌باکس | گزینه‌های چندانتخابی | `type: "checkbox"`, `options`, `minItems` |
+| **Textarea**     | ورودی متنی چندخطی | نظرها، توضیحات | `type: "textarea"`, `rows`, `cols` |
+| **File**         | بارگذاری فایل همراه با پیش‌نمایش | اسناد، تصاویر | `type: "file"`, `accept`, `multiple` |
+| **Group**        | گروه‌بندی منطقی فیلدها | بخش نشانی | `type: "group"`, `fields[]`, `legend` |
+| **Container**    | ظرف چیدمان بصری | جداکنندهٔ بخش‌ها | `type: "container"`, `className` |
+| **GridView**     | نمایش داده به‌صورت جدولی | فهرست محصولات | `type: "gridview"`, `columns`, `data` |
+| **Spacer**       | فضای خالی عمودی/افقی | چیدمان فرم | `type: "spacer"`, `height`, `width` |
+| **Button**       | دکمهٔ ارسال، بازنشانی یا اقدام دلخواه | اقدام‌های اضافی، ارسال سفارشی | `type: "button"`, `text`, `buttonType`, `onClick` |
+| **Content**      | هر JSX دلخواه درون فرم | متن قوانین، راهنمایی‌ها، خلاصه‌ها | `type: "content"`, `content`, `as` |
+
+## امکانات مشترک همهٔ فیلدها {#key-features-across-all-fields}
+
+1. **ویژگی‌های یکسان**  
+   همهٔ فیلدها از این موارد پشتیبانی می‌کنند:
+   - اعتبارسنجی (`required`, `pattern`, `custom`)
+   - منطق شرطی (`visibility`, `disabled`)
+   - استایل‌دهی (`className`, `classNames`, [تم‌ها](../customization/custom-themes-styling.mdx))
+
+2. **امکانات ویژهٔ هر نوع**  
+   ```ts
+   // Select field example
+   {
+     type: "select",
+     options: [
+       { label: "Option 1", value: "opt1" },
+       { label: "Option 2", value: "opt2" }
+     ],
+     placeholder: "Choose one"
+   }
+   ```
+3. **دسترس‌پذیری داخلی**
+    - برچسب‌های ARIA خودکار
+    - پیمایش با صفحه‌کلید
+    - مدیریت فوکوس

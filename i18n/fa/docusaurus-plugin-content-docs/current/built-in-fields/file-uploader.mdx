@@ -1,0 +1,224 @@
+---
+title: "فیلد بارگذاری فایل"
+description: "انتخاب فایل در فرم React: نوع‌های مجاز، چند فایل هم‌زمان، محدودیت حجم، قالب‌های ذخیره مثل File و blob URL و base64، و اعتبارسنجی."
+sidebar_label: "فایل"
+sidebar_position: 7
+---
+
+# فایل
+
+## کامپوننت بارگذاری فایل {#file-upload-component}
+
+فیلد بارگذاری فایل مدیریت کامل فایل را فراهم می‌کند و از پردازش سمت کاربر، بارگذاری روی سرور و قالب‌های ذخیره‌سازی گوناگون پشتیبانی می‌کند.
+
+## همهٔ گزینه‌های پیکربندی {#complete-configuration-options}
+
+### گزینه‌های انتخاب فایل {#file-selection-options}
+| ویژگی | نوع | توضیحات | مثال |
+|----------|------|-------------|---------|
+| `accept` | `string\|string[]` | نوع‌ها یا پسوندهای مجاز فایل | `"image/*"` یا `[".pdf", ".docx"]` |
+| `multiple` | `boolean` | امکان انتخاب چند فایل | `true` |
+| `maxSizeMB` | `number` | بیشینهٔ حجم فایل بر حسب مگابایت | `5` (برای محدودیت 5MB) |
+| `minFiles` | `number` | کمینهٔ تعداد فایل الزامی | `2` (دست‌کم ۲ فایل الزامی است) |
+
+### گزینه‌های رفتار بارگذاری {#upload-behavior-options}
+| ویژگی | نوع | توضیحات | مثال |
+|----------|------|-------------|---------|
+| `uploadUrl` | `string` | نشانی (endpoint) برای بارگذاری خودکار | `"/api/upload"` |
+| `uploadMethod` | `"POST"\|"PUT"\|"PATCH"` | متد HTTP برای بارگذاری | `"POST"` |
+| `uploadHeaders` | `Record<string, string>` | هدرهای سفارشی برای بارگذاری | `{ "Authorization": "Bearer {{token}}" }` |
+| `presignedUrlFn` | `string` | تابع تولید نشانی‌های از پیش امضاشده | `"generatePresignedUrl"` |
+
+### گزینه‌های مدیریت فایل {#file-handling-options}
+| ویژگی | نوع | توضیحات | مثال |
+|----------|------|-------------|---------|
+| `storageFormat` | `string` | شیوهٔ ذخیرهٔ دادهٔ فایل | `"blobUrl"` (برای پیش‌نمایش) |
+| `preview` | `boolean` | فهرست فایل‌های انتخاب‌شده با دکمهٔ حذف | `true` (پیش‌فرض) |
+| `onUpload` | `(files, fieldId) => void` | پس از انتخاب فایل‌ها، با مقدارها همان‌طور که ذخیره شده‌اند | |
+| `onRemove` | `(file, fieldId) => void` | پس از حذف یک فایل | |
+| `onError` | `(error, file) => void` | وقتی فایلی قابل خواندن نیست | |
+| `renameFile` | `boolean` | پاک‌سازی خودکار نام فایل‌ها | `true` |
+| `fileTypes` | `string[]` | جایگزینی برای `accept` با اعتبارسنجی سخت‌گیرانه‌تر | `["image/jpeg", "image/png"]` |
+| `storeLocally` | `boolean` | نگه داشتن فایل در حافظه پیش از بارگذاری | `false` |
+
+## نمونهٔ کامل {#complete-example}
+
+```jsx
+function CompleteFileUploadExample() {
+  const schema = {
+    formId: "document-upload",
+    fields: [{
+      fieldId: "projectFiles",
+      type: "file",
+      label: "Project Documents",
+      description: "Upload all related project files",
+      
+      // Selection options
+      multiple: true,
+      accept: [".pdf", ".docx", ".xlsx"],
+      maxSizeMB: 10,
+      minFiles: 1,
+      
+      // Upload configuration
+      uploadUrl: "/api/project/{{projectId}}/upload",
+      uploadMethod: "POST",
+      uploadHeaders: {
+        "X-Project-ID": "{{projectId}}"
+      },
+      
+      // File handling
+      storageFormat: "remoteUrl",
+      preview: true,
+      renameFile: true,
+      
+      // Validation
+      validation: [{
+        custom: (files) => files.length <= 5,
+        message: "Maximum 5 files allowed"
+      }],
+      
+      // Events
+      events: {
+        onCustomUpload: (files) => {
+          console.log('Upload started:', files.map(f => f.name));
+          trackUpload('projectFiles', files.length);
+        },
+        onCustomRemove: (file) => {
+          console.log('File removed:', file.name);
+          cancelUpload(file);
+        }
+      },
+      
+      // Styling
+      className: "file-uploader",
+      labelClassName: "upload-label"
+    }]
+  };
+
+  return <DynamicForm formData={schema} />;
+}
+```
+
+## جزئیات گزینه‌ها {#option-details}
+### ویژگی `accept` {#accept-property}
+
+نوع فایل‌های مجاز را با این روش‌ها مشخص می‌کند:
+
+- نوع‌های MIME ("image/*", "application/pdf")
+- پسوند فایل (.pdf, .docx)
+- ترکیب آن‌ها ("image/jpeg, .pdf")
+
+بهترین روش: همیشه آن را مشخص کنید تا از بارگذاری نامعتبر جلوگیری شود
+```tsx
+accept: "image/png, image/jpeg"  // Only PNG/JPEG images
+```
+
+### گزینه‌های `storageFormat` {#storageformat-options}
+
+| قالب        | نوع خروجی        | مناسب برای                        |
+|-------------|------------------|-----------------------------------|
+| `file`      | `File` object     | کار مستقیم با فایل                |
+| `blobUrl`   | `string` (URL)    | پیش‌نمایش تصویر در سمت کاربر      |
+| `base64`    | `string`          | تصاویر کوچک برای نمایش فوری       |
+| `arrayBuffer` | `ArrayBuffer`  | پردازش دودویی سفارشی              |
+| `remoteUrl` | `string`          | پس از بارگذاری موفق روی سرور      |
+
+
+با `multiple: true` مقدار همیشه یک **آرایه** است، حتی برای یک فایل.
+
+### پیکربندی بارگذاری روی سرور {#server-upload-configuration}
+
+برای بارگذاری خودکار، این‌گونه پیکربندی کنید:
+
+```tsx
+{
+  uploadUrl: "/api/upload",
+  uploadMethod: "POST",
+  uploadHeaders: {
+    "Authorization": "Bearer {{token}}",
+    "X-Client-ID": "{{userId}}"
+  }
+}
+```
+
+#### مراحل پردازش فایل {#file-processing-pipeline}
+1. اعتبارسنجی سمت کاربر (حجم، نوع)
+2. پیش‌پردازش (تغییر نام، ساخت پیش‌نمایش)
+3. بارگذاری (اگر uploadUrl مشخص شده باشد)
+4. ذخیره‌سازی (تبدیل به storageFormat انتخاب‌شده)
+5. یکپارچه‌سازی با فرم (در دسترس در مقدارهای فرم)
+
+### نمونه‌های اعتبارسنجی {#validation-examples}
+#### اعتبارسنجی سفارشی {#custom-validation}
+
+```tsx
+validation: [{
+  custom: (files) => {
+    return files.every(file => 
+      file.name.includes('_v') // Require version in filename
+    );
+  },
+  message: "Filename must contain version (e.g., doc_v1.pdf)"
+}]
+```
+
+#### اعتبارسنجی پیچیدهٔ حجم {#complex-size-validation}
+```tsx
+validation: [{
+  custom: (files) => {
+    const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+    return totalSize < 50 * 1024 * 1024; // 50MB total
+  },
+  message: "Total size must be under 50MB"
+}]
+```
+
+### الگوهای پیشرفته {#advanced-patterns}
+
+#### بارگذاری تکه‌تکه {#chunked-uploads}
+```tsx
+{
+  fieldId: "largeFiles",
+  type: "file",
+  chunkSize: 5 * 1024 * 1024, // 5MB chunks
+  events: {
+    onChunkUpload: (chunk, file) => {
+      return uploadChunk(chunk, file);
+    }
+  }
+}
+```
+
+#### بارگذاری با نشانی امضاشده {#signed-url-upload}
+```tsx
+{
+  presignedUrlFn: "getSignedUrl", // Your function name
+  uploadMethod: "PUT",
+  storageFormat: "remoteUrl"
+}
+```
+
+## نمونه (عکس نمایه) {#example-profile-photo}
+```tsx
+{
+  fieldId: "profilePhoto",
+  label: "Profile Photo",
+  type: "file",
+  multiple: false,
+  accept: "image/*",
+  description: "Upload a JPEG or PNG image (max 5MB)",
+  className:
+    "border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5",
+  labelClassName: "block mb-2 text-sm font-medium text-gray-900",
+  events: {
+    onCustomUpload: (files, fieldId) => {
+      console.log("Files uploaded:", files, "for field:", fieldId);
+      // The values as stored: here base64 strings, File objects by default
+    },
+    onCustomRemove: (file, fieldId) => {
+      console.log("File removed:", file, "from field:", fieldId);
+    },
+  },
+  storageFormat: "base64",
+}
+```
