@@ -6,6 +6,15 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### react-forminate 1.1.1
+
+The pages and the AI page, in English and Persian, describe **1.1.1**, and the live demos run it.
+
+- **AI page:** the fixed bugs left the known limits; new values for `number`, `radio`, `checkbox` and `file`.
+- **Dynamic Options:** what happens when a request fails, encoded values, `baseUrl`.
+- **GridView:** `dependsOn`, `disabled`, `events` and `startPage` work.
+- **File, MultiSelect, Button:** `onUpload`, `onRemove`, `onError`; `debounceSearch` has no default delay (the page said 300 ms); icon and variant props.
+
 ### Persian, light theme, new navbar
 
 - **Persian (`/fa`)**, right to left, chosen with the En / Fa menu; English is the default. Interface, home page, all published docs, the AI page and the blog are translated. Code, `/llms.txt`, `/llms-full.txt` and the live demos stay in English.

@@ -34,9 +34,11 @@ sidebar_position: 4
 **Supported conditions**:
 
 - `equals` / `not_equals`
-- `contains` / `not_contains`
+- `contains` / `not_contains` (a part of a text, or a whole item of a list)
 - `in` / `not_in` (one of a list)
 - `greater_than` / `greater_than_or_equal` / `less_than` / `less_than_or_equal` (for numbers)
+
+Numbers in text count as numbers: `"9"` is less than `18`, and `"1"` equals `1`.
 
 To check whether a field is filled, use a function: `visibility: ({ values }) => Boolean(values.email)`.
 
@@ -61,6 +63,8 @@ To check whether a field is filled, use a function: `visibility: ({ values }) =>
   disabled: true // Always disabled
 }
 ```
+
+`disabled` on a `group` or `container` disables all fields inside it.
 
 ### Function-Based Disabling
 ```tsx

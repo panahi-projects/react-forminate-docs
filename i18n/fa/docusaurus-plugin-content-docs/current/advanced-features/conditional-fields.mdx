@@ -34,9 +34,11 @@ sidebar_position: 4
 **شرط‌های پشتیبانی‌شده**:
 
 - `equals` / `not_equals`
-- `contains` / `not_contains`
+- `contains` / `not_contains` (بخشی از یک متن، یا یک مورد کامل از فهرست)
 - `in` / `not_in` (یکی از موارد یک فهرست)
 - `greater_than` / `greater_than_or_equal` / `less_than` / `less_than_or_equal` (برای اعداد)
+
+عددهای داخل متن هم عدد حساب می‌شوند: `"9"` از `18` کوچک‌تر است و `"1"` با `1` برابر است.
 
 برای بررسی اینکه فیلدی پر شده است، از تابع استفاده کنید: `visibility: ({ values }) => Boolean(values.email)`.
 
@@ -61,6 +63,8 @@ sidebar_position: 4
   disabled: true // Always disabled
 }
 ```
+
+`disabled` روی `group` یا `container` همهٔ فیلدهای داخل آن را غیرفعال می‌کند.
 
 ### غیرفعال‌سازی بر پایه تابع {#function-based-disabling}
 ```tsx

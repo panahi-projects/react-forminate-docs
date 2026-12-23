@@ -17,7 +17,7 @@ interface MultiSelectFieldType extends BaseField {
   options?: Array<string | { value: string | number, label: string | number }>;
   dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field
   placeholder?: string;     // Text shown when nothing is selected (default: "Select options")
-  debounceSearch?: number;  // Delay of the search box in ms (default: 300)
+  debounceSearch?: number;  // Delay of the search in ms (default: none)
   showClearAll?: boolean;   // Show a "Clear all" button when something is selected
 }
 ```
@@ -121,7 +121,7 @@ function SkillsExample() {
 وقتی فقط یک مقدار مجاز است از `type: "select"` و وقتی کاربر می‌تواند بیش از یک مورد انتخاب کند از `type: "multiSelect"` استفاده کنید.
 
 2. **فهرست‌های بزرگ گزینه‌ها**<br />
-`debounceSearch` را پایین نگه دارید (150–300ms) تا فیلتر کردن آنی به نظر برسد و `showClearAll` را فعال کنید تا کاربر با یک کلیک از نو شروع کند.
+فهرست با هر کلید فیلتر می‌شود. اگر با هزاران گزینه کند شد، `debounceSearch` را روی 150–300 میلی‌ثانیه بگذارید. `showClearAll` را فعال کنید تا کاربر با یک کلیک از نو شروع کند.
 
 3. **Checkbox در برابر MultiSelect**<br />
 برای ۲ تا ۶ گزینه، [گروه چک‌باکس](./checkbox-field.mdx) آسان‌تر مرور می‌شود. برای فهرست‌های بلندتر، MultiSelect در فضا صرفه‌جویی می‌کند.

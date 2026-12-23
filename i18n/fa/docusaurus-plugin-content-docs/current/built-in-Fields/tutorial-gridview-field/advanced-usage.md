@@ -24,11 +24,12 @@ itemsClassName: "hover:shadow-lg transition-all";
 
 ```ts
 dynamicOptions: {
-  endpoint: "https://api.example.com/products?category={{categoryId}}&brand={{brandId}}"
+  endpoint: "https://api.example.com/products?category={{categoryId}}&brand={{brandId}}",
+  dependsOn: ["categoryId", "brandId"]
 }
 ```
 
-جای‌نگهدارها هنگام دریافت دادهٔ GridView پر می‌شوند: هنگام mount و زمانی که کاربر صفحه را عوض می‌کند. `dependsOn` هنوز باعث دریافت دوبارهٔ دادهٔ GridView نمی‌شود.
+وقتی فیلدی در `dependsOn` تغییر کند، GridView نیم ثانیه پس از آخرین تغییر به صفحهٔ اول برمی‌گردد و دوباره بارگذاری می‌شود. آیتم انتخاب‌شده‌ای که در آن صفحه نباشد پاک می‌شود.
 
 ### 🔁 تبدیل پاسخ {#-response-transformation}
 
@@ -51,7 +52,7 @@ resultPath: "data.items";
 
 ### 🧭 مدیریت رویدادها {#-event-handling}
 
-GridView هنوز مدیریت‌کننده‌های رویداد `onCustom*` مربوط به `BaseField` را فراخوانی نمی‌کند.
+`events` مانند فیلدهای دیگر کار می‌کند. `onCustomChange` با انتخاب یک آیتم اجرا می‌شود و `onCustomFocus` و `onCustomBlur` با ورود و خروج فوکوس از گرید.
 
 ### ✅ اعتبارسنجی {#-validation}
 

@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate برای عامل‌های هوش مصنوعی
 
-همه آنچه برای ساخت فرم با **react-forminate 1.1.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+همه آنچه برای ساخت فرم با **react-forminate 1.1.1** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
 
 این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
 
@@ -19,7 +19,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.1.0).
+You are building forms with the npm package "react-forminate" (React, version 1.1.1).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -52,7 +52,7 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 1. **هر فرم یک اسکیماست.** `formId` الزامی است و باید در صفحه یکتا باشد. هر فیلد به `fieldId` (یکتا در فرم) و `type` نیاز دارد.
 2. **`onSubmit(values, isValid)` در هر ارسال فراخوانی می‌شود**، حتی وقتی فرم نامعتبر است. وقتی `isValid` برابر `false` است زود return کنید.
 3. **فیلد `email` یا `url` خودش قالب را بررسی نمی‌کند.** `validation: [{ type: "email" }]` یا `validation: [{ type: "url" }]` را اضافه کنید.
-4. **دو فیلد را با `equalTo` مقایسه کنید** و دقیقاً به این شکل بنویسید: `{ type: "equalTo", equalTo: "{{password}}" }`. هم `type` و هم آکولادهای دوتایی لازم‌اند؛ بدون آن‌ها متن همان‌طور که هست مقایسه می‌شود.
+4. **دو فیلد را با `equalTo` مقایسه کنید** و دقیقاً به این شکل بنویسید: `{ type: "equalTo", equalTo: "{{password}}" }`. آکولادهای دوتایی لازم‌اند؛ بدون آن‌ها متن همان‌طور که هست مقایسه می‌شود.
 5. **فیلدهای پنهان و غیرفعال اعتبارسنجی نمی‌شوند** و فرزندان یک `group` یا `container` پنهان یا غیرفعال نیز همین‌طور. مقادیرشان **در `values` باقی می‌ماند**: پیش از ارسال خودتان آن‌ها را حذف کنید.
 6. **فیلدی که یک object برای `visibility` دارد، تا وقتی فیلدی که به آن وابسته است مقداری ندارد** (`null` یا `undefined`) پنهان است.
 7. **فیلدهایی که هرگز تغییر نکرده‌اند و `_defaultValue` ندارند در `values` وجود ندارند.**
@@ -123,7 +123,7 @@ interface FormDataCollectionType {
   description?: string;      // Kept with the schema; not rendered
   fields: FormFieldType[];   // Required
   options?: FormOptions;     // See "Form options"
-  baseUrl?: string;          // Stored only; not used for requests
+  baseUrl?: string;          // Put before relative dynamicOptions endpoints
 }
 ```
 
@@ -134,7 +134,7 @@ interface FormDataCollectionType {
 | `formData` | `FormDataCollectionType` | اسکیما. الزامی |
 | `onSubmit` | `(values, isValid) => void` | در هر ارسال، پس از اعتبارسنجی فرم فراخوانی می‌شود |
 | `isLoading` | `boolean` | دکمهٔ ارسال داخلی را غیرفعال می‌کند و روی آن "Submitting..." نشان می‌دهد |
-| `formId` | `string` | فعلاً اثری ندارد: `formData.formId` را تنظیم کنید |
+| `formId` | `string` | شناسه فرم برای هوک‌ها. بر `formData.formId` اولویت دارد |
 | `customProvider` | `React.FC` | Provider خودتان به‌جای `FormProvider` داخلی (پیشرفته) |
 
 ### گزینه‌های فرم {#form-options}
@@ -180,14 +180,14 @@ options: {
 | `requiredMessage` | `string` یا محاسباتی | پیام هنگام خالی بودن فیلد الزامی. پیش‌فرض: "This field is required." |
 | `validation` | `ValidationRule[]` یا محاسباتی | بخش اعتبارسنجی را ببینید |
 | `visibility` | `boolean`، object یا محاسباتی | بخش فیلدهای شرطی را ببینید. پیش‌فرض: نمایان |
-| `disabled` | `boolean` یا محاسباتی | کنترل را غیرفعال می‌کند و اعتبارسنجی آن را رد می‌کند (برای multiSelect و container محدودیت‌های شناخته‌شده را ببینید) |
+| `disabled` | `boolean` یا محاسباتی | کنترل را غیرفعال می‌کند و اعتبارسنجی آن را رد می‌کند. روی `group` یا `container` همه فیلدهای داخل آن را در بر می‌گیرد |
 | `_defaultValue` | هر نوع | مقدار اولیه |
 | `placeholder` | `string` یا محاسباتی | برای فیلدهای متنی و selectها |
 | `className` | `string` یا محاسباتی | کلاس‌های کنترل |
 | `containerClassName` | `string` | کلاس‌های wrapper فیلد |
 | `labelClassName` | `string` | کلاس‌های برچسب |
 | `classNames` | object | کلاس‌های هر بخش، مثلاً `{ label: "…", error: "…" }` (بخش استایل‌دهی را ببینید) |
-| `styles`, `containerStyles`, `labelStyles` | `CSSProperties` | استایل‌های inline. `styles` به ورودی‌های متنی نمی‌رسد |
+| `styles`, `containerStyles`, `labelStyles` | `CSSProperties` | استایل‌های inline. `styles` برای خود کنترل است |
 | `errorClassName`, `errorStyles` | | کلاس‌ها و استایل‌های پیام خطا |
 | `descriptionClassName`, `descriptionStyles` | | کلاس‌ها و استایل‌های توضیحات |
 | `errorComponent` | `ComponentType` با prop به نام `error` | پیام خطا را رندر می‌کند |
@@ -198,7 +198,7 @@ options: {
 | `offsetColumnStartStyles`, `offsetColumnEndStyles` | `CSSProperties` | استایل‌های ناحیه‌های خالی |
 | `offsetStartChildren`, `offsetEndChildren` | `ReactNode` | محتوای ناحیه‌های خالی |
 | `events` | object | callbackهای رویداد (بخش رویدادها را ببینید) |
-| `aria-*`, `role` | | به کنترل فرستاده می‌شوند. برچسب فیلد جای `aria-label` را می‌گیرد |
+| `aria-*`, `role` | | به کنترل فرستاده می‌شوند، با نام‌هایی مثل `ariaLabel` هم کار می‌کنند و بر مقدارهای خود کتابخانه اولویت دارند |
 | `meta`, `extraProps` | object | داده آزاد برای کد خودتان و فیلدهای سفارشی |
 
 هر ویژگی معتبر دیگر HTML در اسکیما، مانند `autoComplete`، `inputMode`، `maxLength` یا `enterKeyHint`، به کنترل فرستاده می‌شود.
@@ -208,14 +208,14 @@ options: {
 | `type` | رندر می‌کند | مقدار در `values` |
 |--------|---------|-------------------|
 | `text`, `email`, `password`, `tel`, `url`, `search` | `input` | `string` |
-| `number` | `input type="number"` | `number` |
+| `number` | `input type="number"` | `number`؛ پس از خالی شدن `""` |
 | `date` | `input type="date"` | `string`، `"YYYY-MM-DD"` |
 | `textarea` | `textarea` | `string` |
 | `select` | `select` | `string`: `value` گزینه انتخاب‌شده، به‌صورت متن |
 | `multiSelect` | منوی بازشوی قابل جستجو با تگ‌ها | آرایه‌ای از مقادیر |
-| `radio` | گروه radio | `string`: `value` گزینه انتخاب‌شده، به‌صورت متن |
-| `checkbox` | یک checkbox، یا در صورت داشتن `options` یک گروه | تکی: به‌طور پیش‌فرض `"true"` / `""`؛ گروه: آرایه مقادیر انتخاب‌شده |
-| `file` | ورودی فایل | بسته به `storageFormat` (پیش‌فرض: `File` یا `File[]`) |
+| `radio` | گروه radio | `value` گزینه انتخاب‌شده، همان‌طور که نوشته‌اید (عدد، عدد می‌ماند) |
+| `checkbox` | یک checkbox، یا در صورت داشتن `options` یک گروه | تکی: به‌طور پیش‌فرض `"true"` / `""`؛ گروه: آرایه مقادیر انتخاب‌شده، همان‌طور که نوشته‌اید |
+| `file` | ورودی فایل | بسته به `storageFormat` (پیش‌فرض: `File`، یا با `multiple` آرایه `File[]`) |
 | `group` | `fieldset` با `legend` پیرامون `fields` | خودش مقداری ندارد |
 | `container` | جعبه چیدمان پیرامون `fields` | خودش مقداری ندارد |
 | `gridview` | شبکه‌ای از کارت‌ها از یک API، با صفحه‌بندی | مقدار مورد انتخاب‌شده |
@@ -231,7 +231,7 @@ options: {
 
 ```ts
 options: ["Red", "Green"]                                    // value = label
-options: [{ value: "de", label: "Germany" }, { value: "1", label: "One" }]  // radio and checkbox need string values
+options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
 ```
 
 گزینه‌ها می‌توانند از مقادیر دیگر محاسبه شوند (ویژگی‌های محاسباتی را ببینید) یا با `dynamicOptions` از یک API بارگذاری شوند (`select`، `multiSelect`، `gridview`).
@@ -266,7 +266,7 @@ options: [{ value: "de", label: "Germany" }, { value: "1", label: "One" }]  // r
 |------|---------|-------------|
 | `placeholder` | "Select options" | متنی که وقتی چیزی انتخاب نشده نمایش داده می‌شود |
 | `showClearAll` | `false` | دکمه "Clear all" را نشان می‌دهد |
-| `debounceSearch` | `300` | میلی‌ثانیه تأخیر پیش از جستجو (محدودیت‌های شناخته‌شده را ببینید) |
+| `debounceSearch` | ندارد | میلی‌ثانیه تأخیر پیش از فیلتر شدن فهرست |
 
 برای محدود کردن تعداد انتخاب‌ها از قانون‌های `{ minItems: 1 }` / `{ maxItems: 3 }` استفاده کنید.
 
@@ -313,9 +313,10 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `maxSizeMB` | ندارد | بیشترین حجم فایل. خودش یک قانون اعتبارسنجی اضافه می‌کند |
 | `minFiles` | ندارد | کمترین تعداد فایل. خودش یک قانون اعتبارسنجی اضافه می‌کند |
 | `fileTypes` | ندارد | نوع‌های MIME مجاز. خودش یک قانون اعتبارسنجی اضافه می‌کند |
-| `preview` | ندارد | پیش‌نمایش تصاویر انتخاب‌شده را نشان می‌دهد (محدودیت‌های شناخته‌شده را ببینید) |
+| `preview` | `true` | فایل‌های انتخاب‌شده را با دکمه حذف فهرست می‌کند؛ تصویرها با `blobUrl` و `base64` نمایش داده می‌شوند |
 | `storageFormat` | `"file"` | آنچه ذخیره می‌شود: `file`، `fileList`، `base64`، `blobUrl`، `arrayBuffer`، `metadata`، `remoteUrl` |
-| `onUpload`, `onRemove`, `onError` | | callbackها (محدودیت‌های شناخته‌شده را ببینید) |
+| `onUpload`, `onRemove` | | `(files, fieldId)` پس از انتخاب فایل‌ها و `(file, fieldId)` پس از حذف یک فایل. مقدارها را همان‌طور که ذخیره شده‌اند می‌گیرند |
+| `onError` | | `(error, file)` وقتی فایلی قابل خواندن نیست |
 
 مقادیر `File` را با `FormData` ارسال کنید، نه با `JSON.stringify`. برای `remoteUrl` بخش محدودیت‌های شناخته‌شده را ببینید.
 
@@ -372,7 +373,8 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `variant` | ندارد | `primary`، `secondary`، `tertiary`، `link` |
 | `size` | ندارد | `small`، `medium`، `large` |
 | `loading` | `false` | حالت بارگذاری را نشان می‌دهد و دکمه را غیرفعال می‌کند |
-| `icon`, `iconPosition` | | یک آیکون، در `"left"` یا `"right"` متن (محدودیت‌های شناخته‌شده را ببینید) |
+| `icon`, `iconPosition` | `"left"` | یک آیکون، در `"left"` یا `"right"` متن |
+| `iconSize`, `iconColor`, `iconBackgroundColor` | ندارد | اندازه آیکون به px و رنگ‌های آن |
 
 دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. دکمه `"reset"` فرم را بازنشانی می‌کند.
 
@@ -410,7 +412,7 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 }
 ```
 
-موردها به شکل `{ value, label, image?, price? }` هستند. gridview هنگام mount شدن داده را دریافت می‌کند، مگر اینکه `fetchOnInit: false` باشد.
+موردها به شکل `{ value, label, image?, price? }` یا رشته ساده هستند. gridview هنگام mount شدن داده را دریافت می‌کند، مگر اینکه `fetchOnInit: false` باشد. وقتی فیلدی در `dependsOn` تغییر کند، به صفحه اول برمی‌گردد، دوباره بارگذاری می‌کند و انتخابی را که در آن صفحه نیست پاک می‌کند.
 
 ## ویژگی‌های محاسباتی {#computed-props}
 
@@ -461,14 +463,14 @@ visibility: ({ values }) => values.age >= 18 && values.country !== "de"
 | `equals` / `not_equals` | برابر `value` باشد / نباشد |
 | `greater_than`, `greater_than_or_equal` | بزرگ‌تر (یا مساوی) باشد |
 | `less_than`, `less_than_or_equal` | کوچک‌تر (یا مساوی) باشد |
-| `contains` / `not_contains` | `value` را داشته باشد / نداشته باشد (متن یا آرایه) |
+| `contains` / `not_contains` | `value` را داشته باشد / نداشته باشد: بخشی از یک متن، یا یک مورد کامل از آرایه |
 | `in` / `not_in` | یکی از مقادیر آرایه `value` باشد / نباشد |
 
-- عددها فقط وقتی به‌صورت عدد مقایسه می‌شوند که هر دو طرف عدد باشند: برای فیلد `number` بنویسید `value: 18`، نه `"18"`.
+- عددهای داخل متن هم عدد حساب می‌شوند: `"9"` از `18` کوچک‌تر است و `"1"` با `1` برابر است.
 - با `dependsOn` آرایه‌ای، `equals` و مقایسه‌ها وقتی درست‌اند که **هر یک** از فیلدها منطبق باشد؛ `not_equals` و `not_contains` وقتی که **همه** آن‌ها منطبق باشند.
 - تا وقتی مقداری که فیلد به آن وابسته است `null` یا `undefined` باشد، فیلد پنهان است.
 - شرط `empty` / `not_empty` وجود ندارد: از تابع استفاده کنید، `({ values }) => !!values.email`.
-- `in` و `not_in` به `value` آرایه‌ای نیاز دارند که نوع TypeScript آن را مجاز نمی‌داند: به‌جای آن از تابع استفاده کنید، `({ values }) => ["a", "b"].includes(values.plan)`.
+- `in` و `not_in` به `value` آرایه‌ای نیاز دارند: `{ dependsOn: "plan", condition: "in", value: ["a", "b"] }`.
 - یک checkbox تکی هنگام انتخاب شدن `"true"` (یا `singlePositiveAnswerValue` شما) را ذخیره می‌کند: `{ dependsOn: "newsletter", condition: "equals", value: "true" }`.
 - `visibility` روی `group` یا `container` همه فیلدهای آن را پنهان می‌کند.
 
@@ -574,7 +576,7 @@ validation: [{ type: "iban" }]
 
 | کلید | پیش‌فرض | توضیحات |
 |-----|---------|-------------|
-| `endpoint` | | الزامی. URL؛ `{{fieldId}}` با مقدار آن فیلد جایگزین می‌شود |
+| `endpoint` | | الزامی. URL؛ `{{fieldId}}` با مقدار آن فیلد جایگزین و URL-encode می‌شود، مگر اینکه در ابتدای آدرس باشد. آدرس نسبی پس از `baseUrl` اسکیما قرار می‌گیرد |
 | `method` | `"GET"` | `GET`، `POST`، `PUT`، `PATCH`، `DELETE`. بدنه‌ای ارسال نمی‌شود؛ مقادیر در URL قرار می‌گیرند |
 | `headers` | ندارد | headerهای درخواست، مثلاً `Authorization` |
 | `params` | ندارد | پارامترهای query از روی فیلدها: `{ q: "searchField" }` عبارت `?q=<value of searchField>` را اضافه می‌کند |
@@ -588,7 +590,7 @@ validation: [{ type: "iban" }]
 
 - بدون `transformResponse`، پاسخ (پس از `resultPath`) باید از قبل به شکل `{ value, label }[]` یا `string[]` باشد.
 - هر درخواست پارامترهای query به نام `page` و `limit` دارد (به‌طور پیش‌فرض `?page=1&limit=10`).
-- درخواست ناموفق یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند و خطا در log ثبت می‌شود.
+- درخواست ناموفق (همچنین وضعیت 4xx یا 5xx) یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند و خطا در log ثبت می‌شود. پاسخی که فهرست نباشد هم خطاست.
 - درخواست‌ها در مرورگر انجام می‌شوند، حتی با SSR.
 - گزینه‌هایی که به شبکه نیاز ندارند بهتر است به‌صورت `options` محاسباتی نوشته شوند (ویژگی‌های محاسباتی را ببینید).
 
@@ -630,7 +632,7 @@ callbackها در `events` قرار می‌گیرند. این‌ها علاوه 
 }
 ```
 
-موارد موجود: `onCustomChange`، `onCustomBlur`، `onCustomFocus`، `onCustomKeyDown`، `onCustomKeyUp`، `onCustomClick`، `onCustomMouseEnter`، `onCustomMouseLeave`، `onCustomMouseDown`، `onCustomContextMenu`، `onCustomSearch` (multiSelect)، `onCustomUpload`، `onCustomRemove` (file)، `onCustomChangeItems`، `onCustomAddItems`، `onCustomRemoveItems`.
+موارد موجود: `onCustomChange`، `onCustomBlur`، `onCustomFocus`، `onCustomKeyDown`، `onCustomKeyUp`، `onCustomClick`، `onCustomMouseEnter`، `onCustomMouseLeave`، `onCustomMouseDown`، `onCustomContextMenu`، `onCustomSearch` (multiSelect: `(options, selected, fieldId, searchText)`)، `onCustomUpload`، `onCustomRemove` (file)، `onCustomChangeItems`، `onCustomAddItems`، `onCustomRemoveItems`.
 
 برای مقداردهی فیلد دیگر هنگام تغییر یک فیلد، `setValue` را از `useFormActions` فراخوانی کنید (بخش هوک‌ها را ببینید) یا ویژگی‌های فیلد دیگر را محاسباتی کنید.
 
@@ -711,7 +713,7 @@ const [saving, setSaving] = useState(false);
 | `useFormActions(formId?)` | actionها، پایین را ببینید |
 | `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions }` |
 | `useFormSchema`, `useFormOptions`, `useFormTouched`, `useFormBlurred`, `useFormDynamicOptions` | یک بخش از meta |
-| `useFormFieldSchema(fieldId, formId?)` | اسکیمای فیلد؛ ویژگی‌های محاسباتی همچنان تابع‌اند |
+| `useFormFieldSchema(fieldId, formId?)` | اسکیمای فیلد با ویژگی‌های محاسباتیِ محاسبه‌شده |
 | `useShouldShowField(fieldId, formId?)` | تا وقتی فیلد نمایان است `true` |
 | `useFormTheme()` | تم فعلی |
 | `useForm()` | هوک قدیمی همه‌کاره: مقادیر، خطاها، actionها، … |
@@ -723,9 +725,9 @@ const [saving, setSaving] = useState(false);
 | `setValue(fieldId, value)` | مقداری را تنظیم می‌کند، گویی کاربر آن را تایپ کرده است |
 | `validateField(fieldId, value)` | یک فیلد را اعتبارسنجی می‌کند |
 | `validateForm(schema)` | همه فیلدها را اعتبارسنجی می‌کند؛ `Promise<boolean>` |
-| `resetForm()` | بازگشت به مقادیر اولیه و پاک شدن خطاها |
+| `resetForm()` | بازگشت به مقادیر اولیه، پاک شدن خطاها و بارگذاری دوباره گزینه‌های وابسته |
 | `setTouched(fieldId, bool)`, `setBlurred(fieldId, bool)` | وضعیت touched / blurred |
-| `getFieldSchema(fieldId)` | اسکیمای یک فیلد |
+| `getFieldSchema(fieldId)` | اسکیمای یک فیلد با ویژگی‌های محاسباتیِ محاسبه‌شده |
 | `shouldShowField(field)` | نمایان بودن یک اسکیمای فیلد |
 | `fetchDynamicOptions(fieldId, values?, { page, limit }?)` | گزینه‌های یک فیلد را همین حالا بارگذاری می‌کند |
 
@@ -1184,23 +1186,13 @@ const Toolbar = () => {
 
 - `onSubmit` وقتی فرم نامعتبر است هم اجرا می‌شود: `isValid` را بررسی کنید.
 - مقادیر فیلدهای پنهان هم ارسال می‌شوند: در صورت نیاز خودتان آن‌ها را حذف کنید.
-- درخواست‌های `dynamicOptions` همیشه پارامترهای query به نام `page` و `limit` دارند، بدنه ندارند و وضعیت پاسخ بررسی نمی‌شود.
+- درخواست‌های `dynamicOptions` همیشه پارامترهای query به نام `page` و `limit` دارند و بدنه ندارند.
 - `dynamicOptions.pagination.metadataPath` استفاده نمی‌شود.
 - درست پس از تغییر یک فیلد والد، لحظه کوتاهی (تا حدود نیم ثانیه) وجود دارد که در آن فیلد وابسته `dynamicOptions` هنوز انتخاب قدیمی را نگه می‌دارد. مقادیر وابسته را روی سرور بررسی کنید.
 - `{ type: "url" }` آدرس‌های نسبی را می‌پذیرد، مگر اینکه `requireAbsolute: true` یا `allowRelative: false` را تنظیم کنید.
-- `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` در نوع‌ها وجود دارند اما هنوز کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند و یک URL ساختگی ذخیره می‌کند. در عوض آپلود را در `onSubmit` خودتان انجام دهید. یک `File` انتخاب‌شده (بدون `multiple`) پیش‌نمایش ندارد.
-- `styles` یک فیلد به ورودی‌های متنی نمی‌رسد: از `className` یا تم استفاده کنید.
-- گروه‌های `radio` و `checkbox` به مقدار رشته‌ای برای گزینه‌ها نیاز دارند: با عدد، انتخاب علامت‌خورده نشان داده نمی‌شود.
-- `multiSelect` ویژگی `disabled` را نادیده می‌گیرد و رویدادهای `onCustomChange`، `onCustomBlur`، `onCustomFocus` و `onCustomAddItems` آن اجرا نمی‌شوند. `debounceSearch` اثری ندارد.
-- `container` غیرفعال اعتبارسنجی فرزندانش را رد می‌کند ولی آن‌ها را غیرفعال نمی‌کند: `disabled` را روی هر فرزند بگذارید.
-- `file`: با `preview: false` هم پیش‌نمایش نشان داده می‌شود و `onUpload` و `onRemove` صدا زده نمی‌شوند.
-- `button`: `iconPosition` نادیده گرفته می‌شود و آیکون همیشه اول می‌آید.
-- خالی‌کردن فیلد `number` مقدار `0` ذخیره می‌کند که از `required` عبور می‌کند: اگر صفر پاسخ معتبری نیست `{ min: 1 }` اضافه کنید.
-- `resetForm()` برچسب‌های `multiSelect` را روی صفحه باقی می‌گذارد.
-- فیلد `file` با `multiple` و یک فایل انتخابی، `File` ذخیره می‌کند نه آرایه؛ پس `minItems` خطا می‌دهد: از `minFiles` استفاده کنید.
-- TypeScript مقدار محاسباتی `placeholder`، `className` و `validation` را رد می‌کند، هرچند کار می‌کنند: در صورت نیاز فیلد را cast کنید.
-- `gridview` ویژگی‌های `dependsOn`، `disabled` و رویدادهای `onCustom*` را نادیده می‌گیرد و با `fetchOnInit: false` خالی می‌ماند.
-- اسکلتون‌ها `gridColumn` / `gridRow` را نادیده می‌گیرند.
+- `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` در نوع‌ها وجود دارند اما هنوز کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند و یک URL ساختگی ذخیره می‌کند. در عوض آپلود را در `onSubmit` خودتان انجام دهید.
+- `select` مقدار خود را به‌صورت متن ذخیره می‌کند، حتی برای گزینه‌هایی با مقدار عددی.
+- TypeScript مقدار محاسباتی `className` و `validation` را رد می‌کند، هرچند کار می‌کنند: در صورت نیاز فیلد را cast کنید.
 - متن‌های داخلی ("Submit"، "Select an option"، "Clear all"، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder` و `submit.text` را تنظیم کنید.
 - ویژگی‌های محاسباتی نمی‌توانند async باشند.
 
@@ -1213,4 +1205,4 @@ const Toolbar = () => {
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - تغییرات نسخه‌ها: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
 
-این صفحه react-forminate 1.1.0 را توصیف می‌کند.
+این صفحه react-forminate 1.1.1 را توصیف می‌کند.

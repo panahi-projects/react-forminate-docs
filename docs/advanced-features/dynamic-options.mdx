@@ -70,6 +70,9 @@ Create chained selects where options depend on another field's value:
 The options are requested about half a second after the last change of the parent field. When they arrive, a selection that is no longer offered is cleared. A user who submits before that still sends the old selection, so check the combination on your server too.
 :::
 
+### When a Request Fails
+A network error, a 4xx or 5xx status, or a response that is not a list is an error. A failed request is tried once more. After that the error is logged and the field has no options; after a change of the parent field, the old selection is cleared too.
+
 ### Pagination
 For large datasets, enable pagination:
 ```tsx
@@ -128,6 +131,10 @@ Use field values in URLs:
   }
 }
 ```
+
+The values are URL-encoded, so `a&b` stays one value. Only a variable at the very start of the endpoint is used as it is, because it can hold a whole address.
+
+A relative `endpoint` such as `/users` is put after the [`baseUrl`](../form-schema/global-options.mdx) of the schema.
 
 ## Complete Example
 ```tsx

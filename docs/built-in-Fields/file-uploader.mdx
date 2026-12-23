@@ -30,7 +30,10 @@ The File Upload field provides comprehensive file handling with support for clie
 | Property | Type | Description | Example |
 |----------|------|-------------|---------|
 | `storageFormat` | `string` | How to store the file data | `"blobUrl"` (for previews) |
-| `preview` | `boolean` | Enable file previews | `true` (default) |
+| `preview` | `boolean` | List the chosen files with a remove button | `true` (default) |
+| `onUpload` | `(files, fieldId) => void` | Runs after files were chosen, with the values as stored | |
+| `onRemove` | `(file, fieldId) => void` | Runs after a file was removed | |
+| `onError` | `(error, file) => void` | Runs when a file can't be read | |
 | `renameFile` | `boolean` | Sanitize filenames automatically | `true` |
 | `fileTypes` | `string[]` | Alternative to `accept` with stricter validation | `["image/jpeg", "image/png"]` |
 | `storeLocally` | `boolean` | Keep file in memory before upload | `false` |
@@ -117,6 +120,7 @@ accept: "image/png, image/jpeg"  // Only PNG/JPEG images
 | `arrayBuffer` | `ArrayBuffer`  | Custom binary processing          |
 | `remoteUrl` | `string`          | After successful server upload    |
 
+With `multiple: true` the value is always an **array**, also for one file.
 
 ### Server Upload Configuration
 
@@ -205,7 +209,7 @@ validation: [{
   events: {
     onCustomUpload: (files, fieldId) => {
       console.log("Files uploaded:", files, "for field:", fieldId);
-      // files will be File[] array
+      // The values as stored: here base64 strings, File objects by default
     },
     onCustomRemove: (file, fieldId) => {
       console.log("File removed:", file, "from field:", fieldId);

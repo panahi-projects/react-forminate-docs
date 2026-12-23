@@ -16,7 +16,7 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | -------------------- | --------------------- | ----------------------------------- |
 | `fieldId`            | `string`              | Unique identifier for the field.    |
 | `label`              | `string`              | Label for the field.                |
-| `disabled`           | `boolean`             | Not applied by GridView yet.        |
+| `disabled`           | `boolean`             | Items can't be chosen; paging still works. |
 | `required`           | `boolean`             | Whether the field is required       |
 | `className`          | `string`              | Class for the grid container        |
 | `styles`             | `React.CSSProperties` | Inline styles for grid container    |
@@ -32,12 +32,12 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | ------------------- | ----------------------------- | ------------------------------------------------------------------- |
 | `endpoint`          | `string`                      | API endpoint to fetch data. Can include `{{fieldId}}` placeholders. |
 | `method`            | `"GET"`, `"POST"`, `"PUT"`, `"PATCH"` or `"DELETE"` | HTTP method (default: `"GET"`).                   |
-| `dependsOn`         | `string` or `string[]`        | Not used by GridView yet: a change doesn't re-fetch.                |
+| `dependsOn`         | `string` or `string[]`        | Field ids. A change loads the grid again from the first page and clears a choice that is not on that page. |
 | `params`            | `Record<string, string>`      | Query parameter name → `fieldId` whose current value is sent.       |
 | `headers`           | `Record<string, string>`      | Optional custom headers.                                            |
 | `transformResponse` | `(res) => { label, value }[]` | Function to transform API response.                                 |
 | `resultPath`        | `string`                      | Path to extract list (e.g., `data.items`).                          |
-| `fetchOnInit`       | `boolean`                     | Keep the default, `true`. With `false` the grid stays empty.        |
+| `fetchOnInit`       | `boolean`                     | Default: `true`. With `false` the grid loads when a field in `dependsOn` changes. |
 
 ### **`pagination` (Dynamic Pagination)**
 
@@ -49,5 +49,5 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | `limitKey`     | `string`             | Key for limit (default: "limit")                     |
 | `skipKey`      | `string`             | If using skip-based pagination                       |
 | `pageMode`     | `"page"` or `"skip"` | Whether to use page or skip mode                     |
-| `startPage`    | `number`             | Starting page (default: 1)                           |
+| `startPage`    | `number`             | Number of the first page in your API, e.g. `0` (default: 1) |
 | `metadataPath` | `string`             | Typed, but not used yet                              |

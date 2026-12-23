@@ -17,7 +17,7 @@ interface MultiSelectFieldType extends BaseField {
   options?: Array<string | { value: string | number, label: string | number }>;
   dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field
   placeholder?: string;     // Text shown when nothing is selected (default: "Select options")
-  debounceSearch?: number;  // Delay of the search box in ms (default: 300)
+  debounceSearch?: number;  // Delay of the search in ms (default: none)
   showClearAll?: boolean;   // Show a "Clear all" button when something is selected
 }
 ```
@@ -121,7 +121,7 @@ The `dynamicOptions` config works exactly like the [Select field](./select-field
 Use `type: "select"` when only one value is allowed, and `type: "multiSelect"` when users can choose more than one.
 
 2. **Large option lists**<br />
-Keep `debounceSearch` low (150–300ms) so filtering feels instant, and enable `showClearAll` so users can start over in one click.
+The list is filtered on every key. If that feels slow with thousands of options, set `debounceSearch` to 150–300 ms. Enable `showClearAll` so users can start over in one click.
 
 3. **Checkbox vs. MultiSelect**<br />
 For 2–6 options a [Checkbox group](./checkbox-field.mdx) is easier to scan. For longer lists, MultiSelect saves space.

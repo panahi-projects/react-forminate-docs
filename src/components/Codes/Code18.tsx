@@ -13,7 +13,7 @@ const formSchema: FormDataCollectionType = {
       label: "Skills",
       placeholder: "Pick your skills",
       showClearAll: true, // Shows a "Clear all" button when something is selected
-      debounceSearch: 200, // Search box debounce in ms (default: 300)
+      debounceSearch: 200, // Wait before the list is filtered, in ms
       required: true,
       options: [
         { value: "react", label: "React" },
@@ -49,7 +49,7 @@ const formSchema: FormDataCollectionType = {
       label: "Skills",
       placeholder: "Pick your skills",
       showClearAll: true, // Shows a "Clear all" button when something is selected
-      debounceSearch: 200, // Search box debounce in ms (default: 300)
+      debounceSearch: 200, // Wait before the list is filtered, in ms
       required: true,
       options: [
         { value: "react", label: "React" },

@@ -67,7 +67,7 @@ pagination: {
   pageMode: "page",        // Pagination mode ("skip" or "page")
   pageKey: "page",         // Query param for page number
   limitKey: "per_page",    // Query param for page size
-  startPage: 1,            // Only used in "skip" mode; the page parameter always starts at 1
+  startPage: 1,            // Number of the first page in your API, e.g. 0
   limit: 4                 // Number of items per page
 }
 ```

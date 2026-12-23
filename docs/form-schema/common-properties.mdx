@@ -47,7 +47,7 @@ export interface BaseField {
   offsetColumnEnd?: number | string; // Empty columns after the field
 
   // Accessibility
-  ariaLabel?: string; // Defaults to the label
+  ariaLabel?: string; // Defaults to the label. Also ariaLabelledby, ariaRequired, ariaInvalid, ariaLive, ariaHidden
   ariaDescribedby?: string; // Defaults to the description
   ariaDisabled?: boolean; // Defaults to `disabled`
 

@@ -16,7 +16,7 @@ sidebar_position: 4
 | -------------------- | --------------------- | ----------------------------------- |
 | `fieldId`            | `string`              | شناسهٔ یکتای فیلد.                  |
 | `label`              | `string`              | برچسب فیلد.                         |
-| `disabled`           | `boolean`             | هنوز در GridView اعمال نمی‌شود.     |
+| `disabled`           | `boolean`             | آیتم‌ها قابل انتخاب نیستند؛ صفحه‌بندی همچنان کار می‌کند. |
 | `required`           | `boolean`             | الزامی بودن فیلد                    |
 | `className`          | `string`              | کلاس کانتینر گرید                   |
 | `styles`             | `React.CSSProperties` | استایل‌های درون‌خطی کانتینر گرید    |
@@ -32,12 +32,12 @@ sidebar_position: 4
 | ------------------- | ----------------------------- | ------------------------------------------------------------------- |
 | `endpoint`          | `string`                      | نشانی API برای دریافت داده. می‌تواند جای‌نگهدار `{{fieldId}}` داشته باشد. |
 | `method`            | `"GET"`, `"POST"`, `"PUT"`, `"PATCH"` یا `"DELETE"` | متد HTTP (پیش‌فرض: `"GET"`).                      |
-| `dependsOn`         | `string` یا `string[]`        | هنوز در GridView استفاده نمی‌شود: تغییر، دریافت دوباره را به‌دنبال ندارد. |
+| `dependsOn`         | `string` یا `string[]`        | شناسهٔ فیلدها. با تغییر آن‌ها گرید از صفحهٔ اول دوباره بارگذاری می‌شود و انتخابی که در آن صفحه نباشد پاک می‌شود. |
 | `params`            | `Record<string, string>`      | نام پارامتر query → `fieldId` که مقدار فعلی آن ارسال می‌شود.        |
 | `headers`           | `Record<string, string>`      | هدرهای سفارشی اختیاری.                                              |
 | `transformResponse` | `(res) => { label, value }[]` | تابع تبدیل پاسخ API.                                                |
 | `resultPath`        | `string`                      | مسیر استخراج فهرست (مثلاً `data.items`).                            |
-| `fetchOnInit`       | `boolean`                     | مقدار پیش‌فرض `true` را نگه دارید. با `false` گرید خالی می‌ماند.    |
+| `fetchOnInit`       | `boolean`                     | پیش‌فرض: `true`. با `false` گرید وقتی بارگذاری می‌شود که فیلدی در `dependsOn` تغییر کند. |
 
 ### **`pagination` (صفحه‌بندی پویا)** {#pagination-dynamic-pagination}
 
@@ -49,5 +49,5 @@ sidebar_position: 4
 | `limitKey`     | `string`             | کلید limit (پیش‌فرض: "limit")                        |
 | `skipKey`      | `string`             | در صورت استفاده از صفحه‌بندی مبتنی بر skip           |
 | `pageMode`     | `"page"` یا `"skip"` | استفاده از حالت page یا skip                         |
-| `startPage`    | `number`             | صفحهٔ شروع (پیش‌فرض: 1)                              |
+| `startPage`    | `number`             | شمارهٔ اولین صفحه در API شما، مثلاً `0` (پیش‌فرض: 1) |
 | `metadataPath` | `string`             | در نوع‌ها تعریف شده، اما هنوز استفاده نمی‌شود        |

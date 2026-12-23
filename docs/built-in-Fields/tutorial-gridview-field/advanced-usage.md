@@ -24,11 +24,12 @@ Use placeholders in the endpoint that map to form values:
 
 ```ts
 dynamicOptions: {
-  endpoint: "https://api.example.com/products?category={{categoryId}}&brand={{brandId}}"
+  endpoint: "https://api.example.com/products?category={{categoryId}}&brand={{brandId}}",
+  dependsOn: ["categoryId", "brandId"]
 }
 ```
 
-The placeholders are filled in when the GridView fetches: on mount and when the user changes the page. `dependsOn` doesn't make a GridView re-fetch yet.
+When a field in `dependsOn` changes, the GridView goes back to the first page and loads again, half a second after the last change. A chosen item that is not on that page is cleared.
 
 ### 🔁 Response Transformation
 
@@ -51,7 +52,7 @@ resultPath: "data.items";
 
 ### 🧭 Event Handling
 
-The GridView doesn't call the `onCustom*` event handlers of `BaseField` yet.
+`events` works like on other fields. `onCustomChange` runs when an item is chosen, `onCustomFocus` and `onCustomBlur` when the focus enters or leaves the grid.
 
 ### ✅ Validation
 
@@ -66,7 +67,7 @@ validation: [
 
 ### 💬 Tips
 
-- Each item can have `label`, `value`, `image` and `price`. Other properties are ignored.
+- Each item can have `label`, `value`, `image` and `price`. Other properties are ignored. A list of plain strings works too.
 
 ### 📎 Integration Checklist
 

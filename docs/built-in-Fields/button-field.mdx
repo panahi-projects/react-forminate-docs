@@ -22,6 +22,14 @@ interface ButtonFieldType extends BaseField {
     isValid?: boolean                             // Only for buttonType: "submit"
   ) => void;
   disabled?: boolean | Function;                  // Static or functional
+  variant?: "primary" | "secondary" | "tertiary" | "link";
+  size?: "small" | "medium" | "large";
+  loading?: boolean;                              // Spinner; also disables the button
+  icon?: React.ReactNode;
+  iconPosition?: "left" | "right";                // Default: "left"
+  iconSize?: number;                              // In px
+  iconColor?: string;
+  iconBackgroundColor?: string;
   className?: string;
   styles?: React.CSSProperties;
   disableDefaultStyling?: boolean;                // Render a plain <button>
