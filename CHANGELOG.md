@@ -6,6 +6,11 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### GitHub Pages
+
+- Every push to `main` now deploys to GitHub Pages as well as Netlify.
+- Fixed links that broke when the site is served from a subpath.
+
 ### New landing page
 
 - **Live editor:** change the schema of a sign-up form and the form next to it follows. It has its own syntax theme, keeps the last working form while the code has a mistake, says what is wrong, and shows what `onSubmit` receives.

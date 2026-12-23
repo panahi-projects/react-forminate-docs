@@ -9,9 +9,11 @@ const config: Config = {
   tagline: "The simplest way to build forms in React with built-in validation",
   favicon: "img/favicon.ico",
 
-  // Where your site will be served from
-  url: "https://react-forminate.netlify.app/",
-  baseUrl: "/",
+  // Netlify uses the defaults; .github/workflows/pages.yml overrides them.
+  url: process.env.DOCS_URL || "https://react-forminate.netlify.app/",
+  baseUrl: process.env.DOCS_BASE_URL || "/",
+  // The GitHub Pages copy stays out of search results.
+  noIndex: process.env.DOCS_NOINDEX === "true",
 
   // GitHub repo info
   projectName: "react-forminate-docs", // repo name

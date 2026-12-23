@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Translate from "@docusaurus/Translate";
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import source from "!!raw-loader!@site/src/pages/ai.md";
 import { toPlainMarkdown } from "@site/src/ai/toPlainMarkdown";
 import styles from "./styles.module.css";
@@ -8,6 +9,12 @@ const text = toPlainMarkdown(source);
 
 export default function AiToolbar() {
   const [copied, setCopied] = useState(false);
+  const { siteConfig, i18n } = useDocusaurusContext();
+  // The llms files exist only at the site root, not under a locale.
+  const root =
+    i18n.currentLocale === i18n.defaultLocale
+      ? siteConfig.baseUrl
+      : siteConfig.baseUrl.replace(`${i18n.currentLocale}/`, "");
 
   const copy = async () => {
     await navigator.clipboard.writeText(text);
@@ -24,10 +31,10 @@ export default function AiToolbar() {
           <Translate id="ai.copy">Copy page as Markdown</Translate>
         )}
       </button>
-      <a className="button button--outline button--primary" href="/llms-full.txt" target="_blank" rel="noopener">
+      <a className="button button--outline button--primary" href={`${root}llms-full.txt`} target="_blank" rel="noopener">
         llms-full.txt
       </a>
-      <a className="button button--outline button--primary" href="/llms.txt" target="_blank" rel="noopener">
+      <a className="button button--outline button--primary" href={`${root}llms.txt`} target="_blank" rel="noopener">
         llms.txt
       </a>
       <span className={styles.status} role="status">

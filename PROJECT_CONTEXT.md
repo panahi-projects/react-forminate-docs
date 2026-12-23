@@ -44,7 +44,7 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
 
 ## How to run
 - Install: `npm install`   Dev: `npm start` (Docusaurus dev server)   Build: `npm run build`   Serve build: `npm run serve`   Typecheck: `npm run typecheck`   Clear cache: `npm run clear`
-- Deploy: `npm run deploy` → `dotenv -e .env docusaurus deploy` (GitHub-Pages style; `deploymentBranch: gh-pages`) — but production URL is Netlify, so the real deploy path is likely Netlify auto-build from git (unverified).
+- Deploy: a push to `main` publishes to Netlify (its own git build, the main site) and to GitHub Pages (`.github/workflows/pages.yml`, `noindex` copy under `/react-forminate-docs/`, set by `DOCS_URL`/`DOCS_BASE_URL`/`DOCS_NOINDEX`). Internal links and assets must work under a subpath: use `useBaseUrl` for raw `<img>`/`<a>`. Run `npm run clear` after building with a different base path (stale cache doubles `/fa/`).
 - Env vars: a `.env` exists locally (names not recorded here — not read). `deploy` is the only consumer seen. Requires Node ≥ 18.
 - README.md is the stock Docusaurus template and says `yarn`; the repo actually uses npm (`package-lock.json`).
 

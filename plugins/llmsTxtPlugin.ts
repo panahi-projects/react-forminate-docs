@@ -73,7 +73,8 @@ export default function llmsTxtPlugin(context: LoadContext): Plugin {
       const { currentLocale, defaultLocale } = context.i18n;
       if (currentLocale !== defaultLocale) return;
 
-      const site = siteConfig.url.replace(/\/$/, "") + siteConfig.baseUrl;
+      const origin = siteConfig.url.replace(/\/$/, "");
+      const site = origin + siteConfig.baseUrl;
       const url = (permalink: string) => site + permalink.replace(/^\//, "");
 
       const source = await fs.readFile(
@@ -92,7 +93,7 @@ export default function llmsTxtPlugin(context: LoadContext): Plugin {
         const title =
           heading && doc.title === doc.id.split("/").pop() ? heading : doc.title;
         const description = heading ? "" : doc.description?.replace(/\s+/g, " ");
-        return `- [${title}](${url(doc.permalink)})${description ? `: ${description}` : ""}`;
+        return `- [${title}](${origin}${doc.permalink})${description ? `: ${description}` : ""}`;
       };
 
       const index = [
