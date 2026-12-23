@@ -21,7 +21,7 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
   - `src/components/CodePlayground/` — `CodePreview` (code/preview tabs, wrap toggle, expand/collapse, copy button, console drawer, schema.org microdata + hidden SEO text), `ConsoleDrawer`, `CopyButton`.
   - `src/components/{FeatureCard,FeatureSection,HomepageFeatures,UseCaseCards,ComparisonTable,ui/Button,Layout/{Header,Footer}}` — homepage/marketing UI, each with a co-located `*.module.css`.
   - `src/theme/` — swizzled Docusaurus theme components (Navbar, Footer, `Layout` wrapper). `Layout` wrapper injects the Clicky analytics badge/script site-wide.
-  - `src/pages/index.tsx` — homepage; renders only `Layout/Header/Header` (feature sections are commented out).
+  - `src/pages/index.tsx` — homepage; renders only `Layout/Header/Header` (feature sections are commented out). It uses `FormParticles` (canvas background) and `LiveEditor` (editable schema with a live form; styled with a react-forminate theme, no editor dependency).
   - `plugins/rawLoaderPlugin.ts` — webpack rule: `*.code.(ts|tsx|js|jsx|txt)` loaded via `raw-loader` (used to show source as text).
   - `types/` — shared types (`CodeProps`) and `*.mdx` module declaration; imported via `@site/types`.
 - Path aliases: Docusaurus `@site/*` (repo root), `@theme/*`, `@theme-original/*`, `@docusaurus/*`. `tsconfig.json` only extends `@docusaurus/tsconfig` (editor-only; "not used in compilation").
@@ -67,6 +67,8 @@ The documentation + marketing site for **react-forminate**, a JSON-schema-driven
 ## Gotchas & house rules
 - **Two languages.** Every English docs, blog or `ai.md` change needs the same change under `i18n/fa/` (same relative path). Persian headings keep the English anchor as `{#slug}`. UI strings use `<Translate>`, with values in `i18n/fa/*.json` (`npm run write-translations -- --locale fa` adds new keys). `npm start` serves one locale at a time (`-- --locale fa`).
 - **Themes.** Dark is the default, light is switchable. `.rf-demo` (the CodePreview widget) is always dark and left to right.
+- The global form colors in `custom.css` skip the home page (`:not(.page-home *)`); the live editor brings its own.
+- The Persian build mirrors every `left` and `right`, also inside `dir="ltr"` boxes. Use logical properties there (`margin-inline-start`, `text-align: start`).
 - The minifier also reorders CSS; scope theme variables with `html[data-theme=…]`.
 - Tailwind comes only from the CDN script in `docusaurus.config.ts`. Don't `@import "tailwindcss"` in `custom.css`: nothing processes it, and the minifier turns its layered reset into one that overrides headings and links.
 - The minifier also reorders rules of equal specificity. Theme-specific variables need `html[data-theme="light"]` (see `custom.css`), not source order.

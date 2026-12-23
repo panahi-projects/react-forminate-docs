@@ -20,9 +20,6 @@
   "home.subtitle": {
     "message": "{name} اسکیماهای JSON را به فرم‌های پویا با اعتبارسنجی داخلی، منطق شرطی و فیلدهای متصل به API تبدیل می‌کند."
   },
-  "home.tagline": {
-    "message": "وقت کمتری صرف سیم‌کشی فرم‌ها کنید و وقت بیشتری صرف ساخت امکانات."
-  },
   "home.getStarted": {
     "message": "شروع کنید"
   },
@@ -46,6 +43,36 @@
   },
   "home.developedBy": {
     "message": "توسعه‌دهنده:"
+  },
+  "home.metaTitle": {
+    "message": "ساخت فرم در React از اسکیمای JSON"
+  },
+  "home.copyCommand": {
+    "message": "کپی دستور نصب"
+  },
+  "home.copied": {
+    "message": "کپی شد"
+  },
+  "home.editor.title": {
+    "message": "کد را تغییر دهید و فرم را ببینید"
+  },
+  "home.editor.hint": {
+    "message": "ویرایش کنید"
+  },
+  "home.editor.reset": {
+    "message": "بازنشانی"
+  },
+  "home.editor.label": {
+    "message": "اسکیمای فرم، قابل ویرایش"
+  },
+  "home.editor.preview": {
+    "message": "پیش‌نمایش زنده"
+  },
+  "home.editor.submitted": {
+    "message": "مقدار دریافتی onSubmit:"
+  },
+  "home.editor.cannotRender": {
+    "message": "این اسکیما به‌صورت فرم قابل نمایش نیست. آخرین مقداری را که تغییر داده‌اید بررسی کنید."
   },
   "theme.NavBar.navAriaLabel": {
     "message": "ناوبری اصلی",
