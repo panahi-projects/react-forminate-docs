@@ -6,6 +6,17 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Search engines and AI agents
+
+- **Changed URLs:** the field pages moved from `/docs/built-in-Fields/…` to `/docs/built-in-fields/…` (also under `/fa`). Netlify already redirected the old address to the new one, while the page and the sitemap still named the old one. Old links keep working on Netlify.
+- **Titles and descriptions:** every page has its own description in its own language, and the field, GridView and other pages with one-word titles have a clear one. Menus and headings are unchanged. `llms.txt` shows the new texts.
+- **`robots.txt`** lists the English and Persian sitemaps, and the sitemaps show when a page last changed.
+- **Removed:** the template page `/markdown-page` and the empty blog post `/blog/index`. They redirect, and `/docs` now opens the introduction.
+- The blog's tag, archive and author lists are no longer offered to search engines.
+- The home page describes the site and the library as structured data. The code samples' data is valid now, and their hidden text for search engines is gone.
+- Persian link previews say they are Persian. "Edit this page" in the blog opens this repo.
+- Fonts load without holding up the stylesheet, and browsers keep files with a hashed name.
+
 ### GitHub Pages
 
 - Every push to `main` now deploys to GitHub Pages as well as Netlify.

@@ -1,10 +1,10 @@
 {
   "title": {
-    "message": "وبلاگ",
+    "message": "وبلاگ فرم‌سازی در React",
     "description": "The title for the blog used in SEO"
   },
   "description": {
-    "message": "وبلاگ",
+    "message": "مقاله‌هایی دربارهٔ ساخت فرم در React با react-forminate: مقایسهٔ کتابخانه‌های فرم، فرم‌های مبتنی بر اسکیما و اعتبارسنجی.",
     "description": "The description for the blog used in SEO"
   },
   "sidebar.title": {

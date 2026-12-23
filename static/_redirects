@@ -1,0 +1,7 @@
+# Netlify only. Netlify itself redirects upper case, trailing slashes and http.
+/docs              /docs/intro     301
+/fa/docs           /fa/docs/intro  301
+/blog/index        /blog           301
+/fa/blog/index     /fa/blog        301
+/markdown-page     /               301
+/fa/markdown-page  /fa/            301

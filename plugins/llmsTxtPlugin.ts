@@ -87,13 +87,8 @@ export default function llmsTxtPlugin(context: LoadContext): Plugin {
       );
 
       const link = (doc: Doc) => {
-        // A page whose heading isn't its first line gets that heading as its
-        // description, and its file name as its title.
-        const heading = doc.description?.match(/^#+\s+(.+)/)?.[1];
-        const title =
-          heading && doc.title === doc.id.split("/").pop() ? heading : doc.title;
-        const description = heading ? "" : doc.description?.replace(/\s+/g, " ");
-        return `- [${title}](${origin}${doc.permalink})${description ? `: ${description}` : ""}`;
+        const description = doc.description?.replace(/\s+/g, " ");
+        return `- [${doc.title}](${origin}${doc.permalink})${description ? `: ${description}` : ""}`;
       };
 
       const index = [

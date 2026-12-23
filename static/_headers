@@ -1,0 +1,5 @@
+# Netlify only. These file names contain a hash of their content.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/fa/assets/*
+  Cache-Control: public, max-age=31536000, immutable

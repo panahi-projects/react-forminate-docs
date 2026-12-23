@@ -3,6 +3,6 @@
   "position": 4,
   "link": {
     "type": "generated-index",
-    "description": "Master React Forminate's JSON-driven architecture through core concepts, practical schema examples, and pro tips. Learn how to define forms as data—not components—with type-safe structures for dynamic fields, conditional logic, and real-time validation."
+    "description": "How a React-Forminate form is described as data: the schema structure and its options, the properties all fields share, and validation rules."
   }
 }

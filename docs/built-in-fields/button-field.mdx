@@ -1,0 +1,136 @@
+---
+title: "Button Field: Submit, Reset, Custom Action"
+description: "Put a button inside a React form schema to submit with validation, reset the form or run a custom action that receives the current form values."
+sidebar_label: "Button"
+sidebar_position: 12
+---
+import { Code19 } from "@site/src/components/Codes"
+
+# Button
+
+## Button Field Component
+
+The Button field puts a button **inside** your form schema. It can submit the form (with validation), reset it, or run any custom action, and its `onClick` receives the current form values. It is the easiest way to replace the default submit button or to add a second action next to it.
+
+### Core Properties
+
+```tsx
+interface ButtonFieldType extends BaseField {
+  type: "button";
+  text: string;                                   // Button caption
+  buttonType?: "button" | "submit" | "reset";     // Default: "button"
+  onClick: (
+    event: React.MouseEvent<HTMLButtonElement>,
+    formValues: Record<string, any>,              // Current values of the form
+    isValid?: boolean                             // Only for buttonType: "submit"
+  ) => void;
+  disabled?: boolean | Function;                  // Static or functional
+  variant?: "primary" | "secondary" | "tertiary" | "link";
+  size?: "small" | "medium" | "large";
+  loading?: boolean;                              // Spinner; also disables the button
+  icon?: React.ReactNode;
+  iconPosition?: "left" | "right";                // Default: "left"
+  iconSize?: number;                              // In px
+  iconColor?: string;
+  iconBackgroundColor?: string;
+  className?: string;
+  styles?: React.CSSProperties;
+  disableDefaultStyling?: boolean;                // Render a plain <button>
+}
+```
+
+### Button Types
+
+| `buttonType` | What happens on click |
+|--------------|-----------------------|
+| `"button"`   | Calls `onClick(event, formValues)`. Nothing else. |
+| `"submit"`   | Validates the whole form, calls `onClick(event, formValues, isValid)`, then the form is submitted, so the form's `onSubmit` runs too. |
+| `"reset"`    | Resets values, errors and touched state to the initial schema state, then calls `onClick(event, formValues)`. |
+
+### Basic Usage
+
+```tsx
+{
+  fieldId: "save",
+  type: "button",
+  text: "Save",
+  buttonType: "submit",
+  onClick: (event, values, isValid) => {
+    if (isValid) {
+      console.log("Saving", values);
+    }
+  }
+}
+```
+
+<Code19
+    description="React-Forminate button field used as submit and reset buttons inside the form schema, with the default submit button hidden."
+    features={[
+      "Submit button inside the schema",
+      "Reset button",
+      "Access to form values in onClick",
+      "Validation result in onClick",
+      "Hidden default submit button"
+    ]}
+    keywords={[
+      "react form button",
+      "react-forminate button field",
+      "form reset button",
+      "custom submit button",
+      "dynamic form actions"
+    ]}
+/>
+
+### Hiding the Default Submit Button
+When you add your own submit button, hide the built-in one with the form [options](../form-schema/global-options.mdx#submit):
+```tsx
+const schema = {
+  formId: "newsletter",
+  options: {
+    submit: { visible: false }
+  },
+  fields: [ /* ...your fields and buttons */ ]
+};
+```
+
+### Reset Button
+```tsx
+{
+  fieldId: "clear",
+  type: "button",
+  text: "Clear form",
+  buttonType: "reset"
+}
+```
+
+### Custom Action
+```tsx
+{
+  fieldId: "preview",
+  type: "button",
+  text: "Preview",
+  onClick: (event, values) => openPreviewModal(values)
+}
+```
+
+### Placing Buttons Side by Side
+Combine buttons with the [Grid Layout](../advanced-features/grid-layout.mdx) to put them on one row:
+```tsx
+options: { layout: { layoutType: "grid" } },
+fields: [
+  // ...fields
+  { fieldId: "save", type: "button", text: "Save", buttonType: "submit", gridColumn: 6, onClick: () => {} },
+  { fieldId: "clear", type: "button", text: "Clear", buttonType: "reset", gridColumn: 6, onClick: () => {} }
+]
+```
+
+### Tips
+
+1. **Do not forget `onClick`**<br />
+`onClick` is required by the type, even for reset buttons. Pass an empty function if you don't need it.
+
+2. **One submit path**<br />
+A `buttonType: "submit"` button also triggers the form's `onSubmit`. Put your submit logic in one of the two, not both.
+
+3. **Accessibility**<br />
+Use a clear `text` ("Save profile" is better than "OK"). The button is a real `<button>` element, so keyboard and screen readers work out of the box.

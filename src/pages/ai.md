@@ -1,6 +1,6 @@
 ---
 title: React-Forminate for AI agents
-description: One-page cheat sheet of react-forminate for AI coding agents and people. Schema, field types, validation, conditional fields, dynamic options, styling, hooks, custom fields and complete examples.
+description: The whole react-forminate library on one page for AI coding agents and people. Schema, field types, validation, styling, hooks and full examples.
 hide_table_of_contents: false
 ---
 

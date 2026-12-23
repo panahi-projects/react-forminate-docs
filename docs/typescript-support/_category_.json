@@ -3,6 +3,6 @@
   "position": 8,
   "link": {
     "type": "generated-index",
-    "description": "Type your form schemas and extend React-Forminate's interfaces with TypeScript."
+    "description": "Type your form schemas, fields, computed options and themes with the TypeScript types that React-Forminate exports."
   }
 }

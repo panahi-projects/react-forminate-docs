@@ -1,0 +1,66 @@
+---
+title: "فیلد فاصله‌انداز (Spacer)"
+description: "بین فیلدهای فرم فاصلهٔ عمودی یا افقی یا یک خط جداکننده اضافه کنید، مستقیم از اسکیما و بدون CSS اضافه. ویژگی‌ها و مثال‌های Spacer."
+sidebar_label: "فاصله‌انداز"
+sidebar_position: 14
+---
+
+# فاصله‌انداز
+
+## کامپوننت فیلد فاصله‌انداز {#spacer-field-component}
+
+فیلد Spacer بین فیلدها فضای خالی ایجاد می‌کند تا برای فاصله‌های سادهٔ عمودی یا افقی به CSS اضافه نیاز نداشته باشید. این فیلد مقداری نگه نمی‌دارد و اعتبارسنجی از آن صرف‌نظر می‌کند.
+
+### ویژگی‌های اصلی {#core-properties}
+
+```tsx
+interface SpacerFieldType extends BaseField {
+  type: "spacer";
+  as: "div" | "section" | "article" | "main" | "header" | "footer"; // Wrapper tag
+  width?: string | number;   // Default: "100%"
+  height?: string | number;  // Default: 16 (px)
+  className?: string;
+  children?: React.ReactNode; // Optional content inside the space (e.g. a divider)
+}
+```
+
+### استفادهٔ پایه {#basic-usage}
+
+```tsx
+{
+  fieldId: "gap1",
+  type: "spacer",
+  as: "div",
+  height: 32 // 32px of vertical space
+}
+```
+
+### خط جداکننده {#divider-line}
+```tsx
+{
+  fieldId: "divider",
+  type: "spacer",
+  as: "div",
+  height: 24,
+  children: <hr />
+}
+```
+
+### فاصلهٔ افقی در گرید {#horizontal-space-in-a-grid}
+درون [چیدمان گرید](../advanced-features/grid-layout.mdx)، برای خالی گذاشتن ستون‌ها از `gridColumn` استفاده کنید:
+```tsx
+{
+  fieldId: "emptyColumns",
+  type: "spacer",
+  as: "div",
+  gridColumn: 3
+}
+```
+
+### نکته‌ها {#tips}
+
+1. **Spacer در برابر CSS**<br />
+برای فاصله‌های موردی، spacer سریع‌تر است. برای فاصله‌گذاری یکنواخت در کل فرم، بهتر است `containerClassName` / `containerStyles` را روی فیلدها به کار ببرید.
+
+2. **جابه‌جایی (offset)**<br />
+برای هل دادن یک فیلد تنها به راست یا قرار دادن آن در وسط، به‌جای spacer از `offsetColumnStart` / `offsetColumnEnd` استفاده کنید. [چیدمان گرید](../advanced-features/grid-layout.mdx#offsets) را ببینید.

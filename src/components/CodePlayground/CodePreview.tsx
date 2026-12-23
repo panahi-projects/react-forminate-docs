@@ -1,6 +1,6 @@
 // Updated CodePreview component with gradient overlay and improved button styling
 import { Highlight, themes } from "prism-react-renderer";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import ConsoleViewer from "./ConsoleDrawer";
 import CopyButton from "./CopyButton";
 import styles from "./CodePreview.module.css";
@@ -43,6 +43,8 @@ export function CodePreview({
   const [wrapCode, setWrapCode] = useState(true);
   const [lineCount, setLineCount] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
+  const titleId = useId();
+  const terms = [...(keywords ?? []), ...(features ?? [])];
 
   // Parse the code for truncation markers
   const hasTruncateMarkers =
@@ -96,12 +98,12 @@ ${afterTruncate.split("\n").slice(-2).join("\n")}
       className={`${styles.container} rf-demo`}
       dir="ltr"
       itemScope
-      itemType="https://schema.org/Code"
-      aria-labelledby={title ? "code-title" : undefined}
+      itemType="https://schema.org/SoftwareSourceCode"
+      aria-labelledby={title ? titleId : undefined}
     >
       {title && (
         <div className={styles.titleContainer}>
-          <h3 className={styles.title} id="code-title" itemProp="name">
+          <h3 className={styles.title} id={titleId} itemProp="name">
             {title}
             {focusedTitle && (
               <span className={styles.focusedTitle}>{focusedTitle}</span>
@@ -111,17 +113,12 @@ ${afterTruncate.split("\n").slice(-2).join("\n")}
       )}
 
       {description && <meta itemProp="description" content={description} />}
-
-      {keywords && <meta itemProp="keywords" content={keywords.join(", ")} />}
-
-      {/* Add hidden SEO content */}
-      <div className={styles.visuallyHidden}>
-        <p>
-          This code example demonstrates {description || title} in
-          React-Forminate.
-        </p>
-        {features && <p>Key features shown: {features.join(", ")}</p>}
-      </div>
+      {terms.length > 0 && <meta itemProp="keywords" content={terms.join(", ")} />}
+      <meta itemProp="programmingLanguage" content={language || "TypeScript"} />
+      <meta
+        itemProp="codeRepository"
+        content="https://github.com/panahi-projects/react-forminate"
+      />
 
       <div className={styles.tabContainer}>
         <div className={styles.tabButtons}>
@@ -147,28 +144,10 @@ ${afterTruncate.split("\n").slice(-2).join("\n")}
         </div>
       </div>
 
-      {/* Hidden SEO-optimized raw code */}
-      <div
-        style={{ display: "none" }}
-        aria-hidden="true"
-        itemProp="codeSample"
-        itemScope
-        itemType="https://schema.org/SoftwareSourceCode"
-      >
-        <meta itemProp="name" content={title || "Code Example"} />
-        <meta
-          itemProp="programmingLanguage"
-          content={language || "TypeScript"}
-        />
-        <meta
-          itemProp="codeRepository"
-          content="https://github.com/panahi-projects/react-forminate"
-        />
-        <meta itemProp="license" content="MIT" />
-        <meta itemProp="version" content="1.0.0" />
-        {description && <meta itemProp="description" content={description} />}
-        <pre>{cleanCode.replace(/\r\n/g, "\n")}</pre>
-      </div>
+      {/* The "Code" tab for readers without JavaScript, such as crawlers */}
+      <pre hidden itemProp="text">
+        {cleanCode.replace(/\r\n/g, "\n")}
+      </pre>
 
       <div className="relative">
         {activeTab === "preview" ? (
@@ -240,12 +219,7 @@ ${afterTruncate.split("\n").slice(-2).join("\n")}
 
             <div className={styles.codeContainer} style={{ maxHeight }}>
               <div className={styles.codeContent}>
-                <pre itemScope>
-                  <meta itemProp="programmingLanguage" content="TypeScript" />
-                  <meta
-                    itemProp="codeRepository"
-                    content="https://github.com/panahi-projects/react-forminate"
-                  />
+                <pre>
                   <code>
                     <Highlight
                       code={displayCode}

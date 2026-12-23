@@ -1,4 +1,7 @@
 ---
+title: "Custom Submit Buttons"
+description: "Three ways to customize form submission in React-Forminate: change the default button, add a button field, or submit from outside with useForm."
+sidebar_label: "Custom Form Submit"
 sidebar_position: 2
 ---
 
@@ -7,7 +10,7 @@ sidebar_position: 2
 React-Forminate provides flexibility to create custom submit buttons while maintaining full access to form state and validation. There are three ways to do it:
 
 1. **Customize the default button** with `options.submit` in your schema.
-2. **Put a button inside the schema** with the [Button field](../built-in-Fields/button-field.mdx).
+2. **Put a button inside the schema** with the [Button field](../built-in-fields/button-field.mdx).
 3. **Use your own button outside the form**, with a provider and the `useForm` hook. This is useful when you need complete control over the submission UI/UX.
 
 ## Customizing the Default Button
@@ -81,7 +84,7 @@ A `button` field with `buttonType: "submit"` validates the form and receives the
 }
 ```
 
-See the [Button field](../built-in-Fields/button-field.mdx) for reset buttons, custom actions and a live demo.
+See the [Button field](../built-in-fields/button-field.mdx) for reset buttons, custom actions and a live demo.
 
 ## Submit Button Outside the Form
 

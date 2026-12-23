@@ -1,0 +1,130 @@
+---
+title: "MultiSelect Field With Search"
+description: "A searchable dropdown for picking several values in a React form: tags for selected items, options from an API, and minimum or maximum selections."
+sidebar_label: "MultiSelect"
+sidebar_position: 8
+---
+import { Code18 } from "@site/src/components/Codes"
+
+# MultiSelect
+
+## MultiSelect Field Component
+
+The MultiSelect field lets users pick several values from one dropdown. It has a built-in search box, selected items are shown as tags, and the value is always an **array**. Use it instead of a long checkbox group when the option list is large.
+
+### Core Properties
+
+```tsx
+interface MultiSelectFieldType extends BaseField {
+  type: "multiSelect";
+  options?: Array<string | { value: string | number, label: string | number }>;
+  dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field
+  placeholder?: string;     // Text shown when nothing is selected (default: "Select options")
+  debounceSearch?: number;  // Delay of the search in ms (default: none)
+  showClearAll?: boolean;   // Show a "Clear all" button when something is selected
+}
+```
+
+### Basic Usage
+
+```tsx
+function SkillsExample() {
+  const schema = {
+    formId: "skills-form",
+    fields: [{
+      fieldId: "skills",
+      type: "multiSelect",
+      label: "Skills",
+      placeholder: "Pick your skills",
+      options: ["React", "TypeScript", "Node.js", "GraphQL"]
+    }]
+  };
+  return <DynamicForm formData={schema} />;
+}
+```
+
+The submitted value is an array of the selected option values:
+
+```json
+{ "skills": ["React", "TypeScript"] }
+```
+
+<Code18
+    description="React-Forminate multiSelect field with search, clear-all button, label/value options and minimum-items validation."
+    features={[
+      "Multiple selection in one dropdown",
+      "Built-in search with debounce",
+      "Clear all button",
+      "Label/value options",
+      "minItems validation"
+    ]}
+    keywords={[
+      "react multi select",
+      "react-forminate multiSelect",
+      "multi select dropdown",
+      "searchable select",
+      "form validation"
+    ]}
+/>
+
+### Label/Value Pairs
+```tsx
+{
+  fieldId: "languages",
+  type: "multiSelect",
+  options: [
+    { value: "en", label: "English" },
+    { value: "de", label: "German" },
+    { value: "fa", label: "Persian" }
+  ]
+}
+```
+
+### Options from API
+The `dynamicOptions` config works exactly like the [Select field](./select-field.mdx#dynamic-options-from-api):
+```tsx
+{
+  fieldId: "tags",
+  type: "multiSelect",
+  dynamicOptions: {
+    endpoint: "/api/tags",
+    fetchOnInit: true,
+    transformResponse: (data) =>
+      data.map(tag => ({ label: tag.name, value: tag.id }))
+  }
+}
+```
+
+### Validation Examples
+
+#### Required Selection
+```tsx
+{
+  fieldId: "skills",
+  type: "multiSelect",
+  required: true // An empty array counts as "not filled"
+}
+```
+
+#### Minimum and Maximum Selections
+```tsx
+{
+  fieldId: "skills",
+  type: "multiSelect",
+  validation: [
+    { minItems: 2, message: "Select at least 2 skills" },
+    { maxItems: 5, message: "Select at most 5 skills" }
+  ]
+}
+```
+
+### Tips
+
+1. **Select vs. MultiSelect**<br />
+Use `type: "select"` when only one value is allowed, and `type: "multiSelect"` when users can choose more than one.
+
+2. **Large option lists**<br />
+The list is filtered on every key. If that feels slow with thousands of options, set `debounceSearch` to 150–300 ms. Enable `showClearAll` so users can start over in one click.
+
+3. **Checkbox vs. MultiSelect**<br />
+For 2–6 options a [Checkbox group](./checkbox-field.mdx) is easier to scan. For longer lists, MultiSelect saves space.

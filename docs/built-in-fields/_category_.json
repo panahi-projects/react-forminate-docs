@@ -1,0 +1,8 @@
+{
+  "label": "Built-in Fields",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "description": "All field types that ship with React-Forminate, from text inputs, selects and file upload to containers and API-driven grids, with examples."
+  }
+}

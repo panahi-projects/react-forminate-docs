@@ -3,6 +3,6 @@
   "position": 7,
   "link": {
     "type": "generated-index",
-    "description": "Style React-Forminate forms and replace its built-in components with your own."
+    "description": "Style React-Forminate forms with themes, replace its built-in components with your own, and add new field types that match."
   }
 }

@@ -5,7 +5,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const config: Config = {
-  title: "React-Forminate | Modern React Form Library",
+  title: "React-Forminate",
   tagline: "The simplest way to build forms in React with built-in validation",
   favicon: "img/favicon.ico",
 
@@ -48,19 +48,25 @@ const config: Config = {
           // Remove this to remove the "edit this page" links.
         },
         blog: {
+          blogTitle: "Blog: Building Forms in React",
+          blogDescription:
+            "Articles about building React forms with react-forminate: form library comparisons, schema-driven forms and validation.",
           showReadingTime: true,
           feedOptions: {
             type: ["rss", "atom"],
             xslt: true,
           },
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
           editUrl:
-            "https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/",
+            "https://github.com/panahi-projects/react-forminate-docs/tree/main/",
           // Useful options to enforce blogging best practices
           onInlineTags: "warn",
           onInlineAuthors: "warn",
           onUntruncatedBlogPosts: "warn",
+        },
+        sitemap: {
+          lastmod: "date",
+          changefreq: null,
+          priority: null,
         },
         theme: {
           customCss: [
@@ -89,7 +95,6 @@ const config: Config = {
           "React-Forminate is a comprehensive React form library with built-in validation, dynamic fields, and customizable components for building complex forms with ease.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:locale", content: "en_US" },
       { property: "og:image:alt", content: "React-Forminate Logo" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:creator", content: "@PanahiProjects" },
@@ -184,6 +189,21 @@ const config: Config = {
     },
     minify: false,
   } satisfies Preset.ThemeConfig,
+
+  // Linked here, not with @import in custom.css, which delays the first paint.
+  headTags: [
+    {
+      tagName: "link",
+      attributes: {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossorigin: "anonymous",
+      },
+    },
+  ],
+  stylesheets: [
+    "https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&family=Vazirmatn:wght@100..900&display=swap",
+  ],
 
   scripts: [
     {

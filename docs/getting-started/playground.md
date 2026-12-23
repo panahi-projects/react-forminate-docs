@@ -1,4 +1,5 @@
 ---
+description: "Try React Forminate in the browser: open the CodeSandbox playground, edit a sample form schema, or set up the same playground on your own machine."
 sidebar_position: 3
 ---
 

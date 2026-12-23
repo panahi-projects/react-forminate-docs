@@ -1,0 +1,8 @@
+{
+  "label": "GridView",
+  "position": 8.5,
+  "link": {
+    "type": "generated-index",
+    "description": "Use the GridView field to let people pick an item from a paginated grid of cards loaded from an API, with images, labels and prices."
+  }
+}
