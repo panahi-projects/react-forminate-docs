@@ -36,9 +36,12 @@ All custom event handlers receive the following parameters:
   fieldId: string,
   values: Record<string, any>,
   fieldSchema: FormFieldType,
-  formSchema: FormDataCollectionType
+  formSchema: FormDataCollectionType,
+  errors?: Record<string, string>
 ) => void
 ```
+
+`errors` holds the current error messages by field. `onCustomFocus` and `onCustomBlur` don't receive it.
 
 ## Usage Examples
 ### Basic Change Handler

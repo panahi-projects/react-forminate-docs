@@ -436,7 +436,7 @@ required: ({ values }) => values.contact === "phone"
 required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
 ```
 
-تابع `{ fieldId, values, fieldSchema, formSchema }` را دریافت می‌کند و باید مقدار را **به‌صورت همگام** برگرداند.
+تابع `{ fieldId, values, fieldSchema, formSchema }` را دریافت می‌کند و باید مقدار را **به‌صورت همگام** برگرداند. promise با یک هشدار در کنسول نادیده گرفته می‌شود: اگر `defaultValue` داده باشید از آن استفاده می‌شود، وگرنه ویژگی تنظیم‌نشده حساب می‌شود (`required` فعال می‌ماند).
 
 ```ts
 {
@@ -548,6 +548,7 @@ validation: [{ type: "iban" }]
 
 - با `validateFieldsOnBlur: true` (پیش‌فرض): وقتی فیلد برای اولین بار فوکوس را از دست می‌دهد و سپس با هر تغییر (با debounce به مدت 500 ms برای هر فیلد).
 - با `validateFieldsOnBlur: false`: با هر تغییر هنگام تایپ.
+- گروه‌های `checkbox` و `radio`: وقتی کاربر از گروه خارج شود، نه بین گزینه‌های آن.
 - هنگام ارسال: همه فیلدهای نمایان و فعال.
 - فیلدهای خالی که `required` نیستند همه قانون‌ها را با موفقیت می‌گذرانند. فیلدهای پنهان و غیرفعال اعتبارسنجی نمی‌شوند.
 
@@ -632,7 +633,7 @@ callbackها در `events` قرار می‌گیرند. این‌ها علاوه 
   type: "email",
   label: "Email",
   events: {
-    onCustomBlur: (event, fieldId, values, fieldSchema, formSchema) => {
+    onCustomBlur: (event, fieldId, values, fieldSchema, formSchema) => { // others also get errors as 6th argument
       console.log(fieldId, values[fieldId]);
     }
   }
@@ -690,6 +691,8 @@ export const Page = () => (
   </FormRegistryProvider>
 );
 ```
+
+**ارسال دوباره:** promise را از `onSubmit` برگردانید. تا تمام شدن آن، ارسال‌های بعدی نادیده گرفته می‌شوند؛ promiseی که هیچ‌وقت تمام نشود فرم را تا زمان بازنشانی قفل می‌کند.
 
 **هنگام ذخیره**، `isLoading` را بدهید تا دکمهٔ داخلی غیرفعال شود. `submit.component` خودتان به‌طور خودکار غیرفعال نمی‌شود.
 
@@ -1216,6 +1219,7 @@ const Toolbar = () => {
 - درخواست‌های `dynamicOptions` همیشه پارامترهای query به نام `page` و `limit` دارند و بدنه ندارند.
 - `dynamicOptions.pagination.metadataPath` استفاده نمی‌شود.
 - درست پس از تغییر یک فیلد والد، لحظه کوتاهی (تا حدود نیم ثانیه) وجود دارد که در آن فیلد وابسته `dynamicOptions` هنوز انتخاب قدیمی را نگه می‌دارد. مقادیر وابسته را روی سرور بررسی کنید.
+- قانون‌های `url`، `password` و `file` اولین بار که اجرا شوند دانلود می‌شوند: در تست‌ها منتظر اولین خطای آن‌ها بمانید (`findByText`).
 - `{ type: "url" }` آدرس‌های نسبی را می‌پذیرد، مگر اینکه `requireAbsolute: true` یا `allowRelative: false` را تنظیم کنید.
 - `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند: مقدار فیلد همان `File` انتخاب‌شده است (پیش از 1.2.1 یک URL ساختگی بود). در عوض آپلود را در `onSubmit` خودتان انجام دهید.
 - `select` مقدار خود را به‌صورت متن ذخیره می‌کند، حتی برای گزینه‌هایی با مقدار عددی.

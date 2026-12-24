@@ -130,6 +130,10 @@ const uploadFiles = async (values) => {
 `uploadUrl`، `uploadMethod`، `uploadHeaders`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و هیچ‌وقت اثری نداشته‌اند. `storageFormat: "remoteUrl"` هم چیزی بارگذاری نمی‌کند: از نسخهٔ 1.2.1 مقدار فیلد همان `File` انتخاب‌شده است، در حالی که نسخه‌های قبلی یک نشانی ساختگی ذخیره می‌کردند و فایل از دست می‌رفت.
 :::
 
+### پیش‌نمایش {#preview}
+
+با `preview: true` فایل‌های انتخاب‌شده همراه با دکمهٔ حذف فهرست می‌شوند. اگر `storageFormat` برابر `blobUrl` یا `base64` باشد، تصویرها به‌صورت بندانگشتی و حداکثر 6rem نمایش داده می‌شوند. ظاهر فهرست را با بخش‌های `filePreview` و `fileRemove` در [تم](../customization/custom-themes-styling.mdx) تغییر دهید.
+
 ### نمونه‌های اعتبارسنجی {#validation-examples}
 #### اعتبارسنجی سفارشی {#custom-validation}
 

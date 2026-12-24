@@ -44,6 +44,22 @@ const formData = {
 
 تا وقتی ویژگی `isLoading` در `DynamicForm` برابر `true` است، دکمه پیش‌فرض غیرفعال است و متن "Submitting..." را نشان می‌دهد. [بارگذاری اسکلتون](./skeleton-loading.mdx#submitting-state) را ببینید.
 
+### جلوگیری از ارسال دوباره {#double-submits}
+
+وقتی `onSubmit` یک promise برمی‌گرداند، فرم تا تمام شدن آن ارسال‌های بعدی را نادیده می‌گیرد؛ پس دابل‌کلیک داده را دو بار نمی‌فرستد. هنگام اعتبارسنجی فرم هم همین‌طور است. اگر درخواست شکست بخورد، کاربر می‌تواند دوباره ارسال کند.
+
+```tsx
+<DynamicForm
+  formData={formData}
+  onSubmit={async (values, isValid) => {
+    if (!isValid) return;
+    await api.save(values); // submits are ignored until this is done
+  }}
+/>
+```
+
+promiseی که هیچ‌وقت تمام نشود، فرم را تا زمان بازنشانی (reset) قفل نگه می‌دارد؛ پس برای درخواست‌هایتان مهلت زمانی (timeout) بگذارید. ظاهر دکمه خودبه‌خود تغییر نمی‌کند؛ برای آن از `isLoading` استفاده کنید.
+
 ### جایگزین کردن دکمه {#replacing-the-button}
 `component` به‌جای دکمه پیش‌فرض، داخل `<form>` رندر می‌شود. یک دکمه با `type="submit"` فرم را مثل همیشه ارسال می‌کند: فرم اعتبارسنجی می‌شود و `onSubmit` فراخوانی می‌شود.
 

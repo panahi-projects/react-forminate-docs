@@ -129,6 +129,10 @@ const uploadFiles = async (values) => {
 `uploadUrl`, `uploadMethod`, `uploadHeaders`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and have never had an effect. `storageFormat: "remoteUrl"` doesn't upload either: from 1.2.1 the value is the chosen `File`, while older versions stored a made-up URL and lost the file.
 :::
 
+### Preview
+
+With `preview: true`, the chosen files are listed with a remove button. Images are shown as thumbnails of at most 6rem when `storageFormat` is `blobUrl` or `base64`. Style the list with the `filePreview` and `fileRemove` parts of a [theme](../customization/custom-themes-styling.mdx).
+
 ### Validation Examples
 #### Custom Validation
 
