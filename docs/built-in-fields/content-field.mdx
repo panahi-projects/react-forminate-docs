@@ -46,7 +46,7 @@ interface ContentFieldType extends BaseField {
 }
 ```
 
-`as` also accepts your own component:
+HTML tags are limited to a [list of layout and text tags](../form-schema/untrusted-schemas.mdx#allowed-tags). For anything else, such as a link, `as` also accepts your own component:
 ```tsx
 const InfoBox = ({ children }) => <div className="info-box">{children}</div>;
 

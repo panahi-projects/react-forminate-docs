@@ -182,6 +182,15 @@ const UserProfileForm = {
       ]
     },
     {
+      fieldId: "schoolName",
+      type: "text",
+      label: "School Name",
+      visibility: {
+        fn: ({ values }) => values.userType === "student",
+        dependsOn: ["userType"]
+      }
+    },
+    {
       fieldId: "studentId",
       type: "text",
       label: "Student ID",

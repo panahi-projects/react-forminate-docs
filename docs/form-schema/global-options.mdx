@@ -162,8 +162,12 @@ interface DynamicFormProps {
   onSubmit?: (values: any, isValid: boolean) => void;
   isLoading?: boolean;                              // Disables the submit button and shows "Submitting..."
   customProvider?: React.FC<FormProviderType>;      // Use your own provider instead of the default one
+  allowedOrigins?: string[];                        // Since 1.2.0: sites dynamicOptions may request besides your own
 }
 ```
+
+#### allowedOrigins
+Limits the requests of `dynamicOptions` to your page's own origin and the ones you list. Set it when the schema comes from somewhere you don't trust. See [Untrusted Schemas](./untrusted-schemas.mdx).
 
 #### isLoading
 Use it to block double submits while your request is running:

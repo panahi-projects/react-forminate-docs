@@ -6,6 +6,13 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### react-forminate 1.2.0
+
+- **New page, "Schemas From Untrusted Sources"**, in English and Persian: `validateSchema`, `allowedOrigins`, the tags that `as` accepts, and what is not protected.
+- The pages for dynamic options, the form schema, `container`, `group`, `content` and overriding components, and the AI page, describe the same changes.
+- Two examples (conditional fields, functional props) used a field that their form didn't have.
+- The live demos still run 1.1.1. Update the dependency when 1.2.0 is on npm, before these pages go live.
+
 ### Blog
 
 - **New post, "Which React Form Library Should You Use?"**, in English and Persian: React-Forminate, React Hook Form and Formik compared with the library's benchmark, when each one fits, and how to render a form that your server sends as JSON. Its bar charts (`src/components/Benchmark`) are plain HTML and work without JavaScript.

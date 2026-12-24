@@ -1,0 +1,135 @@
+---
+title: "Schemas From Untrusted Sources"
+description: "Check and render a React form schema that comes from an API, a user or a language model: validateSchema, allowedOrigins, allowed tags and the limits."
+sidebar_label: "Untrusted Schemas"
+sidebar_position: 4
+---
+
+# Schemas From Untrusted Sources
+
+A schema without functions is plain JSON, so it can come from your backend, a CMS, a user or a language model. If your own code didn't write it, treat it like any other input: check it first, and limit what it can reach.
+
+:::warning Not a sandbox
+Even a valid schema decides what your form asks for and where it loads its options from. The library blocks the worst cases, listed below. It can't tell whether a form is honest.
+:::
+
+:::info
+Everything on this page needs **react-forminate 1.2.0** or later.
+:::
+
+## Check, Then Render
+
+```tsx
+import { DynamicForm, validateSchema, type FormDataCollectionType } from "react-forminate";
+import { Component, type ReactNode } from "react";
+
+class FormBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  render() {
+    return this.state.failed ? <p>This form can't be shown.</p> : this.props.children;
+  }
+}
+
+const RemoteForm = ({ schema }: { schema: FormDataCollectionType }) => {
+  const errors = validateSchema(schema).filter((issue) => issue.severity === "error");
+
+  if (errors.length > 0) {
+    console.error(errors);
+    return <p>This form can't be shown.</p>;
+  }
+
+  return (
+    <FormBoundary key={schema.formId}>
+      <DynamicForm
+        formData={schema}
+        allowedOrigins={["https://api.example.com"]}
+        onSubmit={(values, isValid) => isValid && send(values)}
+      />
+    </FormBoundary>
+  );
+};
+```
+
+The check does not find every mistake, so `FormBoundary` catches the rest. Without an error boundary, a bad value can blank your whole app.
+
+## validateSchema
+
+`validateSchema(schema, options?)` returns a list of issues. It never throws, whatever you pass to it.
+
+```ts
+interface SchemaIssue {
+  severity: "error" | "warning";
+  path: string;    // e.g. "fields[2].validation[0].pattern"
+  message: string;
+}
+```
+
+| Severity | Examples |
+|----------|----------|
+| `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a `visibility`, `dependsOn` or `equalTo` that names a missing field, options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves |
+| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction` |
+
+- **Your own types.** Name the field types and validation rules that are not registered where the check runs, for example on a server: `validateSchema(schema, { customTypes: ["rating"] })`.
+- **On a server.** It needs no DOM, so it also runs in plain Node, for example before you save a schema. `react` has to be installed there.
+- **Bundle size.** It adds nothing to your bundle unless you import it.
+
+An empty list means that nothing was found, not that the schema is safe.
+
+## Limit Where Options Load From
+
+[`dynamicOptions`](../advanced-features/dynamic-options.mdx) can put field values into a URL. In a schema you don't trust, that could send what the user types to any site. `allowedOrigins` limits the requests to your page's own origin and the ones you list:
+
+```tsx
+<DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />
+```
+
+- An origin is the protocol, host and port, without a path. An empty list `[]` allows only your page's own origin.
+- A blocked request is not sent. The field has no options, and the console shows an error.
+- It is a prop only. An `allowedOrigins` inside the schema does nothing.
+- Without the prop, requests can go to any site.
+- **If a `FormProvider` is around your `DynamicForm`, set `allowedOrigins` on the outermost `FormProvider`.** There, the prop on `DynamicForm` has no effect, and the console says so.
+
+### Passwords
+
+The value of a `password` field is never put into a request, with or without `allowedOrigins`.
+
+A schema can still find out something about it. It can show a field that loads options only while the password contains a certain letter, for example with `visibility`, and then the request itself gives that away. `allowedOrigins` keeps such requests from other sites too, so set it whenever a form from an untrusted source has a password.
+
+## Allowed Tags
+
+In `container`, `group`, `content` and `spacer`, `as` accepts these tags:
+
+`div`, `span`, `p`, `section`, `article`, `main`, `header`, `footer`, `aside`, `nav`, `fieldset`, `h1` to `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `small`, `strong`, `em`, `label`, `figure`, `figcaption`
+
+`content` and `spacer` also accept `hr`, as long as nothing is inside it.
+
+Any other tag, such as `iframe` or `a`, renders as a `div`, and the console shows a warning. If you need another element, pass a React component. JSON can't contain one, so only your own code can do that:
+
+```tsx
+const HelpLink = ({ children }) => <a href="/help">{children}</a>;
+
+{ fieldId: "help", type: "content", as: HelpLink, content: "Need help?" }
+```
+
+These elements, and the options of a `radio` field, take only known attributes. A schema can't add:
+
+- `dangerouslySetInnerHTML`, `is` and `srcDoc`
+- `formAction`, `formMethod` and the other attributes that change how a form is sent
+- handlers written as text, such as `onfocus`. Functions in your own code work.
+
+An option of a `radio` field accepts `id`, `title`, `style`, `disabled`, `tabIndex`, `data-*` and `aria-*` besides `value` and `label`.
+
+In `options.theme.components` of a schema, only React components count. To use a custom element such as `my-input`, set it in your app's `FormThemeProvider`.
+
+## What Is Not Protected
+
+- **Misleading forms.** A form can ask for anything. A `text` field with the label "Password" is not a `password` field, so its value can be sent.
+- **Your own server.** Requests to your page's origin are always allowed, with any path, method and headers.
+- **Redirects.** A server you allow can redirect a request to another site.
+- **Your own `customProvider`.** If it loads options with its own code, `allowedOrigins` doesn't cover that.
+- **Styles and images.** `styles` and `className` can cover parts of the page. Styles, and the default value of a `file` field, can load images from any site.
+- **Slow patterns.** A valid `pattern` can still be slow enough to block the browser.
+- **Other forms on the page.** With the `form` attribute, a field can become part of another form of your page, and a `button` can submit that form, to its own address. A `label` can point to a control outside the form.
+- **Your own components.** A component in `as`, in a theme or from `registerField` can get any prop. Check a prop such as `href` before you use it.
+- **Other broken values.** Malformed `fields`, `options`, patterns, labels and content no longer crash the form, but other wrong values, such as text in `styles`, still can. Keep an error boundary around it.

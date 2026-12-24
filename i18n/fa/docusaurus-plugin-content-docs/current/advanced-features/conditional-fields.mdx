@@ -177,6 +177,17 @@ const ConditionalForm = {
       }
     },
     {
+      fieldId: "verified",
+      type: "checkbox",
+      label: "Identity",
+      description: "My identity is verified",
+      visibility: {
+        dependsOn: "userType",
+        condition: "equals",
+        value: "admin"
+      }
+    },
+    {
       fieldId: "adminCode",
       type: "text",
       label: "Admin Security Code",
