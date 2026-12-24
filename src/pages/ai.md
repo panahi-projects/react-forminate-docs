@@ -317,11 +317,11 @@ A `required` single checkbox must be checked, whatever its unchecked value is.
 | `minFiles` | none | Fewest files. Adds a validation rule by itself |
 | `fileTypes` | none | Allowed MIME types. Adds a validation rule by itself |
 | `preview` | `true` | List the chosen files with a remove button; images are shown for `blobUrl` and `base64` |
-| `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata`, `remoteUrl` |
+| `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata` |
 | `onUpload`, `onRemove` | | `(files, fieldId)` after files were chosen, `(file, fieldId)` after one was removed. They get the values as stored |
 | `onError` | | `(error, file)` when a file can't be read |
 
-Send `File` values with `FormData`, not with `JSON.stringify`. See Known limits for `remoteUrl`.
+Send `File` values with `FormData`, not with `JSON.stringify`.
 
 ### group
 
@@ -1217,7 +1217,7 @@ Work around these instead of expecting them to behave otherwise:
 - `dynamicOptions.pagination.metadataPath` is not used.
 - Right after a parent field changes, there is a short moment (up to about half a second) in which a dependent `dynamicOptions` field still holds the old choice. Check dependent values on the server.
 - `{ type: "url" }` accepts relative URLs unless you set `requireAbsolute: true` or `allowRelative: false`.
-- `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are in the types but do nothing yet. `storageFormat: "remoteUrl"` doesn't upload either; it stores a made-up URL. Upload in your own `onSubmit` instead.
+- `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and do nothing. `storageFormat: "remoteUrl"` doesn't upload either: the value is the chosen `File` (before 1.2.1, a made-up URL). Upload in your own `onSubmit` instead.
 - `select` stores its value as text, also for options with numeric values.
 - TypeScript rejects computed `className` and `validation`, although they work: cast the field where you need them.
 - The built-in texts ("Submit", "Select an option", "Clear all", the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder` and `submit.text` for other languages.

@@ -317,11 +317,11 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `minFiles` | ندارد | کمترین تعداد فایل. خودش یک قانون اعتبارسنجی اضافه می‌کند |
 | `fileTypes` | ندارد | نوع‌های MIME مجاز. خودش یک قانون اعتبارسنجی اضافه می‌کند |
 | `preview` | `true` | فایل‌های انتخاب‌شده را با دکمه حذف فهرست می‌کند؛ تصویرها با `blobUrl` و `base64` نمایش داده می‌شوند |
-| `storageFormat` | `"file"` | آنچه ذخیره می‌شود: `file`، `fileList`، `base64`، `blobUrl`، `arrayBuffer`، `metadata`، `remoteUrl` |
+| `storageFormat` | `"file"` | آنچه ذخیره می‌شود: `file`، `fileList`، `base64`، `blobUrl`، `arrayBuffer`، `metadata` |
 | `onUpload`, `onRemove` | | `(files, fieldId)` پس از انتخاب فایل‌ها و `(file, fieldId)` پس از حذف یک فایل. مقدارها را همان‌طور که ذخیره شده‌اند می‌گیرند |
 | `onError` | | `(error, file)` وقتی فایلی قابل خواندن نیست |
 
-مقادیر `File` را با `FormData` ارسال کنید، نه با `JSON.stringify`. برای `remoteUrl` بخش محدودیت‌های شناخته‌شده را ببینید.
+مقادیر `File` را با `FormData` ارسال کنید، نه با `JSON.stringify`.
 
 ### group {#group}
 
@@ -1217,7 +1217,7 @@ const Toolbar = () => {
 - `dynamicOptions.pagination.metadataPath` استفاده نمی‌شود.
 - درست پس از تغییر یک فیلد والد، لحظه کوتاهی (تا حدود نیم ثانیه) وجود دارد که در آن فیلد وابسته `dynamicOptions` هنوز انتخاب قدیمی را نگه می‌دارد. مقادیر وابسته را روی سرور بررسی کنید.
 - `{ type: "url" }` آدرس‌های نسبی را می‌پذیرد، مگر اینکه `requireAbsolute: true` یا `allowRelative: false` را تنظیم کنید.
-- `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` در نوع‌ها وجود دارند اما هنوز کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند و یک URL ساختگی ذخیره می‌کند. در عوض آپلود را در `onSubmit` خودتان انجام دهید.
+- `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند: مقدار فیلد همان `File` انتخاب‌شده است (پیش از 1.2.1 یک URL ساختگی بود). در عوض آپلود را در `onSubmit` خودتان انجام دهید.
 - `select` مقدار خود را به‌صورت متن ذخیره می‌کند، حتی برای گزینه‌هایی با مقدار عددی.
 - TypeScript مقدار محاسباتی `className` و `validation` را رد می‌کند، هرچند کار می‌کنند: در صورت نیاز فیلد را cast کنید.
 - متن‌های داخلی ("Submit"، "Select an option"، "Clear all"، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder` و `submit.text` را تنظیم کنید.
