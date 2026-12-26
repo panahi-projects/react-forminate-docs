@@ -147,6 +147,19 @@ A selected option that is no longer offered is cleared in the same step. For opt
 Functional props must return their value directly. An `async` function doesn't work here: its result is ignored, the console names the field and the prop, and `defaultValue` is used if you set one. Load the data first, then put the result in a field with `setValue` or in your schema.
 :::
 
+### When a Function Throws
+Since **1.3.1**, a function that throws no longer breaks the form. Its `defaultValue` is used if you set one. Without it, the prop counts as not set, with the safer result where it matters:
+
+| Property | Without a `defaultValue` |
+|----------|--------------------------|
+| `required` | The field is required |
+| `visibility` | The field is shown |
+| `disabled` | The field is enabled, so that it is validated |
+| `options` | The list is empty, and a choice made before is cleared |
+| `options.submit.disabled` | The form can't be submitted |
+
+The console names the field and the prop once, with the error. The function runs again when any value changes, also one that is not in `dependsOn`.
+
 ## Complete Example
 ```tsx
 const UserProfileForm = {

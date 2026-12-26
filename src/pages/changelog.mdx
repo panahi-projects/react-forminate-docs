@@ -17,6 +17,18 @@ What is new in each stable release of **react-forminate** since 1.1.0, newest fi
 npm install react-forminate@latest
 ```
 
+## 1.3.1 {#v1-3-1}
+
+<ReleaseInfo version="1.3.1" date="2026-12-26" />
+
+Three bug fixes. Your schemas need no changes.
+
+### Fixed {#v1-3-1-fixed}
+
+- **A computed prop whose function throws** no longer takes the whole form down. The prop counts as not set, or takes its `defaultValue`, and the console names the field and the prop. See [When a Function Throws](/docs/advanced-features/functional-props#when-a-function-throws).
+- **`dynamicOptions` no longer shows the options of a previous parent value** when the parent field changes back while a request is running. See [Dependent Fields](/docs/advanced-features/dynamic-options#dependent-fields).
+- **A `button` field with `buttonType: "submit"` follows `options.submit.disabled`.** It used to validate the form and call its `onClick` anyway. It is now disabled, like the form's own submit button. See [Disabling the Submit Button](/docs/advanced-features/custom-submit#disabling-the-submit-button).
+
 ## 1.3.0 {#v1-3-0}
 
 <ReleaseInfo version="1.3.0" date="2026-12-26" />
