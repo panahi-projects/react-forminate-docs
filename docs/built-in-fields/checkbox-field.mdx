@@ -17,6 +17,7 @@ Checkbox fields allow users to select multiple options from a set (checkbox grou
 interface CheckboxFieldType extends BaseField {
   type: "checkbox";
   options?: Array<string | { value: string | number, label: string | number }>;
+  dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field, since 1.3.0
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes per checkbox
   itemsStyles?: CSSProperties;  // Inline styles per checkbox
@@ -182,6 +183,21 @@ A `required` checkbox must be **checked**; the unchecked value doesn't count as 
 }
 ```
 When the options change, selected items that are no longer offered are removed from the value.
+
+#### Options From an API
+Since **1.3.0**, a checkbox group can load its options, with the same config as the [Select field](./select-field.mdx#dynamic-options-from-api):
+```tsx
+{
+  fieldId: "extras",
+  type: "checkbox",
+  label: "Extras",
+  dynamicOptions: {
+    endpoint: "/api/plans/{{plan}}/extras",
+    dependsOn: ["plan"] // Reload when the plan changes
+  }
+}
+```
+A checkbox with `dynamicOptions` is always a group, so its value is a list. Below it, the user sees when the options are loading, when there are none and when they could not be loaded. See [Loading, Empty and Failed States](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states).
 
 #### Validation Examples
 ```tsx

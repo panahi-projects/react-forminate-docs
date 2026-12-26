@@ -37,12 +37,58 @@ const formData = {
 | `containerClassName` | `string`              | کلاس‌های نگهدارنده دکمه                          |            |
 | `containerStyles`    | `CSSProperties`       | استایل‌های inline نگهدارنده دکمه                 |            |
 | `component`          | `ReactNode`           | به‌جای دکمه پیش‌فرض رندر می‌شود                  |            |
+| `disabled`           | `boolean`، شرط یا محاسباتی | [جلوی ارسال فرم را می‌گیرد](#disabling-the-submit-button) | `false` |
+| `loadingText`        | `string`              | [متن دکمه هنگام ارسال](#while-sending)           | `"Submitting..."` |
 | `className`          | `string`              | کلاس‌های دکمه                                    |            |
 | `styles`             | `CSSProperties`       | استایل‌های inline دکمه                           |            |
 
 برای استایل‌دهی دکمه‌های ارسال همه فرم‌هایتان، از بخش‌های `submit` و `submitContainer` یک [تم](../customization/custom-themes-styling.mdx) استفاده کنید.
 
-تا وقتی ویژگی `isLoading` در `DynamicForm` برابر `true` است، دکمه پیش‌فرض غیرفعال است و متن "Submitting..." را نشان می‌دهد. [بارگذاری اسکلتون](./skeleton-loading.mdx#submitting-state) را ببینید.
+تا وقتی ویژگی `isLoading` در `DynamicForm` برابر `true` است، دکمه پیش‌فرض غیرفعال است و متن "Submitting..." یا `loadingText` شما را نشان می‌دهد. [بارگذاری اسکلتون](./skeleton-loading.mdx#submitting-state) را ببینید.
+
+### غیرفعال کردن دکمه ارسال {#disabling-the-submit-button}
+
+از نسخه **1.3.0**، `disabled` یک boolean، یک [شرط](./conditional-fields.mdx#combining-conditions) یا یک [مقدار محاسباتی](./functional-props.mdx) می‌گیرد:
+
+```tsx
+options: {
+  submit: {
+    // Until the user accepts the terms
+    disabled: { not: { dependsOn: "terms", condition: "equals", value: "true" } }
+  }
+}
+```
+
+تا وقتی برقرار است، فرم با Enter یا `requestSubmit()` هم ارسال نمی‌شود: چیزی اعتبارسنجی نمی‌شود و `onSubmit` فراخوانی نمی‌شود. اگر دکمه را پنهان یا جایگزین کنید هم همین‌طور است. `component` خودتان به‌طور خودکار غیرفعال نمی‌شود.
+
+اینجا `not` را با `equals` بنویسید، نه `not_equals`. چک‌باکسی که کسی به آن دست نزده مقداری ندارد و [شرط روی فیلد بدون مقدار نادرست است](./conditional-fields.mdx#fields-without-a-value)؛ پس با `not_equals` دکمه از ابتدا فعال خواهد بود.
+
+:::note
+[فیلد `button`](../built-in-fields/button-field.mdx) با `buttonType: "submit"` هم فرم را ارسال نمی‌کند، اما خودبه‌خود غیرفعال نمی‌شود و کلیک روی آن همچنان فرم را اعتبارسنجی و `onClick` را اجرا می‌کند. داده را در `onSubmit` بفرستید، یا همین شرط را در `disabled` خود دکمه هم بگذارید.
+:::
+
+### هنگام ارسال {#while-sending}
+
+از نسخه **1.3.0**، `loadingText` روی دکمه نشان می‌دهد که فرم در حال ارسال است. از `onSubmit` یک promise برگردانید؛ به `isLoading` نیازی ندارید:
+
+```tsx
+const formData = {
+  formId: "signup",
+  options: {
+    submit: { text: "Create account", loadingText: "Creating…" }
+  },
+  fields: [/* ... */]
+};
+
+<DynamicForm
+  formData={formData}
+  onSubmit={async (values, isValid) => {
+    if (isValid) await api.save(values);
+  }}
+/>
+```
+
+تا تمام شدن promise، دکمه این متن را نشان می‌دهد و `aria-disabled` است، اما فوکوس را نگه می‌دارد. بدون `loadingText`، دکمه برای promise در جریان تغییری نمی‌کند. با `isLoading`، این متن جای "Submitting..." را می‌گیرد، برای صفحه‌خوان‌ها هم.
 
 ### جلوگیری از ارسال دوباره {#double-submits}
 
@@ -58,7 +104,9 @@ const formData = {
 />
 ```
 
-promiseی که هیچ‌وقت تمام نشود، فرم را تا زمان بازنشانی (reset) قفل نگه می‌دارد؛ پس برای درخواست‌هایتان مهلت زمانی (timeout) بگذارید. ظاهر دکمه خودبه‌خود تغییر نمی‌کند؛ برای آن از `isLoading` استفاده کنید.
+promiseی که هیچ‌وقت تمام نشود، فرم را تا زمان بازنشانی (reset) قفل نگه می‌دارد؛ پس برای درخواست‌هایتان مهلت زمانی (timeout) بگذارید. دکمه فقط وقتی نشان می‌دهد منتظر است که [`loadingText`](#while-sending) را تنظیم کنید یا از `isLoading` استفاده کنید.
+
+اگر [`debounce`](./dynamic-options.mdx#debounce) را تنظیم کنید، ارسال منتظر گزینه‌هایی که به یک فیلد تغییرکرده وابسته‌اند هم می‌ماند.
 
 ### جایگزین کردن دکمه {#replacing-the-button}
 `component` به‌جای دکمه پیش‌فرض، داخل `<form>` رندر می‌شود. یک دکمه با `type="submit"` فرم را مثل همیشه ارسال می‌کند: فرم اعتبارسنجی می‌شود و `onSubmit` فراخوانی می‌شود.
@@ -71,7 +119,7 @@ options: {
 }
 ```
 
-`isLoading` تغییری در کامپوننت شما ایجاد نمی‌کند، پس هنگام ارسال، خودتان آن را غیرفعال کنید.
+`isLoading`، `loadingText` و `disabled` تغییری در کامپوننت شما ایجاد نمی‌کنند، پس خودتان آن را غیرفعال کنید.
 
 ### پنهان کردن دکمه {#hiding-the-button}
 ```tsx

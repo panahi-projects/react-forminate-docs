@@ -198,10 +198,12 @@ const theme: FormTheme = {
 | MultiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
 | GridView | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | File | `filePreview`, `fileRemove` |
+| Fields with `dynamicOptions` (since 1.3.0) | `optionsStatus`, `optionsRetry` |
 
 - **`inputError`** is added to `input` while the field has an error.
 - **`errorPlaceholder`** fills the place of the error while there is none. Give it the same height as `error`, otherwise the form jumps when an error appears.
 - **`submit`** falls back to the classes of `button`.
+- **`optionsStatus`** is the line below a field that says that its [options are loading, missing or failed](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states), and **`optionsRetry`** its "Try again" button. This is always a plain `<button>`: it uses neither the classes of `button` nor your own `button` component.
 
 ### Theme Options
 

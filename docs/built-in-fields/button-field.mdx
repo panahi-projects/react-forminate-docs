@@ -130,7 +130,7 @@ fields: [
 `onClick` is required by the type, even for reset buttons. Pass an empty function if you don't need it.
 
 2. **One submit path**<br />
-A `buttonType: "submit"` button also triggers the form's `onSubmit`. Put your submit logic in one of the two, not both.
+A `buttonType: "submit"` button also triggers the form's `onSubmit`. Put your submit logic in one of the two, not both. If your schema uses [`options.submit.disabled`](../advanced-features/custom-submit.mdx#disabling-the-submit-button), choose `onSubmit`: it isn't called while the submit is disabled, but the button's `onClick` is.
 
 3. **Accessibility**<br />
 Use a clear `text` ("Save profile" is better than "OK"). The button is a real `<button>` element, so keyboard and screen readers work out of the box.

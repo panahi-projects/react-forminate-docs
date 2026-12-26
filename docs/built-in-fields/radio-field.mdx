@@ -17,6 +17,7 @@ Radio buttons allow users to select exactly one option from a set. They're ideal
 interface RadioFieldType extends BaseField {
   type: "radio";
   options: Array<string | { value: string | number, label: string | number }>;
+  dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field, since 1.3.0
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes for each radio item
   itemsStyles?: CSSProperties;  // Inline styles for radio items
@@ -141,6 +142,21 @@ The form stores the `value` as you wrote it: `{ value: 1 }` gives the number `1`
   }
 }
 ```
+
+#### Options From an API
+Since **1.3.0**, a radio field can load its options, with the same config as the [Select field](./select-field.mdx#dynamic-options-from-api):
+```tsx
+{
+  fieldId: "plan",
+  type: "radio",
+  label: "Plan",
+  dynamicOptions: {
+    endpoint: "/api/plans",
+    fetchOnInit: true // Load options when the form mounts
+  }
+}
+```
+Below the field, the user sees when the options are loading, when there are none and when they could not be loaded. See [Loading, Empty and Failed States](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states).
 
 #### Validation Examples
 ```tsx

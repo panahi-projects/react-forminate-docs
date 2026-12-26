@@ -32,6 +32,19 @@ sidebar_position: 3
 
 اسکلتون پیش‌فرض از نوع فیلد پیروی می‌کند: یک خط کوتاه برای برچسب، کادر فیلد (برای `textarea` بلندتر) و یک خط توضیحات. فیلدهای checkbox و radio برای هر گزینه یک ردیف نشان می‌دهند.
 
+نوارها به‌آرامی کم‌رنگ و پررنگ می‌شوند، برای کاربرانی که حرکت کمتر را ترجیح می‌دهند ثابت می‌مانند و از صفحه‌خوان‌ها پنهان‌اند. آن‌ها را با کلاس `.rf-skeleton` استایل‌دهی کنید:
+
+```css
+.rf-skeleton {
+  background-color: #2a3347;
+  border-radius: 8px;
+}
+```
+
+:::note
+تا نسخه 1.2 نام این کلاس `.react-loading-skeleton` بود. از نسخه **1.3.0** اسکلتون‌ها بخشی از خود کتابخانه‌اند و دیگر آن کلاس را ندارند، پس نام آن را در استایل‌های خود تغییر دهید.
+:::
+
 ### غیرفعال کردن بارگذاری اسکلتون {#disabling-skeleton-loading}
 برای غیرفعال کردن اسکلتون، `skeleton.visible` را `false` قرار دهید:
 
@@ -90,6 +103,8 @@ options: {
 }
 ```
 
+اسکلتون جای فیلدی را می‌گیرد که کامپوننتش در حال بارگذاری است. برای گزینه‌هایی که از یک API بارگذاری می‌شوند، [وضعیت‌های بارگذاری، خالی و ناموفق](./dynamic-options.mdx#loading-empty-and-failed-states) را ببینید.
+
 ## گزینه‌های اسکلتون و بارگذاری {#skeleton-and-loading-options}
 
 | گزینه                | نوع                             | توضیحات                                       | پیش‌فرض            |
@@ -114,6 +129,8 @@ const handleSubmit = async (values, isValid) => {
 
 <DynamicForm formData={formData} onSubmit={handleSubmit} isLoading={isSaving} />
 ```
+
+از نسخه **1.3.0** می‌توانید متن دلخواه خود را در `options.submit.loadingText` بگذارید. با آن، دکمه promise در جریان `onSubmit` را هم بدون `isLoading` نشان می‌دهد: [هنگام ارسال](./custom-submit.mdx#while-sending) را ببینید.
 
 `isLoading` روی دکمه‌ای که خودتان با `submit.component` رندر می‌کنید اثری ندارد؛ حالت غیرفعال آن را در کامپوننت خودتان مدیریت کنید. [ارسال سفارشی](./custom-submit.mdx) را ببینید.
 

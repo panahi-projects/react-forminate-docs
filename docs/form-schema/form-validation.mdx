@@ -51,6 +51,8 @@ const formData = {
 }
 ```
 
+After a change, the check waits 500 ms, so that it doesn't run on every key. Since **1.3.0** you can set another time with [`debounce`](./global-options.mdx#debounce), for the form or for one field. A submit always validates the latest values.
+
 A `checkbox` or `radio` group counts as one field: it is validated when the user leaves the group, not when they move from one option to the next.
 
 ## Validation Types

@@ -88,3 +88,6 @@ A `<button>` inside a form submits it by default.
 
 3. **Keep the `id`**<br />
 Give the main element `id={fieldId}`, so the label and `scrollOnErrorValidation` can find it.
+
+4. **Options from an API**<br />
+A component that replaces `select`, `multiSelect`, `radio` or `checkbox` finds the loaded options in `useField(props).dynamicOptions[fieldId]`. The library doesn't show their state below your own component; read it from `useFormMeta().dynamicOptionsState[fieldId]` (`"loading"` or `"failed"`, since **1.3.0**).

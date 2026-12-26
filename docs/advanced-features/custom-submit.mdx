@@ -39,12 +39,58 @@ const formData = {
 | `containerClassName` | `string`              | Classes of the button wrapper                    |            |
 | `containerStyles`    | `CSSProperties`       | Inline styles of the button wrapper              |            |
 | `component`          | `ReactNode`           | Rendered instead of the default button           |            |
+| `disabled`           | `boolean`, condition or computed | [Keeps the form from being submitted](#disabling-the-submit-button) | `false` |
+| `loadingText`        | `string`              | [Button caption while sending](#while-sending)   | `"Submitting..."` |
 | `className`          | `string`              | Classes of the button                            |            |
 | `styles`             | `CSSProperties`       | Inline styles of the button                      |            |
 
 To style the submit buttons of all your forms, use the `submit` and `submitContainer` parts of a [theme](../customization/custom-themes-styling.mdx).
 
-While the `isLoading` prop of `DynamicForm` is `true`, the default button is disabled and shows "Submitting...". See [Skeleton Loading](./skeleton-loading.mdx#submitting-state).
+While the `isLoading` prop of `DynamicForm` is `true`, the default button is disabled and shows "Submitting...", or your `loadingText`. See [Skeleton Loading](./skeleton-loading.mdx#submitting-state).
+
+### Disabling the Submit Button
+
+Since **1.3.0**, `disabled` takes a boolean, a [condition](./conditional-fields.mdx#combining-conditions) or a [computed value](./functional-props.mdx):
+
+```tsx
+options: {
+  submit: {
+    // Until the user accepts the terms
+    disabled: { not: { dependsOn: "terms", condition: "equals", value: "true" } }
+  }
+}
+```
+
+While it holds, the form can't be submitted with Enter or `requestSubmit()` either: nothing is validated and `onSubmit` is not called. This is also true when you hide the button or replace it. Your own `component` is not disabled for you.
+
+Write `not` with `equals` here, not `not_equals`. A checkbox that nobody has touched has no value, and [a condition on a field without a value is false](./conditional-fields.mdx#fields-without-a-value), so with `not_equals` the button would start enabled.
+
+:::note
+A [`button` field](../built-in-fields/button-field.mdx) with `buttonType: "submit"` doesn't submit the form either, but it is not disabled by itself, and a click still validates the form and runs its `onClick`. Send the data in `onSubmit`, or give the button the same condition in its own `disabled`.
+:::
+
+### While Sending
+
+Since **1.3.0**, `loadingText` shows on the button that the form is being sent. Return a promise from `onSubmit`, and you don't need `isLoading`:
+
+```tsx
+const formData = {
+  formId: "signup",
+  options: {
+    submit: { text: "Create account", loadingText: "Creating…" }
+  },
+  fields: [/* ... */]
+};
+
+<DynamicForm
+  formData={formData}
+  onSubmit={async (values, isValid) => {
+    if (isValid) await api.save(values);
+  }}
+/>
+```
+
+Until the promise settles, the button shows the text and is `aria-disabled`, but keeps the focus. Without a `loadingText`, the button doesn't change for a pending promise. With `isLoading`, the text replaces "Submitting...", for screen readers too.
 
 ### Double Submits
 
@@ -60,7 +106,9 @@ When `onSubmit` returns a promise, the form ignores further submits until that p
 />
 ```
 
-A promise that never settles blocks the form until it is reset, so give your requests a timeout. The button doesn't change its look by itself; use `isLoading` for that.
+A promise that never settles blocks the form until it is reset, so give your requests a timeout. The button only shows that it is waiting when you set a [`loadingText`](#while-sending) or use `isLoading`.
+
+If you set a [`debounce`](./dynamic-options.mdx#debounce), a submit also waits for options that depend on a changed field.
 
 ### Replacing the Button
 `component` is rendered inside the `<form>` in place of the default button. A `type="submit"` button submits the form as usual: the form is validated and `onSubmit` is called.
@@ -73,7 +121,7 @@ options: {
 }
 ```
 
-`isLoading` doesn't change your component, so disable it yourself while you submit.
+`isLoading`, `loadingText` and `disabled` don't change your component, so disable it yourself.
 
 ### Hiding the Button
 ```tsx

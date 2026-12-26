@@ -67,8 +67,8 @@ interface SchemaIssue {
 
 | Severity | Examples |
 |----------|----------|
-| `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a `visibility`, `dependsOn` or `equalTo` that names a missing field, options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves |
-| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction`, a `style` written as text, options that do nothing, such as `uploadUrl` |
+| `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a condition, `dependsOn` or `equalTo` that names a missing field, a [malformed condition](../advanced-features/conditional-fields.mdx#malformed-conditions), options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves |
+| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction`, a `style` written as text, a `debounce` that is not a number, options that do nothing, such as `uploadUrl` |
 
 - **Your own types.** Name the field types and validation rules that are not registered where the check runs, for example on a server: `validateSchema(schema, { customTypes: ["rating"] })`.
 - **On a server.** It needs no DOM, so it also runs in plain Node, for example before you save a schema. `react` has to be installed there.
@@ -85,7 +85,7 @@ An empty list means that nothing was found, not that the schema is safe.
 ```
 
 - An origin is the protocol, host and port, without a path. An empty list `[]` allows only your page's own origin.
-- A blocked request is not sent. The field has no options, and the console shows an error.
+- A blocked request is not sent. The field has no options and says that they [could not be loaded](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states), and the console shows an error.
 - It is a prop only. An `allowedOrigins` inside the schema does nothing.
 - Without the prop, requests can go to any site.
 - **If a `FormProvider` is around your `DynamicForm`, set `allowedOrigins` on the outermost `FormProvider`.** There, the prop on `DynamicForm` has no effect, and the console says so.

@@ -17,6 +17,7 @@ sidebar_position: 4
 interface RadioFieldType extends BaseField {
   type: "radio";
   options: Array<string | { value: string | number, label: string | number }>;
+  dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field, since 1.3.0
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes for each radio item
   itemsStyles?: CSSProperties;  // Inline styles for radio items
@@ -141,6 +142,21 @@ function BasicRadioExample() {
   }
 }
 ```
+
+#### گزینه‌ها از API {#options-from-an-api}
+از نسخه **1.3.0**، فیلد رادیویی می‌تواند گزینه‌هایش را با همان پیکربندی [فیلد Select](./select-field.mdx#dynamic-options-from-api) بارگذاری کند:
+```tsx
+{
+  fieldId: "plan",
+  type: "radio",
+  label: "Plan",
+  dynamicOptions: {
+    endpoint: "/api/plans",
+    fetchOnInit: true // Load options when the form mounts
+  }
+}
+```
+کاربر زیر فیلد می‌بیند که گزینه‌ها در حال بارگذاری‌اند، گزینه‌ای وجود ندارد یا بارگذاری ناموفق بوده است. [وضعیت‌های بارگذاری، خالی و ناموفق](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states) را ببینید.
 
 #### نمونه‌های اعتبارسنجی {#validation-examples}
 ```tsx

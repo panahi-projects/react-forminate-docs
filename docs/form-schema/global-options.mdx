@@ -31,6 +31,14 @@ interface FormOptions {
   scrollOnErrorValidation?: boolean;  // Default: false
   theme?: FormTheme;                  // Your design system: classes and components per part
   disableDefaultStyling?: boolean;    // Render the controls without the default styles
+  debounce?: number;                  // Milliseconds from a change to its validation and dependent requests. Default: 500
+  dynamicOptionsStatus?: {            // What fields with dynamicOptions say below themselves
+    visible?: boolean;                // Default: true
+    loadingText?: string;             // Default: "Loading..."
+    emptyText?: string;               // Default: "No options available."
+    errorText?: string;               // Default: "The options could not be loaded."
+    retryText?: string;               // Default: "Try again"
+  };
   submit?: {
     visible?: boolean;                // Default: true
     text?: string;                    // Default: "Submit"
@@ -39,6 +47,8 @@ interface FormOptions {
     containerClassName?: string;      // Classes of the button wrapper
     containerStyles?: React.CSSProperties;
     component?: React.ReactNode;      // Replace the default button completely
+    disabled?: boolean | Condition | Function; // While true, the form can't be submitted
+    loadingText?: string;             // Shown on the button while sending. Default: "Submitting..."
   };
   loading?: {
     visible?: boolean;                // Show the overlay while fields load. Default: true
@@ -56,7 +66,7 @@ interface FormOptions {
 ```
 
 #### validateFieldsOnBlur
-By default a field is validated after the user leaves it (blur), then again on every change. Set it to `false` to validate while typing, from the first keystroke (debounced by 500ms):
+By default a field is validated after the user leaves it (blur), then again on every change. Set it to `false` to validate while typing, from the first keystroke (500 ms after the last one, see [debounce](#debounce)):
 ```tsx
 options: {
   validateFieldsOnBlur: false
@@ -87,6 +97,29 @@ options: {
     ]}
 />
 
+#### debounce
+Since **1.3.0**: how long to wait after a change, in milliseconds, before the field is validated and the options that depend on it are requested. A field can have its own `debounce`, which wins:
+```tsx
+options: {
+  debounce: 300
+}
+```
+With a `debounce`, a submit also waits until the dependent options have loaded. See [Dynamic Options](../advanced-features/dynamic-options.mdx#debounce).
+
+#### dynamicOptionsStatus
+Since **1.3.0**: the texts that fields with `dynamicOptions` show while their options load, when there are none and when the request failed. Set them for forms in another language, or turn them off with `visible: false`:
+```tsx
+options: {
+  dynamicOptionsStatus: {
+    loadingText: "Wird geladen…",
+    emptyText: "Keine Einträge.",
+    errorText: "Die Einträge konnten nicht geladen werden.",
+    retryText: "Erneut versuchen"
+  }
+}
+```
+One field can differ with `dynamicOptions.status`. See [Loading, Empty and Failed States](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states).
+
 #### theme
 Style all parts of the form from one place:
 ```tsx
@@ -114,6 +147,17 @@ options: {
   }
 }
 ```
+Since **1.3.0** you can disable it until a condition is met, and set the text it shows while the form is being sent:
+```tsx
+options: {
+  submit: {
+    disabled: { not: { dependsOn: "terms", condition: "equals", value: "true" } },
+    loadingText: "Creating…"
+  }
+}
+```
+While `disabled` holds, Enter doesn't submit the form either. See [Custom Submit](../advanced-features/custom-submit.mdx#disabling-the-submit-button).
+
 Hide it when you use a [Button field](../built-in-fields/button-field.mdx) or your own button:
 ```tsx
 options: {
@@ -160,7 +204,7 @@ interface DynamicFormProps {
   formData: FormDataCollectionType;                 // The schema
   formId?: string;                                  // Defaults to formData.formId
   onSubmit?: (values: any, isValid: boolean) => void;
-  isLoading?: boolean;                              // Disables the submit button and shows "Submitting..."
+  isLoading?: boolean;                              // Disables the submit button and shows "Submitting..." or submit.loadingText
   customProvider?: React.FC<FormProviderType>;      // Use your own provider instead of the default one
   allowedOrigins?: string[];                        // Since 1.2.0: sites dynamicOptions may request besides your own
 }
@@ -170,7 +214,7 @@ interface DynamicFormProps {
 Limits the requests of `dynamicOptions` to your page's own origin and the ones you list. Set it when the schema comes from somewhere you don't trust. See [Untrusted Schemas](./untrusted-schemas.mdx).
 
 #### isLoading
-Use it to block double submits while your request is running:
+Use it to show that your request is running. If your `onSubmit` returns a promise, a [`submit.loadingText`](../advanced-features/custom-submit.mdx#while-sending) does the same without extra state:
 ```tsx
 const [isSaving, setIsSaving] = useState(false);
 

@@ -109,7 +109,7 @@ useEffect(() => {
 
 ## فراداده فرم {#form-meta}
 
-`useFormMeta(formId?)` مقدار `{ formSchema, formOptions, touched, blurred, dynamicOptions }` را برمی‌گرداند. هر کدام از این‌ها هوک میان‌بُر خودش را هم دارد:
+`useFormMeta(formId?)` مقدار `{ formSchema, formOptions, touched, blurred, dynamicOptions, dynamicOptionsState }` را برمی‌گرداند. همه به‌جز آخری هوک میان‌بُر خودشان را هم دارند:
 
 | هوک | خروجی |
 |------|---------|
@@ -120,6 +120,8 @@ useEffect(() => {
 | `useFormDynamicOptions(formId?)` | گزینه‌های بارگذاری‌شده هر فیلد |
 | `useFormFieldSchema(fieldId, formId?)` | اسکیمای محاسبه‌شده یک فیلد |
 | `useShouldShowField(fieldId, formId?)` | اگر فیلد قابل مشاهده باشد `true` |
+
+از نسخه **1.3.0**، `dynamicOptionsState` برای هر فیلد می‌گوید که گزینه‌هایش در حال بارگذاری‌اند (`"loading"`) یا بارگذاری‌شان ناموفق بوده است (`"failed"`)؛ فیلدی که بارگذاری شده وضعیتی ندارد. [وضعیت‌های بارگذاری، خالی و ناموفق](./dynamic-options.mdx#loading-empty-and-failed-states) را ببینید.
 
 ## کار با چند فرم {#working-with-several-forms}
 

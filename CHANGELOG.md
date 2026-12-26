@@ -6,6 +6,17 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### react-forminate 1.3.0
+
+In English and Persian. The live demos still run 1.2.1; bump the dependency once 1.3.0 is on npm.
+
+- **Conditional Fields:** `and`, `or` and `not`; conditions in `disabled`, `required` and `options.submit.disabled`; fields without a value; several fields in `dependsOn`; what a malformed condition does.
+- **Custom Submit:** `options.submit.disabled` and `loadingText`.
+- **Dynamic Options:** `radio` and `checkbox`; the loading, empty and failed states with their texts, theme parts and `dynamicOptionsState`; `debounce`, and what a submit waits for.
+- **Skeleton Loading:** the class `.rf-skeleton` in place of `.react-loading-skeleton`.
+- The pages on the form schema, common properties, validation, untrusted schemas, functional props, hooks, themes, custom fields, TypeScript types, installation and the radio, checkbox, select, button and GridView fields describe the same changes.
+- **AI page:** now describes 1.3.0 (it still said 1.2.0), with new parts on combined conditions, option states and debounce.
+
 ### react-forminate 1.2.1
 
 - **File upload page corrected**, in English and Persian: it described uploading to a server, signed URLs and chunked uploads, which the library never did. It now shows how to send the files from `onSubmit`. The AI page says the same.

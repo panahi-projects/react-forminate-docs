@@ -32,6 +32,13 @@ interface SelectFieldType extends BaseField {
       limitKey?: string;             // Default: "limit"
       pageKey?: string;              // Default: "page"
     };
+    status?: {                       // Texts below the field, since 1.3.0
+      visible?: boolean;             // Default: true
+      loadingText?: string;          // Default: "Loading..."
+      emptyText?: string;            // Default: "No options available."
+      errorText?: string;            // Default: "The options could not be loaded."
+      retryText?: string;            // Default: "Try again"
+    };
   };
   placeholder?: string;             // Default prompt text
 }
@@ -181,13 +188,13 @@ dynamicOptions: {
 }
 ```
 
-2. **بارگذاری دادهٔ اولیه**<br />
-برای تجربهٔ کاربری بهتر، گزینه‌های ثابت و پویا را ترکیب کنید:
+2. **وضعیت بارگذاری**<br />
+از نسخه **1.3.0** خود فیلد می‌گوید که گزینه‌هایش در حال بارگذاری‌اند، پس دیگر به گزینه‌ای مانند "Loading..." نیاز ندارید. متن را برای این فیلد یا [کل فرم](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states) تغییر دهید:
 ```tsx
-options: [{ label: "Loading...", value: "" }], // Initial placeholder
 dynamicOptions: {
   endpoint: "/api/options",
-  fetchOnInit: true
+  fetchOnInit: true,
+  status: { loadingText: "در حال دریافت گزینه‌ها…" }
 }
 ```
 
