@@ -153,7 +153,7 @@ html[data-theme="dark"] {
 
 .navbar__brand {
   gap: 0.6rem;
-  margin-inline-end: 1.25rem;
+  margin-inline-end: 0.35rem;
 }
 
 .navbar__brand .navbar__logo {
@@ -320,6 +320,21 @@ code,
   unicode-bidi: isolate;
 }
 /* rtl:end:ignore */
+
+/* ---------- Changelog page ----------
+   Tailwind's reset takes the bullets off every list. */
+.changelog-page article ul {
+  list-style: disc;
+}
+
+.changelog-page article li + li {
+  margin-top: 0.5rem;
+}
+
+/* A heading that is only a number: keep the hidden "#" out of its way in RTL. */
+.changelog-page .hash-link {
+  unicode-bidi: isolate;
+}
 
 .field-validation-error {
   border: 1px solid #d70000 !important;

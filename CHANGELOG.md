@@ -6,9 +6,15 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Changelog page, version and dates
+
+- **New page, "Changelog"** (`/changelog`), in English and Persian, in the navbar: what each stable release of react-forminate since 1.1.0 added, changed and fixed, and what to check before upgrading. `llms.txt` and the AI page link to it.
+- **The latest stable version** is shown next to the site's name and links to that page. It is read from the installed package at build time.
+- **Dates:** every docs page, blog post, the AI page and the changelog say when they were last updated, and the footer says when the site was. Persian pages now use the Persian calendar, also for the dates of blog posts.
+
 ### react-forminate 1.3.0
 
-In English and Persian. The live demos still run 1.2.1; bump the dependency once 1.3.0 is on npm.
+In English and Persian. The live demos run 1.3.0.
 
 - **Conditional Fields:** `and`, `or` and `not`; conditions in `disabled`, `required` and `options.submit.disabled`; fields without a value; several fields in `dependsOn`; what a malformed condition does.
 - **Custom Submit:** `options.submit.disabled` and `loadingText`.

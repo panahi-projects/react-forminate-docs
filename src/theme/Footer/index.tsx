@@ -7,6 +7,7 @@ import FooterCopyright from "@theme/Footer/Copyright";
 import FooterLayout from "@theme/Footer/Layout";
 import styles from "./index.module.css";
 import FooterSection from "@site/src/components/Layout/Footer/FooterSection";
+import SiteUpdated from "@site/src/components/SiteUpdated";
 
 function Footer(): ReactNode {
   const { footer } = useThemeConfig();
@@ -16,7 +17,9 @@ function Footer(): ReactNode {
   const { copyright, links, logo, style } = footer;
 
   return (
-    <div></div>
+    <footer className={styles.siteUpdated}>
+      <SiteUpdated />
+    </footer>
     // <FooterSection />
     // <FooterLayout
     //   style={style}

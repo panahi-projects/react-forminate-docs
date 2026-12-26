@@ -4,6 +4,13 @@ import type * as Preset from "@docusaurus/preset-classic";
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+const buildDate = new Date();
+const formatBuildDate = (locale: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }).format(
+    buildDate
+  );
+const buildTime = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
+
 const config: Config = {
   title: "React-Forminate",
   tagline: "The simplest way to build forms in React with built-in validation",
@@ -34,7 +41,23 @@ const config: Config = {
     locales: ["en", "fa"],
     localeConfigs: {
       en: { label: "En", htmlLang: "en" },
-      fa: { label: "Fa", htmlLang: "fa-IR", direction: "rtl" },
+      fa: {
+        label: "Fa",
+        htmlLang: "fa-IR",
+        direction: "rtl",
+        calendar: "persian",
+      },
+    },
+  },
+
+  // Read with useSiteInfo(). The date is formatted here, once, so that the
+  // server and every browser show the same text.
+  customFields: {
+    libraryVersion: require("react-forminate/package.json").version,
+    updatedAt: {
+      iso: buildDate.toISOString(),
+      en: `${formatBuildDate("en", { dateStyle: "medium" })}, ${formatBuildDate("en", buildTime)} UTC`,
+      fa: `${formatBuildDate("fa-u-ca-persian", { day: "numeric", month: "long", year: "numeric" })}، ساعت ${formatBuildDate("fa", buildTime)} به وقت جهانی (UTC)`,
     },
   },
 
@@ -44,6 +67,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: "./sidebars.ts",
+          showLastUpdateTime: true,
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
         },
@@ -52,6 +76,7 @@ const config: Config = {
           blogDescription:
             "Articles about building React forms with react-forminate: form library comparisons, schema-driven forms and validation.",
           showReadingTime: true,
+          showLastUpdateTime: true,
           feedOptions: {
             type: ["rss", "atom"],
             xslt: true,
@@ -62,6 +87,9 @@ const config: Config = {
           onInlineTags: "warn",
           onInlineAuthors: "warn",
           onUntruncatedBlogPosts: "warn",
+        },
+        pages: {
+          showLastUpdateTime: true,
         },
         sitemap: {
           lastmod: "date",
@@ -135,6 +163,7 @@ const config: Config = {
         },
         { to: "/blog", label: "Blog", position: "left" },
         { to: "/ai", label: "AI", position: "left" },
+        { to: "/changelog", label: "Changelog", position: "left" },
         { type: "localeDropdown", position: "right" },
         {
           href: "https://github.com/panahi-projects/react-forminate",
