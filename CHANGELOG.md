@@ -14,7 +14,7 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ### react-forminate 1.3.1
 
-In English and Persian. The live demos still run 1.3.0, until 1.3.1 is on npm and the dependency is bumped.
+In English and Persian. The live demos run 1.3.1.
 
 - **Changelog page:** an entry for 1.3.1.
 - **Functional Props:** new section, "When a Function Throws".
