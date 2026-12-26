@@ -1,0 +1,190 @@
+---
+title: Changelog and release notes
+description: What is new, changed and fixed in each stable release of react-forminate, newest first, and what to check in your forms before you upgrade.
+wrapperClassName: mdx-wrapper mdx-page changelog-page
+toc_max_heading_level: 2
+---
+
+import { LatestVersion, ReleaseInfo } from "@site/src/components/Release";
+
+# Changelog
+
+What is new in each stable release of **react-forminate** since 1.1.0, newest first, and what to check before you upgrade. This page is a summary: the [complete changelog](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md) on GitHub has every detail.
+
+<LatestVersion />
+
+```bash
+npm install react-forminate@latest
+```
+
+## 1.3.0 {#v1-3-0}
+
+<ReleaseInfo version="1.3.0" date="2026-12-26" />
+
+Conditions for more than visibility, a submit button you can control, and options from an API that tell the user what is going on. Your schemas need no changes.
+
+### Added {#v1-3-0-added}
+
+- **Combined conditions.** Join conditions with `and`, `or` and `not`. Conditions now also work in `disabled`, `required` and the submit button, not only in `visibility`. See [Combining Conditions](/docs/advanced-features/conditional-fields#combining-conditions).
+- **A submit button you can control.** `options.submit.disabled` blocks the submit, also with a condition, and `options.submit.loadingText` sets the text shown while sending. See [Custom Form Submit](/docs/advanced-features/custom-submit#disabling-the-submit-button).
+- **Options from an API for `radio` and `checkbox`.** `dynamicOptions` works there as it does on `select`.
+- **Loading, empty and failed messages** for fields with `dynamicOptions`, with a "Try again" button after a failed request. Screen readers announce them, and you can change the texts or turn them off. See [Loading, Empty and Failed States](/docs/advanced-features/dynamic-options#loading-empty-and-failed-states).
+- **`debounce`** sets how long the form waits, while the user types, before it validates and loads dependent options. The default is still 500 milliseconds.
+- **`description` and `labelClassName` can be computed** from other values.
+
+### Changed {#v1-3-0-changed}
+
+- The package has no runtime dependencies any more. Its own CSS replaces `react-loading-skeleton`.
+- Skeletons pulse softly, and stand still for people who prefer reduced motion.
+
+:::warning[Before you upgrade to 1.3.0]
+
+- Fields with `dynamicOptions` now show a line of text below them while they load, when nothing was returned and when the request failed. To turn it off, set `visible: false` in `options.dynamicOptionsStatus`.
+- If you style the skeletons, replace the class `.react-loading-skeleton` with `.rf-skeleton`.
+- A condition object in `disabled` or `required` used to be always on, whatever it said. It now does what it says.
+- `dynamicOptions` on `radio` and `checkbox` had no effect before. They now send their request.
+- `validateSchema` has new errors and warnings for the new options.
+- In TypeScript, check for `"dependsOn" in visibility` before you read it, because `visibility` can now be a combination. `FormFieldType` is no longer assignable to `BaseField`.
+
+:::
+
+## 1.2.1 {#v1-2-1}
+
+<ReleaseInfo version="1.2.1" date="2026-12-26" />
+
+No more double submits, and fixes for files, skeletons and choices. Your schemas need no new syntax.
+
+### Changed {#v1-2-1-changed}
+
+- **A second submit is ignored** while the first is being validated, or while the promise returned by `onSubmit` is pending. See [Double Submits](/docs/advanced-features/custom-submit#double-submits).
+- **The preview of a `file` field has default styles:** a small thumbnail and a styled remove button. Screen readers hear which file the button removes.
+- The code of the `url` and `password` rules is downloaded only when such a rule first runs.
+
+### Deprecated {#v1-2-1-deprecated}
+
+These options never had an effect. Editors now strike them through, and `validateSchema` warns about them:
+
+- `uploadUrl`, `uploadMethod`, `uploadHeaders`, `presignedUrlFn`, `renameFile` and `storeLocally` of a `file` field. Upload the file in `onSubmit` or `onUpload`, as shown in [Uploading to Your Server](/docs/built-in-fields/file-uploader#server-upload-configuration).
+- `isAsync` of a computed prop.
+- `metadataPath` of `pagination`. Use `maxPage`.
+
+### Fixed {#v1-2-1-fixed}
+
+- A style written as text, or a computed prop that returns a promise, no longer crashes the form.
+- `checkbox` and `radio` groups no longer show an error while the user is still choosing. They validate when the user leaves the group.
+- A field's own skeleton settings win over those of the form, and fields in groups and containers follow the form's settings.
+- `gridview` shows a skeleton in the shape of a grid.
+- The TypeScript type of event handlers includes the `errors` argument.
+
+:::warning[Before you upgrade to 1.2.1]
+
+- If `onSubmit` returns a promise, the form accepts the next submit only when that promise settles or the form is reset. Give your requests a timeout.
+- `storageFormat: "remoteUrl"` now stores the chosen `File`. It used to store a made-up address, although nothing was uploaded.
+- If you reject a schema for any issue that `validateSchema` reports, not only for errors, its new warnings make it reject more schemas.
+- In your tests, wait for the first error of the `url` and `password` rules, for example with `findByText`. The remove button of a file is now named after the file, for example "Remove cv.pdf".
+
+:::
+
+## 1.2.0 {#v1-2-0}
+
+<ReleaseInfo version="1.2.0" date="2026-12-23" />
+
+Safer handling of schemas that your own code did not write, for example from a server or a language model. Your schemas need no changes. See [Schemas From Untrusted Sources](/docs/form-schema/untrusted-schemas).
+
+### Added {#v1-2-0-added}
+
+- **`validateSchema`** lists what is wrong with a schema, such as missing or duplicate ids, unknown field types, misspelled properties and references to missing fields.
+- **`allowedOrigins`** limits where `dynamicOptions` can send requests: to the page's own origin and the ones you list.
+
+### Fixed {#v1-2-0-fixed}
+
+- **Security:** a schema could run a script in your page, or send another form of your page to any address.
+- Many malformed schemas crashed the whole form, for example with a missing `fields` list or an empty option.
+- An invalid regular expression in a rule stopped the submit, and `onSubmit` was never called. The field is now invalid, and the error is logged.
+
+:::warning[Before you upgrade to 1.2.0]
+
+- `as` accepts a [fixed list of tags](/docs/form-schema/untrusted-schemas#allowed-tags) on `container`, `group`, `content` and `spacer`. Any other tag becomes a `div`. For another element, such as a link, pass a React component.
+- `container` and `group` drop HTML attributes they don't know, and the options of a `radio` field add only a few known ones to the button.
+- The value of a `password` field is never sent in a `dynamicOptions` request.
+- An entry of `params` in `dynamicOptions` has to be the id of a field, as text.
+- `options.theme.components` accepts only React components. For the name of a custom element, use `FormThemeProvider`.
+- `dangerouslySetInnerHTML`, `formAction`, `formMethod`, `formTarget`, `formEncType` and `formNoValidate` in a schema are ignored.
+
+:::
+
+## 1.1.1 {#v1-1-1}
+
+<ReleaseInfo version="1.1.1" date="2026-12-23" />
+
+A hotfix for the bugs of 1.1.0. Your schemas need no new syntax, but some fixes change what a form stores or sends.
+
+### Fixed {#v1-1-1-fixed}
+
+- **Options from an API:** a response that is not a list no longer crashes the form, an error response is no longer taken for options, and old choices no longer stay after a failed request.
+- **`radio` and `checkbox`** with numeric values look checked again.
+- **`number`:** typing `-` no longer turns into `0`.
+- **`multiSelect`:** `disabled`, its events and validation when the user leaves the field work, and you can type a space in the search.
+- **`file`:** `onUpload`, `onRemove` and `onError` are called, and a removed file can be chosen again.
+- **`gridview`:** `dependsOn`, `disabled` and events work.
+- **`button`:** the icon options and `events` work.
+- **Validation:** an error goes away when the value is corrected, `pattern`, `minLength` and `maxLength` work on a `number` field, and `minDate` and `maxDate` are no longer a day off in some time zones.
+- **Accessibility:** `aria-label` and the related props are no longer ignored or overwritten.
+
+:::warning[Before you upgrade to 1.1.1]
+
+- `radio` and `checkbox` store an option's value as you wrote it: `{ value: 1 }` gives `1`, not `"1"`. `select` still stores text.
+- A cleared `number` field stores `""` instead of `0`.
+- A `file` field with `multiple` always stores a list, also for one file. Without `multiple`, it stores the file itself, also with `onCustomUpload`.
+- A `file` field with one file shows a preview. Turn it off with `preview: false`.
+- `contains` on a list needs a whole item: `java` no longer matches a list with `javascript`.
+- Conditions compare numbers in text as numbers, so `"9"` is less than `18`.
+- Values in an `endpoint` are URL-encoded, except a `{{placeholder}}` at the very start, which can hold a whole URL. Remove your own `encodeURIComponent` if you added one.
+- `baseUrl`, `pagination.startPage` and the `formId` prop of `DynamicForm` now work as documented. If your schema has a `baseUrl` that was ignored until now, its relative requests go to that address.
+- Disabled groups and containers disable the fields inside them.
+
+:::
+
+## 1.1.0 {#v1-1-0}
+
+<ReleaseInfo version="1.1.0" date="2026-12-22" />
+
+The first stable 1.1 release, with themes and support for server rendering. Schemas written for 1.1.0-beta.16 keep working.
+
+### Added {#v1-1-0-added}
+
+- **Themes.** Style every part of a form from one place, for one form or for the whole app, with your own classes or your own components. See [Custom Themes / Styling](/docs/customization/custom-themes-styling).
+- **Design tokens.** The default styles read CSS variables such as `--rf-primary` and `--rf-radius`. The look stays the same until you set one.
+- **Tailwind CSS v4.** Import `react-forminate/layered.css`, and Tailwind's utilities can override the default styles.
+- **Server rendering and Next.js.** The package renders on a server, and a server component can import it. See [Using With Next.js](/docs/deployment/using-with-nextjs).
+- **More ways to style a field:** `classNames` for its parts, and the attributes `data-field` and `data-invalid` for your CSS.
+- **`useClassNames` and `useFormTheme`**, so that your custom fields can follow the theme.
+- **`true` and `false` from a single checkbox**, with `singlePositiveAnswerValue` and `singleNegativeAnswerValue`.
+
+### Changed {#v1-1-0-changed}
+
+- Screen readers announce each option of a group by its own text, and the group by the field's label.
+- A `select` whose value is not among its options shows the placeholder instead of the first option.
+- Options that load when the form opens are requested in parallel.
+
+### Fixed {#v1-1-0-fixed}
+
+- After the country changed, a form with computed options could show one city and submit another. The old choice is now cleared.
+- Two forms with the same field called the first form's event handlers and validators.
+- A required field in a hidden group blocked the submit without showing an error.
+- Fields disabled by a function were still validated.
+- The result of a slow, older validation could replace a newer one.
+- `require("react-forminate")` failed in Node.
+
+:::warning[Before you upgrade to 1.1.0]
+
+- Each `radio` option has its own id, `<fieldId>-item-<value>`, and the id `<fieldId>` is now on the group. Update tests or scripts that look for a radio button by the field's id.
+- The class `.sr-only` is no longer in the library's stylesheet. If your app relied on it, define it yourself.
+- The CommonJS file is now `dist/index.cjs`.
+- If you added `@ts-expect-error` for computed `options`, remove it.
+
+:::
+
+## Beta versions {#beta-versions}
+
+This page doesn't describe the betas of 1.1.0. If you upgrade from one, read the notes on [1.1.0-beta.16](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md#110-beta16---2026-12-22) first: they list what behaves differently since beta.15. For older versions, see the [versions on npm](https://www.npmjs.com/package/react-forminate?activeTab=versions).

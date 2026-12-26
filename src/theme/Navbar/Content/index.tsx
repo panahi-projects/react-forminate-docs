@@ -10,6 +10,7 @@ import SearchBar from "@theme/SearchBar";
 import NavbarMobileSidebarToggle from "@theme/Navbar/MobileSidebar/Toggle";
 import NavbarLogo from "@theme/Navbar/Logo";
 import NavbarSearch from "@theme/Navbar/Search";
+import VersionBadge from "@site/src/components/VersionBadge";
 
 import styles from "./styles.module.css";
 
@@ -70,6 +71,7 @@ export default function NavbarContent(): ReactNode {
         <>
           {!mobileSidebar.disabled && <NavbarMobileSidebarToggle />}
           <NavbarLogo />
+          <VersionBadge />
           <NavbarItems items={leftItems} />
         </>
       }

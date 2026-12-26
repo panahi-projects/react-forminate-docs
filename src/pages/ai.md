@@ -1330,6 +1330,6 @@ Work around these instead of expecting them to behave otherwise:
 - npm: https://www.npmjs.com/package/react-forminate
 - Source and issues: https://github.com/panahi-projects/react-forminate
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
-- Changelog: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
+- Changelog, with what to check before upgrading: https://react-forminate.netlify.app/changelog (complete: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
 This page describes react-forminate 1.3.0.

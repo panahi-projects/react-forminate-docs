@@ -201,8 +201,28 @@
     "message": "لینک مستقیم به {heading}",
     "description": "Title for link to heading"
   },
+  "site.updated": {
+    "message": "به‌روزرسانی سایت: {date}",
+    "description": "The footer line with the time of the last build"
+  },
+  "navbar.version": {
+    "message": "v{version}، آخرین نسخهٔ پایدار: مشاهدهٔ تغییرات",
+    "description": "The accessible name of the version badge in the navbar"
+  },
+  "changelog.latestVersion": {
+    "message": "آخرین نسخهٔ پایدار: {version}",
+    "description": "The line at the top of the changelog page"
+  },
+  "changelog.latest": {
+    "message": "آخرین نسخه",
+    "description": "The label next to the newest release"
+  },
+  "changelog.fullNotes": {
+    "message": "همهٔ جزئیات در GitHub",
+    "description": "The link from a release to its part of the library's changelog"
+  },
   "theme.lastUpdated.atDate": {
-    "message": " در تاریخ {date}",
+    "message": ": {date}",
     "description": "The words used to describe on which date a page has been last updated"
   },
   "theme.lastUpdated.byUser": {
@@ -210,7 +230,7 @@
     "description": "The words used to describe by who the page has been last updated"
   },
   "theme.lastUpdated.lastUpdatedAtBy": {
-    "message": "آخرین به روز رسانی{atDate}{byUser}",
+    "message": "آخرین به‌روزرسانی{atDate}{byUser}",
     "description": "The sentence used to display when a page has been last updated, and by who"
   },
   "theme.navbar.mobileVersionsDropdown.label": {

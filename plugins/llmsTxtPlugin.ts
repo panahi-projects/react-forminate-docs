@@ -111,6 +111,7 @@ export default function llmsTxtPlugin(context: LoadContext): Plugin {
         ]),
         "## Optional",
         "",
+        `- [Changelog](${url("/changelog")}): what is new in each stable release, and what to check before upgrading`,
         `- [Blog](${url("/blog")}): articles about react-forminate`,
         "- [Source code](https://github.com/panahi-projects/react-forminate): the library, its playground and its changelog",
         "- [npm package](https://www.npmjs.com/package/react-forminate)",

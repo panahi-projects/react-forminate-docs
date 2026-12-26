@@ -19,6 +19,10 @@
     "message": "هوش مصنوعی",
     "description": "Navbar item with label AI"
   },
+  "item.label.Changelog": {
+    "message": "تغییرات",
+    "description": "Navbar item with label Changelog"
+  },
   "item.label.GitHub": {
     "message": "GitHub",
     "description": "Navbar item with label GitHub"

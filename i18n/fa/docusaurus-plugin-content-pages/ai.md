@@ -1330,6 +1330,6 @@ const Toolbar = () => {
 - npm: https://www.npmjs.com/package/react-forminate
 - کد منبع و issueها: https://github.com/panahi-projects/react-forminate
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
-- تغییرات نسخه‌ها: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
+- تغییرات نسخه‌ها و نکته‌های پیش از ارتقا: https://react-forminate.netlify.app/fa/changelog (کامل، به انگلیسی: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
 این صفحه react-forminate 1.3.0 را توصیف می‌کند.

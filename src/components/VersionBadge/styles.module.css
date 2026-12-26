@@ -1,0 +1,33 @@
+.badge {
+  flex: none;
+  margin-inline-end: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--ifm-color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge:hover {
+  background: var(--navbar-hover);
+  text-decoration: none;
+}
+
+/* Narrow phones: leave the room to the site's name. On the smallest ones the
+   menu's "Changelog" has to do. */
+@media (max-width: 360px) {
+  .badge {
+    margin-inline-end: 0;
+    padding-inline: 0.3rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .badge {
+    display: none;
+  }
+}
