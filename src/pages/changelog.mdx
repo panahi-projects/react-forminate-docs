@@ -9,7 +9,7 @@ import { LatestVersion, ReleaseInfo } from "@site/src/components/Release";
 
 # Changelog
 
-What is new in each stable release of **react-forminate**, newest first, and what to check before you upgrade. This page is a summary: the [complete changelog](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md) on GitHub has every detail.
+What is new in each stable release of **react-forminate** since 1.1.0, newest first, and what to check before you upgrade. This page is a summary: the [complete changelog](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md) on GitHub has every detail.
 
 <LatestVersion />
 
@@ -107,6 +107,7 @@ Safer handling of schemas that your own code did not write, for example from a s
 - `as` accepts a [fixed list of tags](/docs/form-schema/untrusted-schemas#allowed-tags) on `container`, `group`, `content` and `spacer`. Any other tag becomes a `div`. For another element, such as a link, pass a React component.
 - `container` and `group` drop HTML attributes they don't know, and the options of a `radio` field add only a few known ones to the button.
 - The value of a `password` field is never sent in a `dynamicOptions` request.
+- An entry of `params` in `dynamicOptions` has to be the id of a field, as text.
 - `options.theme.components` accepts only React components. For the name of a custom element, use `FormThemeProvider`.
 - `dangerouslySetInnerHTML`, `formAction`, `formMethod`, `formTarget`, `formEncType` and `formNoValidate` in a schema are ignored.
 
@@ -138,7 +139,7 @@ A hotfix for the bugs of 1.1.0. Your schemas need no new syntax, but some fixes 
 - A `file` field with one file shows a preview. Turn it off with `preview: false`.
 - `contains` on a list needs a whole item: `java` no longer matches a list with `javascript`.
 - Conditions compare numbers in text as numbers, so `"9"` is less than `18`.
-- Values in an `endpoint` are URL-encoded. Remove your own `encodeURIComponent` if you added one.
+- Values in an `endpoint` are URL-encoded, except a `{{placeholder}}` at the very start, which can hold a whole URL. Remove your own `encodeURIComponent` if you added one.
 - `baseUrl`, `pagination.startPage` and the `formId` prop of `DynamicForm` now work as documented. If your schema has a `baseUrl` that was ignored until now, its relative requests go to that address.
 - Disabled groups and containers disable the fields inside them.
 
@@ -186,4 +187,4 @@ The first stable 1.1 release, with themes and support for server rendering. Sche
 
 ## Beta versions {#beta-versions}
 
-This page doesn't describe the betas of 1.1.0. If you upgrade from one, read the notes on [1.1.0-beta.16](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md#110-beta16---2026-12-22) first: they list what behaves differently since beta.15. For older versions, see the [GitHub releases](https://github.com/panahi-projects/react-forminate/releases) and the [versions on npm](https://www.npmjs.com/package/react-forminate?activeTab=versions).
+This page doesn't describe the betas of 1.1.0. If you upgrade from one, read the notes on [1.1.0-beta.16](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md#110-beta16---2026-12-22) first: they list what behaves differently since beta.15. For older versions, see the [versions on npm](https://www.npmjs.com/package/react-forminate?activeTab=versions).

@@ -9,7 +9,7 @@ import { LatestVersion, ReleaseInfo } from "@site/src/components/Release";
 
 # تغییرات نسخه‌ها
 
-تازه‌های هر نسخهٔ پایدار **react-forminate**، از جدیدترین به قدیمی‌ترین، و آنچه پیش از ارتقا باید بررسی کنید. این صفحه یک خلاصه است و همهٔ جزئیات در [فهرست کامل تغییرات](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md) در GitHub (به انگلیسی) آمده است.
+تازه‌های هر نسخهٔ پایدار **react-forminate** از 1.1.0 به بعد، از جدیدترین به قدیمی‌ترین، و آنچه پیش از ارتقا باید بررسی کنید. این صفحه یک خلاصه است و همهٔ جزئیات در [فهرست کامل تغییرات](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md) در GitHub (به انگلیسی) آمده است.
 
 <LatestVersion />
 
@@ -107,6 +107,7 @@ npm install react-forminate@latest
 - `as` در `container`، `group`، `content` و `spacer` فقط [فهرست ثابتی از تگ‌ها](/docs/form-schema/untrusted-schemas#allowed-tags) را می‌پذیرد. هر تگ دیگری به `div` تبدیل می‌شود. برای عنصرهای دیگر، مثلاً لینک، یک کامپوننت React بدهید.
 - `container` و `group` ویژگی‌های HTML ناشناخته را کنار می‌گذارند و گزینه‌های فیلد `radio` فقط چند ویژگی شناخته‌شده را به دکمه اضافه می‌کنند.
 - مقدار فیلد `password` هرگز در درخواست‌های `dynamicOptions` فرستاده نمی‌شود.
+- هر ورودی `params` در `dynamicOptions` باید شناسهٔ یک فیلد و از نوع متن باشد.
 - `options.theme.components` فقط کامپوننت React می‌پذیرد. برای نام یک عنصر سفارشی از `FormThemeProvider` استفاده کنید.
 - `dangerouslySetInnerHTML`، `formAction`، `formMethod`، `formTarget`، `formEncType` و `formNoValidate` در اسکیما نادیده گرفته می‌شوند.
 
@@ -138,7 +139,7 @@ npm install react-forminate@latest
 - فیلد `file` با یک فایل هم پیش‌نمایش نشان می‌دهد. با `preview: false` آن را خاموش کنید.
 - `contains` روی فهرست به یک مورد کامل نیاز دارد: `java` دیگر با فهرستی که `javascript` دارد مطابقت ندارد.
 - شرط‌ها عددهای داخل متن را به‌صورت عدد مقایسه می‌کنند، پس `"9"` از `18` کوچک‌تر است.
-- مقدارهای داخل `endpoint` برای URL کدگذاری (encode) می‌شوند. اگر خودتان `encodeURIComponent` گذاشته‌اید، آن را بردارید.
+- مقدارهای داخل `endpoint` برای URL کدگذاری (encode) می‌شوند، به‌جز `{{placeholder}}`ای که در ابتدای نشانی است و می‌تواند یک URL کامل باشد. اگر خودتان `encodeURIComponent` گذاشته‌اید، آن را بردارید.
 - `baseUrl`، `pagination.startPage` و ویژگی `formId` در `DynamicForm` حالا همان‌طور که در مستندات آمده کار می‌کنند. اگر اسکیمای شما `baseUrl`ای دارد که تا حالا نادیده گرفته می‌شد، درخواست‌های نسبی آن به همان آدرس می‌روند.
 - گروه‌ها و containerهای غیرفعال، فیلدهای داخل خود را هم غیرفعال می‌کنند.
 
@@ -186,4 +187,4 @@ npm install react-forminate@latest
 
 ## نسخه‌های بتا {#beta-versions}
 
-این صفحه نسخه‌های بتای 1.1.0 را توضیح نمی‌دهد. اگر از یکی از آن‌ها ارتقا می‌دهید، اول یادداشت‌های [1.1.0-beta.16](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md#110-beta16---2026-12-22) را بخوانید که تفاوت‌های رفتاری از beta.15 به بعد را فهرست کرده است. برای نسخه‌های قدیمی‌تر، [انتشارهای GitHub](https://github.com/panahi-projects/react-forminate/releases) و [نسخه‌ها در npm](https://www.npmjs.com/package/react-forminate?activeTab=versions) را ببینید.
+این صفحه نسخه‌های بتای 1.1.0 را توضیح نمی‌دهد. اگر از یکی از آن‌ها ارتقا می‌دهید، اول یادداشت‌های [1.1.0-beta.16](https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md#110-beta16---2026-12-22) را بخوانید که تفاوت‌های رفتاری از beta.15 به بعد را فهرست کرده است. برای نسخه‌های قدیمی‌تر، [نسخه‌ها در npm](https://www.npmjs.com/package/react-forminate?activeTab=versions) را ببینید.
