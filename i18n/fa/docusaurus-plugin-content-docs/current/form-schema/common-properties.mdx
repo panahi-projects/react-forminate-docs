@@ -16,17 +16,17 @@ export interface BaseField {
 
   // نمایش
   label?: string | Function; // متن نمایشی یا تابع برچسب پویا. (مثلاً "Email" یا ({ values }) => `${values.lang} Email`)
-  description?: string; // متن راهنما که زیر فیلد نمایش داده می‌شود. (مثلاً "Email must contain `@` and `.`")
+  description?: string | Function; // متن راهنما که زیر فیلد نمایش داده می‌شود. (مثلاً "Email must contain `@` and `.`"). محاسباتی از نسخه 1.3.0
   
   // اعتبارسنجی
-  required?: boolean | Function; // الزامی بودن فیلد. (مثلاً `true` یا ({ values }) => values.region === 'US')
+  required?: boolean | Condition | Function; // الزامی بودن فیلد. (مثلاً `true` یا ({ values }) => values.region === 'US')
   requiredMessage?: string | Function; // پیام خطای سفارشی برای فیلد الزامی. (مثلاً "Email is required" یا ({ values }) => values.age > 18 ? "Email is required for upper 18")
-  validation?: ValidationRule[]; // آرایه‌ای از قوانین اعتبارسنجی
+  validation?: ValidationRule[] | Function; // آرایه‌ای از قوانین اعتبارسنجی
   
   // چیدمان و استایل‌دهی
-  className?: string; // کلاس‌های CSS عنصر ورودی (مثلاً در Tailwind: "mb-4 border rounded")
+  className?: string | Function; // کلاس‌های CSS عنصر ورودی (مثلاً در Tailwind: "mb-4 border rounded")
   containerClassName?: string; // کلاس‌های CSS برای div دربرگیرنده (مثلاً در Tailwind: "mb-4 border rounded")
-  labelClassName?: string; // کلاس‌های CSS برچسب (مثلاً در Tailwind: "mb-4 border rounded")
+  labelClassName?: string | Function; // کلاس‌های CSS برچسب (مثلاً در Tailwind: "mb-4 border rounded"). محاسباتی از نسخه 1.3.0
   classNames?: Partial<Record<FormSlot, string>>; // کلاس‌های CSS برای هر بخش بر اساس نام آن (مثلاً { description: "italic" })
   styles?: React.CSSProperties; // استایل‌های درون‌خطی عنصر ورودی (مثلاً { backgroundColor: '#f8f9fa' })
   containerStyles?: React.CSSProperties; // استایل‌های درون‌خطی دربرگیرنده (مثلاً { backgroundColor: '#f8f9fa' })
@@ -58,19 +58,26 @@ export interface BaseField {
     e.g. 
 
     | boolean
-    | {
-      dependsOn: FieldIdType[] | FieldIdType;
-      condition: VisibilityConditionType;
-      value: string | number;
-    };
+    | Condition
+    | Function
   */
-  disabled?: boolean | Function; // وضعیت غیرفعال (ثابت یا پویا). (مثلاً `true` یا ({ values }) => values.region === 'US')
+  disabled?: boolean | Condition | Function; // وضعیت غیرفعال (ثابت یا پویا). (مثلاً `true` یا ({ values }) => values.region === 'US')
+  debounce?: number; // میلی‌ثانیه از یک تغییر تا اعتبارسنجی آن و درخواست‌های وابسته. پیش‌فرض: options.debounce یا 500
   
   // پیشرفته
   fields?: FormFieldType[]; // فیلدهای فرزند (برای نوع‌های group/container)
   _defaultValue?: SupportedTypes; // مقدار اولیه (استفادهٔ داخلی)
 }
+
+// برای visibility، و از نسخه 1.3.0 برای disabled و required هم
+type Condition =
+  | { dependsOn: string | string[]; condition: string; value: unknown } // e.g. condition: "equals"
+  | { and: Condition[] }
+  | { or: Condition[] }
+  | { not: Condition };
 ```
+
+برای شرط‌ها [فیلدهای شرطی](../advanced-features/conditional-fields.mdx)، برای تابع‌ها [ویژگی‌های تابعی](../advanced-features/functional-props.mdx) و برای `debounce` [تأخیر](../advanced-features/dynamic-options.mdx#debounce) را ببینید.
 
 ### سفارشی‌سازی خطاها و توضیحات {#customizing-errors-and-descriptions}
 

@@ -32,6 +32,13 @@ interface SelectFieldType extends BaseField {
       limitKey?: string;             // Default: "limit"
       pageKey?: string;              // Default: "page"
     };
+    status?: {                       // Texts below the field, since 1.3.0
+      visible?: boolean;             // Default: true
+      loadingText?: string;          // Default: "Loading..."
+      emptyText?: string;            // Default: "No options available."
+      errorText?: string;            // Default: "The options could not be loaded."
+      retryText?: string;            // Default: "Try again"
+    };
   };
   placeholder?: string;             // Default prompt text
 }
@@ -181,13 +188,13 @@ dynamicOptions: {
 }
 ```
 
-2. **Initial Data Loading**<br />
-Combine static and dynamic options for better UX:
+2. **Loading State**<br />
+Since **1.3.0** the field says by itself that its options are loading, so you don't need a "Loading..." option any more. Change the text, also for a [whole form](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states):
 ```tsx
-options: [{ label: "Loading...", value: "" }], // Initial placeholder
 dynamicOptions: {
   endpoint: "/api/options",
-  fetchOnInit: true
+  fetchOnInit: true,
+  status: { loadingText: "Fetching the list…" }
 }
 ```
 

@@ -1,13 +1,13 @@
 ---
 title: "Conditional Fields in React Forms"
-description: "Show, hide or disable form fields based on other values. Use a condition object or a function, and change labels and required messages along the way."
+description: "Show, hide, disable or require form fields based on other values. Use a condition, combine several with and, or and not, or write a function."
 sidebar_label: "Conditional Fields"
 sidebar_position: 4
 ---
 
 # Conditional Fields
 
-**`React-Forminate`** provides powerful conditional field functionality, allowing you to show/hide fields or disable them based on form values or custom logic. This enables dynamic, context-aware forms that adapt to user input.
+**`React-Forminate`** provides powerful conditional field functionality, allowing you to show, hide, disable or require fields based on form values or custom logic. This enables dynamic, context-aware forms that adapt to user input.
 
 ## Visibility Control
 
@@ -45,6 +45,30 @@ Numbers in text count as numbers: `"9"` is less than `18`, and `"1"` equals `1`.
 
 To check whether a field is filled, use a function: `visibility: ({ values }) => Boolean(values.email)`.
 
+#### Fields Without a Value
+A condition on a field that has **no value yet** is false, whatever it compares with. That includes `not_equals`, `not_contains` and `not_in`: they are false until the user has filled the other field. To count the untouched field as well, turn the condition around with [`not`](#combining-conditions):
+
+```tsx
+// False while "country" is untouched
+visibility: { dependsOn: "country", condition: "not_equals", value: "US" }
+
+// True while "country" is untouched
+visibility: { not: { dependsOn: "country", condition: "equals", value: "US" } }
+```
+
+A text field that was filled and emptied again, or a checkbox that was unchecked, holds `""`. That counts as a value.
+
+#### Several Fields in `dependsOn`
+`dependsOn` can name several fields. **One match is enough**:
+```tsx
+visibility: {
+  dependsOn: ["homeCountry", "workCountry"],
+  condition: "equals",
+  value: "Germany" // At least one of the two is Germany
+}
+```
+`not_equals`, `not_contains` and `not_in` are true when **none** of the fields matches. With a list, that is also the case while all of them are untouched. If every field has to match, use [`and`](#combining-conditions).
+
 ### Function-Based Visibility
 ```tsx
 {
@@ -57,6 +81,40 @@ To check whether a field is filled, use a function: `visibility: ({ values }) =>
 }
 ```
 
+## Combining Conditions
+
+Since **1.3.0** the same condition format works in `visibility`, [`disabled`](#condition-based-disabling), [`required`](#conditional-required-fields) and [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button), and conditions can be combined:
+
+| Combination | True when |
+|-------------|-----------|
+| `{ and: [...] }` | All conditions in the list are true |
+| `{ or: [...] }` | At least one of them is true |
+| `{ not: ... }` | The condition is false |
+
+```tsx
+{
+  fieldId: "discountCode",
+  type: "text",
+  label: "Discount code",
+  // A business, or a private customer outside the US and Canada
+  visibility: {
+    or: [
+      { dependsOn: "customerType", condition: "equals", value: "business" },
+      {
+        and: [
+          { dependsOn: "customerType", condition: "equals", value: "private" },
+          { not: { dependsOn: "country", condition: "in", value: ["US", "CA"] } }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- Nest them as you like, up to 1000 parts in one condition.
+- One object holds **one** of `and`, `or` and `not`. To use two, nest them.
+- A condition is plain data, so a [schema from your server](../form-schema/untrusted-schemas.mdx) can hold it. For anything else, such as comparing two fields with each other, use a function.
+
 ## Disabling Fields
 ### Basic Disabling
 ```tsx
@@ -68,6 +126,20 @@ To check whether a field is filled, use a function: `visibility: ({ values }) =>
 ```
 
 `disabled` on a `group` or `container` disables all fields inside it.
+
+### Condition-Based Disabling
+Since **1.3.0**, `disabled` takes a condition too:
+```tsx
+{
+  fieldId: "city",
+  type: "text",
+  label: "City",
+  // Until a country is chosen
+  disabled: {
+    not: { dependsOn: "country", condition: "in", value: ["Germany", "Iran", "Japan"] }
+  }
+}
+```
 
 ### Function-Based Disabling
 ```tsx
@@ -82,6 +154,41 @@ To check whether a field is filled, use a function: `visibility: ({ values }) =>
 ```
 
 A hidden or disabled field is not validated. The same is true for the fields inside a hidden or disabled `group` or `container`, so they never block the submit.
+
+## Conditional Required Fields
+Since **1.3.0**, `required` takes a condition. The `*` next to the label follows it:
+```tsx
+{
+  fieldId: "vatId",
+  type: "text",
+  label: "VAT ID",
+  required: {
+    and: [
+      { dependsOn: "customerType", condition: "equals", value: "business" },
+      { not: { dependsOn: "country", condition: "in", value: ["US", "CA"] } }
+    ]
+  }
+}
+```
+Or use a function: `required: ({ values }) => values.customerType === "business"`.
+
+:::note
+Before 1.3.0, a condition object in `disabled` or `required` was always on, whatever it said.
+:::
+
+## Malformed Conditions
+A condition can be written wrongly: `value` is missing, the list of an `and` is empty, or the operator doesn't exist. The form keeps working and takes the result that is safest:
+
+| Property | What a malformed condition does |
+|----------|---------------------------------|
+| `visibility` | The field is shown. Only a single condition with an unknown operator hides it |
+| `required` | The field is required |
+| `disabled` | The field is not disabled, because a disabled field is not validated |
+| `options.submit.disabled` | The form can't be submitted |
+
+A mistake only counts when the result depends on it: an `or` with one condition that is true is true, whatever its other parts are. A mistake inside `not` stays a mistake; it doesn't become true.
+
+[`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) finds these mistakes before you render the form.
 
 ## Dynamic Labels & Messages
 ### Conditional Labels

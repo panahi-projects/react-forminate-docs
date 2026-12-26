@@ -32,6 +32,19 @@ You don't need to do anything. By default, a field that is loading shows a skele
 
 The default skeleton follows the field type: a short label line, the field box (taller for a `textarea`) and a description line. Checkbox and radio fields show one row per option.
 
+The bars pulse softly, stand still for users who prefer reduced motion, and are hidden from screen readers. Style them with the class `.rf-skeleton`:
+
+```css
+.rf-skeleton {
+  background-color: #2a3347;
+  border-radius: 8px;
+}
+```
+
+:::note
+Until 1.2 the class was `.react-loading-skeleton`. Since **1.3.0** the skeletons are part of the library and no longer have it, so rename it in your styles.
+:::
+
 ### Disabling Skeleton Loading
 To disable the skeleton, set `skeleton.visible` to `false`:
 
@@ -90,6 +103,8 @@ options: {
 }
 ```
 
+A skeleton stands for a field whose component is loading. For options that are loading from an API, see [Loading, Empty and Failed States](./dynamic-options.mdx#loading-empty-and-failed-states).
+
 ## Skeleton and Loading Options
 
 | Option               | Type                            | Description                                   | Default            |
@@ -114,6 +129,8 @@ const handleSubmit = async (values, isValid) => {
 
 <DynamicForm formData={formData} onSubmit={handleSubmit} isLoading={isSaving} />
 ```
+
+Since **1.3.0** you can set your own text in `options.submit.loadingText`. With it, the button also shows a pending `onSubmit` promise, without `isLoading`: see [While Sending](./custom-submit.mdx#while-sending).
 
 `isLoading` doesn't affect a button you render yourself with `submit.component`; handle its disabled state in your own component. See [Custom Submit](./custom-submit.mdx).
 

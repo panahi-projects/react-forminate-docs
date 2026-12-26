@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate برای عامل‌های هوش مصنوعی
 
-همه آنچه برای ساخت فرم با **react-forminate 1.2.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+همه آنچه برای ساخت فرم با **react-forminate 1.3.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
 
 این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
 
@@ -19,7 +19,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.2.0).
+You are building forms with the npm package "react-forminate" (React, version 1.3.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -55,9 +55,9 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 3. **فیلد `email` یا `url` خودش قالب را بررسی نمی‌کند.** `validation: [{ type: "email" }]` یا `validation: [{ type: "url" }]` را اضافه کنید.
 4. **دو فیلد را با `equalTo` مقایسه کنید** و دقیقاً به این شکل بنویسید: `{ type: "equalTo", equalTo: "{{password}}" }`. آکولادهای دوتایی لازم‌اند؛ بدون آن‌ها متن همان‌طور که هست مقایسه می‌شود.
 5. **فیلدهای پنهان و غیرفعال اعتبارسنجی نمی‌شوند** و فرزندان یک `group` یا `container` پنهان یا غیرفعال نیز همین‌طور. مقادیرشان **در `values` باقی می‌ماند**: پیش از ارسال خودتان آن‌ها را حذف کنید.
-6. **فیلدی که یک object برای `visibility` دارد، تا وقتی فیلدی که به آن وابسته است مقداری ندارد** (`null` یا `undefined`) پنهان است.
+6. **شرط روی فیلدی که هنوز مقداری ندارد** (`null` یا `undefined`) **نادرست است**، حتی با `not_equals`. برای اینکه فیلد دست‌نخورده هم به حساب بیاید، بنویسید `{ not: { dependsOn, condition: "equals", value } }`.
 7. **فیلدهایی که هرگز تغییر نکرده‌اند و `_defaultValue` ندارند در `values` وجود ندارند.**
-8. **selectهای دارای `dynamicOptions` فقط با `fetchOnInit: true` خودبه‌خود بارگذاری می‌شوند**، یا وقتی فیلدی در `dependsOn` تغییر کند.
+8. **`dynamicOptions` فقط با `fetchOnInit: true` خودبه‌خود بارگذاری می‌شود**، یا وقتی فیلدی در `dependsOn` تغییر کند. فقط `gridview` بدون آن هم بارگذاری می‌شود.
 9. **`group` به `label` نیاز دارد** (یک `fieldset` با `legend` رندر می‌کند).
 10. **ویژگی‌های محاسباتی همگام (synchronous) هستند.** کارهای async باید در `dynamicOptions`، در یک قانون اعتبارسنجی `custom` (می‌تواند Promise برگرداند) یا در کد خودتان باشند.
 11. **تم، `mergeClassNames` و کامپوننت‌هایی را که به تم می‌دهید بیرون از کامپوننت React خود تعریف کنید** تا در هر رندر دوباره ساخته نشوند.
@@ -66,6 +66,7 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 14. **اولین قانون اعتبارسنجی ناموفق برنده است.** قانون‌ها را از عمومی به خاص مرتب کنید.
 15. **فیلدهای خالی که `required` نیستند همه قانون‌های دیگر را رد می‌کنند.**
 16. **اسکیمایی را که کد خودتان ننوشته است** (از API، کاربر یا مدل زبانی) با `validateSchema` بررسی کنید و `allowedOrigins` را تنظیم کنید. بخش «اسکیما از منابع نامطمئن» را ببینید.
+17. **داده را در `onSubmit` بفرستید**، نه در `onClick` یک دکمهٔ ارسال: فقط `onSubmit` از `options.submit.disabled` پیروی می‌کند و منتظر گزینه‌های وابسته می‌ماند.
 
 ## نصب {#install}
 
@@ -73,7 +74,7 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 npm install react-forminate
 ```
 
-React نسخه 18 یا جدیدتر لازم است. تنها وابستگی `react-loading-skeleton` است.
+React نسخه 18 یا جدیدتر لازم است. پکیج وابستگی دیگری ندارد (از نسخه 1.3.0).
 
 ```tsx
 import "react-forminate/styles.css"; // once, e.g. in main.tsx or app/layout.tsx
@@ -135,7 +136,7 @@ interface FormDataCollectionType {
 |------|------|-------------|
 | `formData` | `FormDataCollectionType` | اسکیما. الزامی |
 | `onSubmit` | `(values, isValid) => void` | در هر ارسال، پس از اعتبارسنجی فرم فراخوانی می‌شود |
-| `isLoading` | `boolean` | دکمهٔ ارسال داخلی را غیرفعال می‌کند و روی آن "Submitting..." نشان می‌دهد |
+| `isLoading` | `boolean` | دکمهٔ ارسال داخلی را غیرفعال می‌کند و روی آن `submit.loadingText` یا "Submitting..." را نشان می‌دهد |
 | `formId` | `string` | شناسه فرم برای هوک‌ها. بر `formData.formId` اولویت دارد |
 | `customProvider` | `React.FC` | Provider خودتان به‌جای `FormProvider` داخلی (پیشرفته) |
 | `allowedOrigins` | `string[]` | از نسخه 1.2.0. ‏`dynamicOptions` فقط می‌تواند از origin خود صفحه و این originها درخواست کند. اگر تنظیم نشود: هر سایتی. اسکیما نمی‌تواند آن را تنظیم کند. درون یک `FormProvider`، آن را روی بیرونی‌ترین `FormProvider` بگذارید |
@@ -151,7 +152,9 @@ interface FormDataCollectionType {
 | `theme` | ندارد | یک `FormTheme` فقط برای همین فرم (بخش استایل‌دهی را ببینید) |
 | `disableDefaultStyling` | `false` | کلید قدیمی‌تر که کلاس‌های پیش‌فرض کنترل‌ها را حذف می‌کند. `theme.unstyled` را ترجیح دهید |
 | `layout` | block | `{ layoutType: "grid", layoutConfig }` (بخش چیدمان را ببینید) |
-| `submit` | نمایان | `{ visible, text, className, styles, containerClassName, containerStyles, component }` |
+| `submit` | نمایان | `{ visible, text, disabled, loadingText, className, styles, containerClassName, containerStyles, component }` |
+| `debounce` | `500` | از نسخه 1.3.0. میلی‌ثانیه از یک تغییر تا اعتبارسنجی آن و درخواست‌های وابسته. `debounce` خود فیلد اولویت دارد. بخش گزینه‌ها از API را ببینید |
+| `dynamicOptionsStatus` | نمایان | از نسخه 1.3.0. `{ visible, loadingText, emptyText, errorText, retryText }`: آنچه فیلدهای دارای `dynamicOptions` زیر خود نشان می‌دهند |
 | `skeleton` | نمایان | `{ visible, component }`: جانگهداری که هنگام بارگذاری یک نوع فیلد نمایش داده می‌شود |
 | `loading` | نمایان | `{ visible, component }`: لایه‌ای که هنگام بارگیری فیلدهای درخواستی نمایش داده می‌شود |
 
@@ -167,6 +170,7 @@ options: {
 - `submit.visible: false` دکمه را پنهان می‌کند (به‌جای آن از یک فیلد `button` یا دکمه خودتان استفاده کنید).
 - `submit.component` element شما را به‌جای دکمه رندر می‌کند. دکمه‌ای با `type="submit"` درون آن فرم را مثل همیشه ارسال می‌کند.
 - متن پیش‌فرض دکمه ارسال "Submit" است.
+- `submit.disabled` (از نسخه 1.3.0) یک boolean، یک شرط (بخش فیلدهای شرطی را ببینید) یا یک مقدار محاسباتی می‌گیرد. تا وقتی برقرار است، فرم به هیچ شکلی ارسال نمی‌شود؛ بخش ارسال را ببینید.
 - این لایه `position: absolute` دارد: به container فرم `position: relative` بدهید.
 
 ## ویژگی‌های مشترک فیلدها {#common-field-properties}
@@ -178,17 +182,18 @@ options: {
 | `fieldId` | `string` | الزامی. کلید در `values` و `errors` و همچنین `id` کنترل |
 | `type` | `string` | الزامی. یک نوع داخلی یا نوعی که خودتان ثبت کرده‌اید |
 | `label` | `string` یا محاسباتی | متن برچسب |
-| `description` | `string` | متن راهنمایی زیر کنترل |
-| `required` | `boolean` یا محاسباتی | بررسی الزامی‌بودن و یک `*` به برچسب اضافه می‌کند |
+| `description` | `string` یا محاسباتی | متن راهنمایی زیر کنترل |
+| `required` | `boolean`، شرط یا محاسباتی | بررسی الزامی‌بودن و یک `*` به برچسب اضافه می‌کند |
 | `requiredMessage` | `string` یا محاسباتی | پیام هنگام خالی بودن فیلد الزامی. پیش‌فرض: "This field is required." |
 | `validation` | `ValidationRule[]` یا محاسباتی | بخش اعتبارسنجی را ببینید |
-| `visibility` | `boolean`، object یا محاسباتی | بخش فیلدهای شرطی را ببینید. پیش‌فرض: نمایان |
-| `disabled` | `boolean` یا محاسباتی | کنترل را غیرفعال می‌کند و اعتبارسنجی آن را رد می‌کند. روی `group` یا `container` همه فیلدهای داخل آن را در بر می‌گیرد |
+| `visibility` | `boolean`، شرط یا محاسباتی | بخش فیلدهای شرطی را ببینید. پیش‌فرض: نمایان |
+| `disabled` | `boolean`، شرط یا محاسباتی | کنترل را غیرفعال می‌کند و اعتبارسنجی آن را رد می‌کند. روی `group` یا `container` همه فیلدهای داخل آن را در بر می‌گیرد |
 | `_defaultValue` | هر نوع | مقدار اولیه |
+| `debounce` | `number` | از نسخه 1.3.0. میلی‌ثانیه از تغییر این فیلد تا اعتبارسنجی آن و درخواست‌هایی که به آن وابسته‌اند. پیش‌فرض: `options.debounce` یا 500 |
 | `placeholder` | `string` یا محاسباتی | برای فیلدهای متنی و selectها |
 | `className` | `string` یا محاسباتی | کلاس‌های کنترل |
 | `containerClassName` | `string` | کلاس‌های wrapper فیلد |
-| `labelClassName` | `string` | کلاس‌های برچسب |
+| `labelClassName` | `string` یا محاسباتی | کلاس‌های برچسب |
 | `classNames` | object | کلاس‌های هر بخش، مثلاً `{ label: "…", error: "…" }` (بخش استایل‌دهی را ببینید) |
 | `styles`, `containerStyles`, `labelStyles` | `CSSProperties` | استایل‌های inline. `styles` برای خود کنترل است |
 | `errorClassName`, `errorStyles` | | کلاس‌ها و استایل‌های پیام خطا |
@@ -237,7 +242,7 @@ options: ["Red", "Green"]                                    // value = label
 options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
 ```
 
-گزینه‌ها می‌توانند از مقادیر دیگر محاسبه شوند (ویژگی‌های محاسباتی را ببینید) یا با `dynamicOptions` از یک API بارگذاری شوند (`select`، `multiSelect`، `gridview`).
+گزینه‌ها می‌توانند از مقادیر دیگر محاسبه شوند (ویژگی‌های محاسباتی را ببینید) یا با `dynamicOptions` از یک API بارگذاری شوند (`select`، `multiSelect`، `radio`، `checkbox`، `gridview`).
 
 ### فیلدهای متنی {#text-like-fields}
 
@@ -278,6 +283,7 @@ options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
 | Prop | توضیحات |
 |------|-------------|
 | `options` | گزینه‌های انتخابی |
+| `dynamicOptions` | بارگذاری گزینه‌ها از یک API (از نسخه 1.3.0) |
 | `layout` | `"inline"` (پیش‌فرض) یا `"column"` |
 | `itemsClassName`, `itemsStyles` | کلاس‌ها و استایل‌های هر گزینه |
 | `innerItemsClassName`, `innerItemsStyles` | کلاس‌ها و استایل‌های درون هر گزینه |
@@ -289,6 +295,7 @@ options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
 | Prop | پیش‌فرض | توضیحات |
 |------|---------|-------------|
 | `options` | ندارد | آن را به گروه تبدیل می‌کند |
+| `dynamicOptions` | ندارد | بارگذاری گزینه‌ها از یک API (از نسخه 1.3.0). این هم آن را به گروه تبدیل می‌کند |
 | `singlePositiveAnswerValue` | `"true"` | مقدار checkbox تکی انتخاب‌شده. می‌تواند `true` باشد |
 | `singleNegativeAnswerValue` | `""` | مقدار checkbox تکی انتخاب‌نشده. می‌تواند `false` باشد |
 | `layout` | `"column"` | برای چیدمان در یک ردیف `"inline"` |
@@ -417,11 +424,11 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 }
 ```
 
-موردها به شکل `{ value, label, image?, price? }` یا رشته ساده هستند. gridview هنگام mount شدن داده را دریافت می‌کند، مگر اینکه `fetchOnInit: false` باشد. وقتی فیلدی در `dependsOn` تغییر کند، به صفحه اول برمی‌گردد، دوباره بارگذاری می‌کند و انتخابی را که در آن صفحه نیست پاک می‌کند.
+موردها به شکل `{ value, label, image?, price? }` یا رشته ساده هستند. gridview هنگام mount شدن داده را دریافت می‌کند، مگر اینکه `fetchOnInit: false` باشد. وقتی فیلدی در `dependsOn` تغییر کند، به صفحه اول برمی‌گردد، دوباره بارگذاری می‌کند و انتخابی را که در آن صفحه نیست پاک می‌کند. زیر گرید نشان می‌دهد که در حال بارگذاری، خالی یا ناموفق است (بخش گزینه‌ها از API را ببینید).
 
 ## ویژگی‌های محاسباتی {#computed-props}
 
-این ویژگی‌ها می‌توانند **از مقادیر فرم محاسبه شوند**: `label`، `required`، `disabled`، `visibility`، `className`، `options`، `placeholder`، `validation`، `requiredMessage`، `content`.
+این ویژگی‌ها می‌توانند **از مقادیر فرم محاسبه شوند**: `label`، `required`، `disabled`، `visibility`، `className`، `options`، `placeholder`، `validation`، `requiredMessage`، `content`، و از نسخه 1.3.0 `description` و `labelClassName`.
 
 سه روش برای نوشتن آن‌ها:
 
@@ -453,17 +460,25 @@ required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact
 
 ## فیلدهای شرطی {#conditional-fields}
 
-`visibility` یک فیلد را نشان می‌دهد یا پنهان می‌کند. برای قانون‌های ساده از object و برای بقیه موارد از تابع استفاده کنید:
+`visibility` یک فیلد را نشان می‌دهد یا پنهان می‌کند. از نسخه 1.3.0، `disabled`، `required` و `options.submit.disabled` هم همین شرط‌ها را می‌گیرند. برای قانون‌های ساده از شرط و برای بقیه موارد از تابع استفاده کنید:
 
 ```ts
 // Object: shown when "hasCar" equals "yes"
 visibility: { dependsOn: "hasCar", condition: "equals", value: "yes" }
 
+// Combined (since 1.3.0): and, or, not
+visibility: {
+  or: [
+    { dependsOn: "hasCar", condition: "equals", value: "yes" },
+    { not: { dependsOn: "country", condition: "equals", value: "de" } }
+  ]
+}
+
 // Function: any logic
 visibility: ({ values }) => values.age >= 18 && values.country !== "de"
 ```
 
-| `condition` | وقتی نمایش داده می‌شود که مقدار `dependsOn` … |
+| `condition` | وقتی درست است که مقدار `dependsOn` … |
 |-------------|----------------------------------------|
 | `equals` / `not_equals` | برابر `value` باشد / نباشد |
 | `greater_than`, `greater_than_or_equal` | بزرگ‌تر (یا مساوی) باشد |
@@ -472,12 +487,31 @@ visibility: ({ values }) => values.age >= 18 && values.country !== "de"
 | `in` / `not_in` | یکی از مقادیر آرایه `value` باشد / نباشد |
 
 - عددهای داخل متن هم عدد حساب می‌شوند: `"9"` از `18` کوچک‌تر است و `"1"` با `1` برابر است.
-- با `dependsOn` آرایه‌ای، `equals` و مقایسه‌ها وقتی درست‌اند که **هر یک** از فیلدها منطبق باشد؛ `not_equals` و `not_contains` وقتی که **همه** آن‌ها منطبق باشند.
-- تا وقتی مقداری که فیلد به آن وابسته است `null` یا `undefined` باشد، فیلد پنهان است.
+- با `dependsOn` آرایه‌ای، `equals` و مقایسه‌ها وقتی درست‌اند که **هر یک** از فیلدها منطبق باشد؛ `not_equals`، `not_contains` و `not_in` وقتی که **هیچ‌کدام** منطبق نباشد، حتی تا وقتی همه دست‌نخورده‌اند. اگر باید همهٔ فیلدها منطبق باشند، از `and` استفاده کنید.
+- با یک `dependsOn` تکی، تا وقتی آن مقدار `null` یا `undefined` باشد هر شرطی نادرست است، `not_equals` هم. در این حالت `{ not: { … condition: "equals" … } }` درست است. فیلد متنی خالی‌شده یا checkbox بدون تیک `""` را نگه می‌دارد که یک مقدار حساب می‌شود.
 - شرط `empty` / `not_empty` وجود ندارد: از تابع استفاده کنید، `({ values }) => !!values.email`.
 - `in` و `not_in` به `value` آرایه‌ای نیاز دارند: `{ dependsOn: "plan", condition: "in", value: ["a", "b"] }`.
 - یک checkbox تکی هنگام انتخاب شدن `"true"` (یا `singlePositiveAnswerValue` شما) را ذخیره می‌کند: `{ dependsOn: "newsletter", condition: "equals", value: "true" }`.
 - `visibility` روی `group` یا `container` همه فیلدهای آن را پنهان می‌کند.
+
+**ترکیب شرط‌ها** (از نسخه 1.3.0): `{ and: [...] }` وقتی درست است که همه بخش‌ها درست باشند، `{ or: [...] }` وقتی که دست‌کم یکی درست باشد، و `{ not: condition }` وقتی که شرط نادرست باشد. هر object یکی از این سه را می‌گیرد؛ آن‌ها را هر طور بخواهید تودرتو کنید، تا 1000 بخش.
+
+```ts
+{
+  fieldId: "vatId",
+  type: "text",
+  label: "VAT ID",
+  required: {
+    and: [
+      { dependsOn: "customerType", condition: "equals", value: "business" },
+      { not: { dependsOn: "country", condition: "in", value: ["US", "CA"] } }
+    ]
+  },
+  disabled: { dependsOn: "status", condition: "equals", value: "locked" }
+}
+```
+
+**شرط معیوب** (بخشی جا افتاده، فهرست خالی یا عملگر ناشناخته) فیلد را نشان می‌دهد؛ فقط شرط تکی با عملگر ناشناخته آن را پنهان می‌کند. در `required` فیلد الزامی می‌ماند، در `disabled` فیلد فعال می‌ماند و در `options.submit.disabled` فرم قابل ارسال نیست. فقط وقتی اثر دارد که نتیجه به آن وابسته باشد. `validateSchema` آن را گزارش می‌کند.
 
 ## اعتبارسنجی {#validation}
 
@@ -546,7 +580,7 @@ validation: [{ type: "iban" }]
 
 **زمان اجرای اعتبارسنجی**
 
-- با `validateFieldsOnBlur: true` (پیش‌فرض): وقتی فیلد برای اولین بار فوکوس را از دست می‌دهد و سپس با هر تغییر (با debounce به مدت 500 ms برای هر فیلد).
+- با `validateFieldsOnBlur: true` (پیش‌فرض): وقتی فیلد برای اولین بار فوکوس را از دست می‌دهد و سپس با هر تغییر (با تأخیر 500 ms برای هر فیلد، یا به اندازهٔ `debounce`).
 - با `validateFieldsOnBlur: false`: با هر تغییر هنگام تایپ.
 - گروه‌های `checkbox` و `radio`: وقتی کاربر از گروه خارج شود، نه بین گزینه‌های آن.
 - هنگام ارسال: همه فیلدهای نمایان و فعال.
@@ -554,7 +588,7 @@ validation: [{ type: "iban" }]
 
 ## گزینه‌ها از API {#options-from-an-api}
 
-`dynamicOptions` گزینه‌های `select`، `multiSelect` یا `gridview` را بارگذاری می‌کند.
+`dynamicOptions` گزینه‌های `select`، `multiSelect`، `radio`، `checkbox` یا `gridview` را بارگذاری می‌کند (`radio` و `checkbox` از نسخه 1.3.0).
 
 ```ts
 {
@@ -593,14 +627,46 @@ validation: [{ type: "iban" }]
 | `pagination` | `limit: 10` | `{ limit, pageKey: "page", limitKey: "limit", pageMode: "page" or "skip", skipKey: "skip", startPage: 1, maxPage }` |
 | `cacheTime` | `30000` | میلی‌ثانیه پیش از آنکه همان درخواست دوباره فرستاده شود |
 | `forceRefresh` | `false` | کش را نادیده می‌گیرد |
+| `status` | مقدار فرم | از نسخه 1.3.0. `{ visible, loadingText, emptyText, errorText, retryText }` برای این فیلد. کلید به کلید بر `options.dynamicOptionsStatus` اولویت دارد |
 
 - بدون `transformResponse`، پاسخ (پس از `resultPath`) باید از قبل به شکل `{ value, label }[]` یا `string[]` باشد.
 - هر درخواست پارامترهای query به نام `page` و `limit` دارد (به‌طور پیش‌فرض `?page=1&limit=10`).
-- درخواست ناموفق (همچنین وضعیت 4xx یا 5xx) یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند و خطا در log ثبت می‌شود. پاسخی که فهرست نباشد هم خطاست.
+- درخواست ناموفق (همچنین وضعیت 4xx یا 5xx) یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند، فیلد آن را اعلام می‌کند و خطا در log ثبت می‌شود. پاسخی که فهرست نباشد هم خطاست.
 - مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`.
-- با prop به نام `allowedOrigins`، درخواست به originی که در فهرست نیست فرستاده نمی‌شود؛ گزینه‌ها خالی می‌مانند و خطا در کنسول ثبت می‌شود.
+- با prop به نام `allowedOrigins`، درخواست به originی که در فهرست نیست فرستاده نمی‌شود و ناموفق حساب می‌شود.
 - درخواست‌ها در مرورگر انجام می‌شوند، حتی با SSR.
 - گزینه‌هایی که به شبکه نیاز ندارند بهتر است به‌صورت `options` محاسباتی نوشته شوند (ویژگی‌های محاسباتی را ببینید).
+
+### گزینه‌های در حال بارگذاری، خالی و ناموفق {#loading-empty-and-failed-options}
+
+از نسخه 1.3.0، فیلدی که `dynamicOptions` دارد یک خط زیر خود نشان می‌دهد که صفحه‌خوان‌ها هم آن را می‌خوانند: "Loading..." (پس از 0.3 ثانیه و در `gridview` بلافاصله)، "No options available." یا "The options could not be loaded." همراه با دکمه "Try again". متن‌ها را برای فرم، یا برای یک فیلد در `dynamicOptions.status` تنظیم کنید:
+
+```ts
+options: {
+  dynamicOptionsStatus: { loadingText: "…", emptyText: "…", errorText: "…", retryText: "…" }  // visible: false turns it off
+}
+```
+
+- آن را با بخش‌های `optionsStatus` و `optionsRetry` در تم استایل‌دهی کنید.
+- وضعیت را با `useFormMeta().dynamicOptionsState[fieldId]` بخوانید: `"loading"`، `"failed"` یا `undefined`. فهرست بارگذاری‌شدهٔ خالی یعنی `dynamicOptions[fieldId]` بدون هیچ موردی.
+- درخواست دوبارهٔ همان گزینه‌ها پس از پایان `cacheTime` چیزی نشان نمی‌دهد و اگر شکست بخورد گزینه‌ها می‌مانند.
+
+### تأخیر (debounce) {#debounce}
+
+`debounce` (از نسخه 1.3.0) روی فیلدی قرار می‌گیرد که کاربر در آن تایپ می‌کند، یا برای همه فیلدها در `options`. هر چیزی جز عدد 0 یا بزرگ‌تر نادیده گرفته می‌شود.
+
+```ts
+options: { debounce: 300 },
+fields: [{ fieldId: "query", type: "text", label: "Search", debounce: 800 }]
+```
+
+وقتی تنظیم شود، با هر مقداری:
+
+- فیلد وابسته‌ای که `fetchOnInit: true` دارد هم منتظر می‌ماند. بدون آن، چنین فیلدی با هر کلید یک درخواست می‌فرستد.
+- ارسال فرم درخواست‌های باقی‌ماندهٔ فیلدهای وابسته را بلافاصله می‌فرستد و منتظر پاسخ می‌ماند، پس هرگز انتخابی را که دیگر ارائه نمی‌شود نمی‌فرستد. پس از درخواست ناموفق، انتخاب قبلی پاک می‌شود و ارسال ادامه پیدا می‌کند.
+- **روی سرور برای این endpointها مهلت زمانی (timeout) بگذارید.** کتابخانه مهلتی نمی‌گذارد: endpointی که هیچ‌وقت پاسخ ندهد ارسال را تا بازنشانی فرم نگه می‌دارد و دکمه هم آن را نشان نمی‌دهد.
+
+ارسال فرم همیشه آخرین مقدارها را اعتبارسنجی می‌کند، با `debounce` یا بدون آن.
 
 ## چیدمان {#layout}
 
@@ -692,9 +758,32 @@ export const Page = () => (
 );
 ```
 
+**غیرفعال کردن ارسال** تا برقرار شدن یک شرط (از نسخه 1.3.0):
+
+```ts
+options: {
+  submit: { disabled: { not: { dependsOn: "terms", condition: "equals", value: "true" } } }
+}
+```
+
+- تا وقتی برقرار است، Enter و `requestSubmit()` هم کاری نمی‌کنند: نه اعتبارسنجی و نه `onSubmit`.
+- از `not` با `equals` استفاده کنید، نه `not_equals`: checkbox دست‌نخورده مقداری ندارد، پس `not_equals` نادرست است و دکمه از ابتدا فعال خواهد بود.
+- `submit.component` خودتان یا یک فیلد `button` را غیرفعال نمی‌کند. `onClick` فیلدی با `buttonType: "submit"` همچنان اجرا می‌شود؛ پس داده را در `onSubmit` بفرستید یا همین شرط را در `disabled` خود دکمه هم بگذارید.
+
 **ارسال دوباره:** promise را از `onSubmit` برگردانید. تا تمام شدن آن، ارسال‌های بعدی نادیده گرفته می‌شوند؛ promiseی که هیچ‌وقت تمام نشود فرم را تا زمان بازنشانی قفل می‌کند.
 
-**هنگام ذخیره**، `isLoading` را بدهید تا دکمهٔ داخلی غیرفعال شود. `submit.component` خودتان به‌طور خودکار غیرفعال نمی‌شود.
+**هنگام ذخیره**، `submit.loadingText` را تنظیم کنید (از نسخه 1.3.0) و promise را از `onSubmit` برگردانید. دکمهٔ داخلی تا تمام شدن promise این متن را نشان می‌دهد و `aria-disabled` است:
+
+```tsx
+<DynamicForm
+  formData={{ ...schema, options: { submit: { text: "Save", loadingText: "Saving…" } } }}
+  onSubmit={async (values, isValid) => {
+    if (isValid) await api.save(values);
+  }}
+/>
+```
+
+یا `isLoading` را بدهید تا خودتان دکمهٔ داخلی را غیرفعال کنید؛ `loadingText` یا "Submitting..." را نشان می‌دهد. `submit.component` خودتان به‌طور خودکار تغییری نمی‌کند.
 
 ```tsx
 const [saving, setSaving] = useState(false);
@@ -721,7 +810,7 @@ const [saving, setSaving] = useState(false);
 | `useFormErrors(formId?)` | همه خطاها، `Record<fieldId, string>` |
 | `useFormError(fieldId, formId?)` | یک خطا، در حالت معتبر `""` |
 | `useFormActions(formId?)` | actionها، پایین را ببینید |
-| `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions }` |
+| `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions, dynamicOptionsState }` (آخری از نسخه 1.3.0) |
 | `useFormSchema`, `useFormOptions`, `useFormTouched`, `useFormBlurred`, `useFormDynamicOptions` | یک بخش از meta |
 | `useFormFieldSchema(fieldId, formId?)` | اسکیمای فیلد با ویژگی‌های محاسباتیِ محاسبه‌شده |
 | `useShouldShowField(fieldId, formId?)` | تا وقتی فیلد نمایان است `true` |
@@ -826,6 +915,9 @@ export const App = () => (
 | multiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | file | `filePreview`, `fileRemove` |
+| فیلدهای دارای `dynamicOptions` | `optionsStatus`, `optionsRetry` (یک `button` ساده، بدون کلاس‌های `button`) |
+
+اسکلتون‌هایی که هنگام بارگذاری جای فیلدها را می‌گیرند کلاس `.rf-skeleton` دارند (پیش از 1.3.0: `.react-loading-skeleton`).
 
 ### Tailwind v4 روی ظاهر پیش‌فرض {#tailwind-v4-on-top-of-the-default-look}
 
@@ -919,6 +1011,7 @@ registerField("rating", RatingField);   // once, at module level, before the for
 - `registerField(type, Component)` با یک نام داخلی (مثلاً `"select"`) آن نوع را در همه فرم‌ها جایگزین می‌کند. `unregisterField(type)` ثبت را حذف می‌کند.
 - به element اصلی `id={fieldId}` بدهید تا برچسب و `scrollOnErrorValidation` آن را پیدا کنند، و به دکمه‌ها `type="button"`.
 - ویژگی‌های سفارشی اسکیمای خود را از `props` بخوانید (مثلاً `props.max`) یا آن‌ها را در `meta` قرار دهید.
+- `select`، `multiSelect`، `radio` یا `checkbox` جایگزین‌شده گزینه‌های بارگذاری‌شده را در `useField(props).dynamicOptions[fieldId]` دریافت می‌کند. وضعیت آن‌ها برایتان نمایش داده نمی‌شود؛ `dynamicOptionsState` را ببینید.
 
 `useField(props)` این‌ها را برمی‌گرداند:
 
@@ -946,6 +1039,7 @@ registerField("rating", RatingField);   // once, at module level, before the for
 import type {
   FormDataCollectionType,   // A schema
   FormFieldType,            // Any field
+  Condition,                // For visibility, disabled, required and submit.disabled
   FormOptions,
   FormTheme,
   ValidationRule
@@ -953,6 +1047,8 @@ import type {
 ```
 
 نوع‌های فیلد مانند `TextFieldType`، `SelectFieldType`، `CheckboxFieldType`، `InputFileType`، `ContainerFieldType` و `GroupFieldType` هم export می‌شوند. اسکیمایی با نوع `FormDataCollectionType` بررسی می‌شود و تکمیل خودکار دارد.
+
+از نسخه 1.3.0، `className`، `labelClassName`، `description` و `validation` محاسباتی به cast نیاز ندارند. برای کدی که اسکیما را می‌خواند: پیش از خواندن `visibility` وجود `"dependsOn" in visibility` را بررسی کنید و از `FormFieldType` استفاده کنید که دیگر قابل انتساب به `BaseField` نیست.
 
 ## Next.js و SSR {#nextjs-and-ssr}
 
@@ -1179,7 +1275,7 @@ if (!errors.length)
   return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
 ```
 
-- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز و endpointهایی را که به بیرون از سایت شما می‌روند پیدا می‌کند.
+- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، شرط‌های معیوب، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز و endpointهایی را که به بیرون از سایت شما می‌روند پیدا می‌کند.
 - `customTypes` نام نوع فیلدها و قانون‌های اعتبارسنجی خودتان است که در محل بررسی ثبت نشده‌اند.
 - در Node و بدون DOM اجرا می‌شود (باید `react` نصب باشد) و تا وقتی آن را import نکنید، چیزی به باندل اضافه نمی‌کند.
 - فهرست خالی یعنی مشکلی پیدا نشده است، نه اینکه اسکیما امن است.
@@ -1218,13 +1314,13 @@ const Toolbar = () => {
 - مقادیر فیلدهای پنهان هم ارسال می‌شوند: در صورت نیاز خودتان آن‌ها را حذف کنید.
 - درخواست‌های `dynamicOptions` همیشه پارامترهای query به نام `page` و `limit` دارند و بدنه ندارند.
 - `dynamicOptions.pagination.metadataPath` استفاده نمی‌شود.
-- درست پس از تغییر یک فیلد والد، لحظه کوتاهی (تا حدود نیم ثانیه) وجود دارد که در آن فیلد وابسته `dynamicOptions` هنوز انتخاب قدیمی را نگه می‌دارد. مقادیر وابسته را روی سرور بررسی کنید.
+- درست پس از تغییر یک فیلد والد، فیلد وابسته `dynamicOptions` تا بارگذاری گزینه‌های جدید هنوز انتخاب قدیمی را نگه می‌دارد. ارسال در آن لحظه همان را می‌فرستد، مگر اینکه `debounce` را تنظیم کرده باشید. مقادیر وابسته را روی سرور بررسی کنید.
+- درخواست‌ها محدودیت زمانی ندارند. با `debounce`، درخواستی که هیچ‌وقت تمام نشود جلوی ارسال را می‌گیرد.
 - قانون‌های `url`، `password` و `file` اولین بار که اجرا شوند دانلود می‌شوند: در تست‌ها منتظر اولین خطای آن‌ها بمانید (`findByText`).
 - `{ type: "url" }` آدرس‌های نسبی را می‌پذیرد، مگر اینکه `requireAbsolute: true` یا `allowRelative: false` را تنظیم کنید.
 - `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند: مقدار فیلد همان `File` انتخاب‌شده است (پیش از 1.2.1 یک URL ساختگی بود). در عوض آپلود را در `onSubmit` خودتان انجام دهید.
 - `select` مقدار خود را به‌صورت متن ذخیره می‌کند، حتی برای گزینه‌هایی با مقدار عددی.
-- TypeScript مقدار محاسباتی `className` و `validation` را رد می‌کند، هرچند کار می‌کنند: در صورت نیاز فیلد را cast کنید.
-- متن‌های داخلی ("Submit"، "Select an option"، "Clear all"، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder` و `submit.text` را تنظیم کنید.
+- متن‌های داخلی ("Submit"، "Select an option"، "Clear all"، متن‌های `dynamicOptions`، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder`، `submit.text`، `submit.loadingText` و `options.dynamicOptionsStatus` را تنظیم کنید.
 - ویژگی‌های محاسباتی نمی‌توانند async باشند.
 
 ## پیوندها {#links}
@@ -1236,4 +1332,4 @@ const Toolbar = () => {
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - تغییرات نسخه‌ها: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
 
-این صفحه react-forminate 1.2.0 را توصیف می‌کند.
+این صفحه react-forminate 1.3.0 را توصیف می‌کند.

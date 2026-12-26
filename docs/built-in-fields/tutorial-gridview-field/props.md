@@ -25,7 +25,7 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | `styles`             | `React.CSSProperties` | Inline styles for grid container    |
 | `itemsClassName`     | `string`              | Class for individual grid items     |
 | `itemsStyles`        | `React.CSSProperties` | Inline styles for grid items        |
-| `classNames`         | `object`              | Classes for the parts `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination` and `pageButton` |
+| `classNames`         | `object`              | Classes for the parts `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton`, `optionsStatus` and `optionsRetry` |
 | `containerClassName` | `string`              | Class for the entire field wrapper  |
 | `containerStyles`    | `React.CSSProperties` | Styles for field wrapper            |
 
@@ -41,6 +41,7 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | `transformResponse` | `(res) => { label, value }[]` | Function to transform API response.                                 |
 | `resultPath`        | `string`                      | Path to extract list (e.g., `data.items`).                          |
 | `fetchOnInit`       | `boolean`                     | Default: `true`. With `false` the grid loads when a field in `dependsOn` changes. |
+| `status`            | `object`                      | Since 1.3.0: `visible`, `loadingText`, `emptyText`, `errorText` and `retryText`, shown below the grid. See [Loading, Empty and Failed States](../../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states). |
 
 ### **`pagination` (Dynamic Pagination)**
 

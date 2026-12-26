@@ -22,6 +22,8 @@ Several field properties can be either static values or dynamic functions:
 - className
 - validation
 - content
+- description (since **1.3.0**)
+- labelClassName (since **1.3.0**)
 
 ### Value Types
 Each prop can accept:
@@ -99,6 +101,21 @@ The function receives a context object with:
     fn: ({ values }) => values.maritalStatus === "married",
     dependsOn: ["maritalStatus"]
   },
+  type: "text"
+}
+```
+
+For a simple comparison you don't need a function: `required`, `disabled` and `visibility` also take a [condition](./conditional-fields.mdx#combining-conditions).
+
+### Dynamic Description
+```tsx
+{
+  fieldId: "vatId",
+  label: "VAT ID",
+  description: ({ values }) =>
+    values.country === "Germany" ? "Starts with DE" : "",
+  labelClassName: ({ values }) =>
+    values.customerType === "business" ? "font-bold" : "",
   type: "text"
 }
 ```

@@ -31,6 +31,14 @@ interface FormOptions {
   scrollOnErrorValidation?: boolean;  // پیش‌فرض: false
   theme?: FormTheme;                  // سیستم طراحی شما: کلاس‌ها و کامپوننت‌ها برای هر بخش
   disableDefaultStyling?: boolean;    // رندر کنترل‌ها بدون استایل‌های پیش‌فرض
+  debounce?: number;                  // میلی‌ثانیه از یک تغییر تا اعتبارسنجی آن و درخواست‌های وابسته. پیش‌فرض: 500
+  dynamicOptionsStatus?: {            // آنچه فیلدهای دارای dynamicOptions زیر خود نشان می‌دهند
+    visible?: boolean;                // پیش‌فرض: true
+    loadingText?: string;             // پیش‌فرض: "Loading..."
+    emptyText?: string;               // پیش‌فرض: "No options available."
+    errorText?: string;               // پیش‌فرض: "The options could not be loaded."
+    retryText?: string;               // پیش‌فرض: "Try again"
+  };
   submit?: {
     visible?: boolean;                // پیش‌فرض: true
     text?: string;                    // پیش‌فرض: "Submit"
@@ -39,6 +47,8 @@ interface FormOptions {
     containerClassName?: string;      // کلاس‌های دربرگیرندهٔ دکمه
     containerStyles?: React.CSSProperties;
     component?: React.ReactNode;      // جایگزینی کامل دکمهٔ پیش‌فرض
+    disabled?: boolean | Condition | Function; // تا وقتی true است، فرم ارسال نمی‌شود
+    loadingText?: string;             // هنگام ارسال روی دکمه نشان داده می‌شود. پیش‌فرض: "Submitting..."
   };
   loading?: {
     visible?: boolean;                // نمایش لایهٔ پوشاننده هنگام بارگذاری فیلدها. پیش‌فرض: true
@@ -56,7 +66,7 @@ interface FormOptions {
 ```
 
 #### validateFieldsOnBlur {#validatefieldsonblur}
-به‌طور پیش‌فرض، هر فیلد پس از آنکه کاربر از آن خارج شد (blur) اعتبارسنجی می‌شود و سپس با هر تغییر دوباره بررسی می‌شود. برای اعتبارسنجی هنگام تایپ، از همان نخستین کلید (با debounce برابر ۵۰۰ میلی‌ثانیه)، آن را `false` قرار دهید:
+به‌طور پیش‌فرض، هر فیلد پس از آنکه کاربر از آن خارج شد (blur) اعتبارسنجی می‌شود و سپس با هر تغییر دوباره بررسی می‌شود. برای اعتبارسنجی هنگام تایپ، از همان نخستین کلید (۵۰۰ میلی‌ثانیه پس از آخرین کلید، [debounce](#debounce) را ببینید)، آن را `false` قرار دهید:
 ```tsx
 options: {
   validateFieldsOnBlur: false
@@ -87,6 +97,29 @@ options: {
     ]}
 />
 
+#### debounce {#debounce}
+از نسخه **1.3.0**: پس از یک تغییر، چند میلی‌ثانیه صبر شود تا فیلد اعتبارسنجی و گزینه‌های وابسته به آن درخواست شوند. هر فیلد می‌تواند `debounce` خودش را داشته باشد که اولویت دارد:
+```tsx
+options: {
+  debounce: 300
+}
+```
+با `debounce`، ارسال فرم منتظر بارگذاری گزینه‌های وابسته هم می‌ماند. [گزینه‌های پویا](../advanced-features/dynamic-options.mdx#debounce) را ببینید.
+
+#### dynamicOptionsStatus {#dynamicoptionsstatus}
+از نسخه **1.3.0**: متن‌هایی که فیلدهای دارای `dynamicOptions` هنگام بارگذاری گزینه‌ها، نبودن گزینه و شکست درخواست نشان می‌دهند. آن‌ها را برای فرم‌های فارسی تنظیم کنید یا با `visible: false` خاموش کنید:
+```tsx
+options: {
+  dynamicOptionsStatus: {
+    loadingText: "در حال دریافت گزینه‌ها…",
+    emptyText: "گزینه‌ای نیست.",
+    errorText: "گزینه‌ها دریافت نشد.",
+    retryText: "تلاش دوباره"
+  }
+}
+```
+یک فیلد می‌تواند با `dynamicOptions.status` متفاوت باشد. [وضعیت‌های بارگذاری، خالی و ناموفق](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states) را ببینید.
+
 #### theme {#theme}
 همهٔ بخش‌های فرم را از یک جا استایل‌دهی کنید:
 ```tsx
@@ -114,6 +147,17 @@ options: {
   }
 }
 ```
+از نسخه **1.3.0** می‌توانید آن را تا برقرار شدن یک شرط غیرفعال کنید و متنی را که هنگام ارسال نشان می‌دهد تنظیم کنید:
+```tsx
+options: {
+  submit: {
+    disabled: { not: { dependsOn: "terms", condition: "equals", value: "true" } },
+    loadingText: "Creating…"
+  }
+}
+```
+تا وقتی `disabled` برقرار است، Enter هم فرم را ارسال نمی‌کند. [ارسال سفارشی](../advanced-features/custom-submit.mdx#disabling-the-submit-button) را ببینید.
+
 وقتی از [فیلد Button](../built-in-fields/button-field.mdx) یا دکمهٔ خودتان استفاده می‌کنید، آن را پنهان کنید:
 ```tsx
 options: {
@@ -160,7 +204,7 @@ interface DynamicFormProps {
   formData: FormDataCollectionType;                 // اسکیما
   formId?: string;                                  // پیش‌فرض آن formData.formId است
   onSubmit?: (values: any, isValid: boolean) => void;
-  isLoading?: boolean;                              // دکمهٔ ارسال را غیرفعال می‌کند و "Submitting..." را نشان می‌دهد
+  isLoading?: boolean;                              // دکمهٔ ارسال را غیرفعال می‌کند و "Submitting..." یا submit.loadingText را نشان می‌دهد
   customProvider?: React.FC<FormProviderType>;      // به‌جای Provider پیش‌فرض از Provider خودتان استفاده کنید
   allowedOrigins?: string[];                        // از نسخه 1.2.0: سایت‌هایی که dynamicOptions علاوه بر سایت خودتان مجاز است از آن‌ها درخواست کند
 }
@@ -170,7 +214,7 @@ interface DynamicFormProps {
 درخواست‌های `dynamicOptions` را به origin صفحهٔ خودتان و originهایی که فهرست می‌کنید محدود می‌کند. وقتی اسکیما از جایی می‌آید که به آن اعتماد ندارید، آن را تنظیم کنید. [اسکیمای نامطمئن](./untrusted-schemas.mdx) را ببینید.
 
 #### isLoading {#isloading}
-از آن برای جلوگیری از ارسال دوباره هنگام اجرای درخواست استفاده کنید:
+از آن برای نشان دادن اجرای درخواست استفاده کنید. اگر `onSubmit` شما یک promise برمی‌گرداند، [`submit.loadingText`](../advanced-features/custom-submit.mdx#while-sending) همین کار را بدون state اضافه انجام می‌دهد:
 ```tsx
 const [isSaving, setIsSaving] = useState(false);
 

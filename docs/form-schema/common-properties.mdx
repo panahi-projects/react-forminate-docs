@@ -16,17 +16,17 @@ export interface BaseField {
 
   // Presentation
   label?: string | Function; // Display text or dynamic label function. (e.g., "Email" OR ({ values }) => `${values.lang} Email`)
-  description?: string; // Help text shown below field. (e.g., "Email must contain `@` and `.`")
+  description?: string | Function; // Help text shown below field. (e.g., "Email must contain `@` and `.`"). Computed since 1.3.0
   
   // Validation
-  required?: boolean | Function; // Whether field is mandatory. (e.g., `true` OR ({ values }) => values.region === 'US')
+  required?: boolean | Condition | Function; // Whether field is mandatory. (e.g., `true` OR ({ values }) => values.region === 'US')
   requiredMessage?: string | Function; // Custom required error message. (e.g., "Email is required" OR ({ values }) => values.age > 18 ? "Email is required for upper 18")
-  validation?: ValidationRule[]; // Array of validation rules
+  validation?: ValidationRule[] | Function; // Array of validation rules
   
   // Layout & Styling
-  className?: string; // CSS classes for input element (e.g., Tailwind: "mb-4 border rounded")
+  className?: string | Function; // CSS classes for input element (e.g., Tailwind: "mb-4 border rounded")
   containerClassName?: string; // CSS classes for wrapper div (e.g., Tailwind: "mb-4 border rounded")
-  labelClassName?: string; // CSS classes for label (e.g., Tailwind: "mb-4 border rounded")
+  labelClassName?: string | Function; // CSS classes for label (e.g., Tailwind: "mb-4 border rounded"). Computed since 1.3.0
   classNames?: Partial<Record<FormSlot, string>>; // CSS classes for any part by its name (e.g., { description: "italic" })
   styles?: React.CSSProperties; // Inline styles for input element (e.g., { backgroundColor: '#f8f9fa' })
   containerStyles?: React.CSSProperties; // Inline styles for wrapper (e.g., { backgroundColor: '#f8f9fa' })
@@ -58,19 +58,26 @@ export interface BaseField {
     e.g. 
 
     | boolean
-    | {
-      dependsOn: FieldIdType[] | FieldIdType;
-      condition: VisibilityConditionType;
-      value: string | number;
-    };
+    | Condition
+    | Function
   */
-  disabled?: boolean | Function; // Disabled state (static or dynamic). (e.g., `true` OR ({ values }) => values.region === 'US')
+  disabled?: boolean | Condition | Function; // Disabled state (static or dynamic). (e.g., `true` OR ({ values }) => values.region === 'US')
+  debounce?: number; // Milliseconds from a change to its validation and dependent requests. Default: options.debounce, or 500
   
   // Advanced
   fields?: FormFieldType[]; // Child fields (for group/container types)
   _defaultValue?: SupportedTypes; // Initial value (internal use)
 }
+
+// For visibility, and since 1.3.0 also for disabled and required
+type Condition =
+  | { dependsOn: string | string[]; condition: string; value: unknown } // e.g. condition: "equals"
+  | { and: Condition[] }
+  | { or: Condition[] }
+  | { not: Condition };
 ```
+
+See [Conditional Fields](../advanced-features/conditional-fields.mdx) for the conditions, [Functional Props](../advanced-features/functional-props.mdx) for the functions and [Debounce](../advanced-features/dynamic-options.mdx#debounce) for `debounce`.
 
 ### Customizing Errors and Descriptions
 

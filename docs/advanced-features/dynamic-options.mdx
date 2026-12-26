@@ -1,13 +1,13 @@
 ---
 title: "Dynamic Options From an API"
-description: "Load select options from an API in a React form schema: dependent dropdowns, response transforms, nested data and template variables."
+description: "Load select, radio and checkbox options from an API in a React form schema: dependent fields, loading and error states, debounce and transforms."
 sidebar_label: "Dynamic Options (API calls)"
 sidebar_position: 4
 ---
 
 # Dynamic Options (API calls)
 
-React-Forminate provides powerful dynamic options loading for select fields (with future support for checkboxes and other field types). This feature allows you to fetch options from APIs automatically, with support for dependencies between fields, pagination, and response transformation.
+React-Forminate can load the options of `select`, `multiSelect`, `radio`, `checkbox` and [`gridview`](../built-in-fields/tutorial-gridview-field/usage.mdx) fields from an API, with support for dependencies between fields, pagination, and response transformation. The field tells the user when its options are loading, when there are none and when they could not be loaded.
 
 ## Basic Usage
 
@@ -51,7 +51,31 @@ React-Forminate provides powerful dynamic options loading for select fields (wit
 | `resultPath`       | `string`              | Path to extract data from nested response                               | `undefined` |
 | `fetchOnInit`      | `boolean`             | Fetch options when component mounts                                     | `false`     |
 | `pagination`       | `object`              | Pagination configuration                                                | `undefined` |
+| `status`           | `object`              | Texts of the [loading, empty and failed states](#loading-empty-and-failed-states) of this field | `undefined` |
 
+### Radio and Checkbox
+Since **1.3.0**, `radio` and `checkbox` take `dynamicOptions` like `select` does:
+```tsx
+{
+  fieldId: "plan",
+  type: "radio",
+  label: "Plan",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/plans",
+    fetchOnInit: true
+  }
+},
+{
+  fieldId: "extras",
+  type: "checkbox",
+  label: "Extras",
+  dynamicOptions: {
+    endpoint: "https://api.example.com/plans/{{plan}}/extras",
+    dependsOn: "plan" // Loads again when the plan changes
+  }
+}
+```
+A `checkbox` with `dynamicOptions` is always a group, so its value is a list. If a field has `options` as well, they are offered until the first answer arrives.
 
 ### Dependent Fields
 Create chained selects where options depend on another field's value:
@@ -70,11 +94,94 @@ Create chained selects where options depend on another field's value:
 ```
 
 :::note
-The options are requested about half a second after the last change of the parent field. When they arrive, a selection that is no longer offered is cleared. A user who submits before that still sends the old selection, so check the combination on your server too.
+The options are requested about half a second after the last change of the parent field, or right away if the field has `fetchOnInit: true`. When they arrive, a selection that is no longer offered is cleared. A user who submits before that still sends the old selection. Set a [`debounce`](#debounce) to make the submit wait for the new options, and check the combination on your server too.
 :::
 
 ### When a Request Fails
-A network error, a 4xx or 5xx status, or a response that is not a list is an error. A failed request is tried once more. After that the error is logged and the field has no options; after a change of the parent field, the old selection is cleared too.
+A network error, a 4xx or 5xx status, or a response that is not a list is an error. A failed request is tried once more. After that the error is logged, the field has no options and [says so](#loading-empty-and-failed-states); after a change of the parent field, the old selection is cleared too.
+
+### Loading, Empty and Failed States
+Since **1.3.0**, a field with `dynamicOptions` shows a line of text below it, which screen readers announce:
+
+| State | Default text | When |
+|-------|--------------|------|
+| Loading | "Loading..." | After 0.3 seconds, so that fast answers don't flicker. A `gridview` shows it at once |
+| Empty | "No options available." | The request worked but returned an empty list |
+| Failed | "The options could not be loaded." | The request failed twice. The button "Try again" next to it sends it again |
+
+Change the texts for the whole form in `options.dynamicOptionsStatus`, and for one field in `dynamicOptions.status`. A text of the field wins; what it leaves out comes from the form:
+```tsx
+const formData = {
+  formId: "order",
+  options: {
+    dynamicOptionsStatus: {
+      loadingText: "Fetching the list…",
+      emptyText: "Nothing found.",
+      errorText: "We couldn't load the list.",
+      retryText: "Retry"
+    }
+  },
+  fields: [
+    {
+      fieldId: "plan",
+      type: "radio",
+      label: "Plan",
+      dynamicOptions: {
+        endpoint: "https://api.example.com/plans",
+        fetchOnInit: true,
+        status: { emptyText: "There are no plans for you right now." }
+      }
+    }
+  ]
+};
+```
+
+- **Turn it off** with `visible: false`, in either place. The "Try again" button is gone then as well.
+- **Style it** with the parts `optionsStatus` and `optionsRetry` of a [theme](../customization/custom-themes-styling.mdx#parts-of-a-form), or of the field's `classNames`.
+- **Loading the same options again**, once they are older than `cacheTime`, shows nothing. If that request fails, the field keeps the options it has.
+- **Show the state yourself** with `useFormMeta().dynamicOptionsState`. It holds `"loading"` or `"failed"` per field, and nothing for a field that has loaded:
+
+```tsx
+const PlanState = () => {
+  const { dynamicOptions, dynamicOptionsState } = useFormMeta("order");
+  if (dynamicOptionsState?.plan === "loading") return <Spinner />;
+  if (dynamicOptionsState?.plan === "failed") return <p>Please call us.</p>;
+  return <p>{dynamicOptions?.plan?.length ?? 0} plans</p>;
+};
+```
+
+### Debounce
+`debounce` is the time in milliseconds between a change and what follows it: the validation while typing, and the requests of the fields that depend on it. Set it on the field **that the user types in**, or for all fields in `options`. The field wins; the default is 500.
+```tsx
+const formData = {
+  formId: "search",
+  options: { debounce: 300 },
+  fields: [
+    { fieldId: "query", type: "text", label: "Search", debounce: 800 },
+    {
+      fieldId: "result",
+      type: "radio",
+      label: "Results",
+      dynamicOptions: {
+        endpoint: "https://api.example.com/search",
+        params: { q: "query" },
+        dependsOn: "query"
+      }
+    }
+  ]
+};
+```
+
+Once you set a `debounce`, whatever its value, two more things change:
+
+- **`fetchOnInit: true` waits too.** Without a `debounce`, such a field sends a request on every key.
+- **A submit waits for dependent options.** It doesn't wait for the time to pass: it sends the outstanding requests at once and goes on when they are answered. So the form never sends a choice that is no longer offered. If a request fails, the old choice is cleared and the submit goes on.
+
+With or without it, a submit always validates the latest values.
+
+:::warning
+The library sets no time limit on a request. With a `debounce`, an endpoint that never answers holds the submit back, and further submits are ignored until the form is reset. The submit button doesn't show that it is waiting. So give these endpoints a timeout on your server.
+:::
 
 ### Pagination
 For large datasets, enable pagination:

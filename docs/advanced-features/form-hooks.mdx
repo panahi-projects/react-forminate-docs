@@ -111,7 +111,7 @@ useEffect(() => {
 
 ## Form Meta
 
-`useFormMeta(formId?)` returns `{ formSchema, formOptions, touched, blurred, dynamicOptions }`. Each one also has its own shortcut hook:
+`useFormMeta(formId?)` returns `{ formSchema, formOptions, touched, blurred, dynamicOptions, dynamicOptionsState }`. All but the last also have their own shortcut hook:
 
 | Hook | Returns |
 |------|---------|
@@ -122,6 +122,8 @@ useEffect(() => {
 | `useFormDynamicOptions(formId?)` | Loaded options per field |
 | `useFormFieldSchema(fieldId, formId?)` | Resolved schema of one field |
 | `useShouldShowField(fieldId, formId?)` | `true` if the field is visible |
+
+Since **1.3.0**, `dynamicOptionsState` tells per field whether its options are `"loading"` or have `"failed"` to load; a field that has loaded has no state. See [Loading, Empty and Failed States](./dynamic-options.mdx#loading-empty-and-failed-states).
 
 ## Working With Several Forms
 

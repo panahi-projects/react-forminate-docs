@@ -88,3 +88,6 @@ const theme = {
 
 3. **`id` را نگه دارید**<br />
 به element اصلی `id={fieldId}` بدهید تا برچسب و `scrollOnErrorValidation` بتوانند آن را پیدا کنند.
+
+4. **گزینه‌ها از API**<br />
+کامپوننتی که جای `select`، `multiSelect`، `radio` یا `checkbox` را می‌گیرد، گزینه‌های بارگذاری‌شده را در `useField(props).dynamicOptions[fieldId]` پیدا می‌کند. کتابخانه وضعیت آن‌ها را زیر کامپوننت شما نشان نمی‌دهد؛ آن را از `useFormMeta().dynamicOptionsState[fieldId]` بخوانید (`"loading"` یا `"failed"`، از نسخه **1.3.0**).

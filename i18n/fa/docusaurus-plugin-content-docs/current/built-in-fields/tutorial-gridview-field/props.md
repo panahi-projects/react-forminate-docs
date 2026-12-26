@@ -25,7 +25,7 @@ sidebar_position: 4
 | `styles`             | `React.CSSProperties` | استایل‌های درون‌خطی کانتینر گرید    |
 | `itemsClassName`     | `string`              | کلاس هر آیتم گرید                   |
 | `itemsStyles`        | `React.CSSProperties` | استایل‌های درون‌خطی آیتم‌های گرید   |
-| `classNames`         | `object`              | کلاس‌های بخش‌های `grid`، `gridItem`، `gridImage`، `gridLabel`، `gridPrice`، `pagination` و `pageButton` |
+| `classNames`         | `object`              | کلاس‌های بخش‌های `grid`، `gridItem`، `gridImage`، `gridLabel`، `gridPrice`، `pagination`، `pageButton`، `optionsStatus` و `optionsRetry` |
 | `containerClassName` | `string`              | کلاس دربرگیرندهٔ کل فیلد            |
 | `containerStyles`    | `React.CSSProperties` | استایل‌های دربرگیرندهٔ فیلد         |
 
@@ -41,6 +41,7 @@ sidebar_position: 4
 | `transformResponse` | `(res) => { label, value }[]` | تابع تبدیل پاسخ API.                                                |
 | `resultPath`        | `string`                      | مسیر استخراج فهرست (مثلاً `data.items`).                            |
 | `fetchOnInit`       | `boolean`                     | پیش‌فرض: `true`. با `false` گرید وقتی بارگذاری می‌شود که فیلدی در `dependsOn` تغییر کند. |
+| `status`            | `object`                      | از نسخه 1.3.0: ‏`visible`، `loadingText`، `emptyText`، `errorText` و `retryText` که زیر گرید نمایش داده می‌شوند. [وضعیت‌های بارگذاری، خالی و ناموفق](../../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states) را ببینید. |
 
 ### **`pagination` (صفحه‌بندی پویا)** {#pagination-dynamic-pagination}
 

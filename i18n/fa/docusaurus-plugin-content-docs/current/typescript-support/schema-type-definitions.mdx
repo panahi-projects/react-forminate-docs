@@ -57,6 +57,7 @@ export const addressFields: FormFieldType[] = [
 | `GroupFieldType`, `ContainerFieldType`, `SpacerFieldType` | `group`, `container`, `spacer` |
 | `ButtonFieldType`, `ContentFieldType`, `GridViewFieldType` | `button`, `content`, `gridview` |
 | `ComputedOptionsFieldType` | `select`، `multiSelect`، `radio` یا `checkbox` با `options` محاسباتی |
+| `ComputedPropsFieldType` | هر فیلدی با `className`، `labelClassName`، `description`، `placeholder`، `validation` یا `options` محاسباتی (از نسخه 1.3.0) |
 
 ## گزینه‌های محاسباتی {#computed-options}
 
@@ -81,7 +82,30 @@ const formData: FormDataCollectionType = {
 };
 ```
 
+از نسخه **1.3.0** همین کار برای `className`، `labelClassName`، `description` و `validation` هم ممکن است، پس castهایی را که برایشان لازم داشتید حذف کنید.
+
 مقادیر فرم می‌توانند متن، عدد، boolean، فهرست یا فایل باشند، پس پیش از استفاده از یک مقدار به‌عنوان کلید آن را تبدیل کنید، مانند `String(values.country)` در بالا.
+
+## شرط‌ها {#conditions}
+
+`Condition` نوع چیزی است که `visibility`، `disabled`، `required` و `options.submit.disabled` می‌پذیرند. از آن برای شرطی که چند فیلد مشترک دارند استفاده کنید:
+
+```tsx
+import type { Condition } from "react-forminate";
+
+export const isBusiness: Condition = {
+  dependsOn: "customerType",
+  condition: "equals",
+  value: "business"
+};
+```
+
+:::note به‌روزرسانی به 1.3.0
+دو نوع از قبل گسترده‌ترند. این فقط وقتی مهم است که کد شما اسکیما را **می‌خواند**:
+
+- `visibility` می‌تواند یک ترکیب باشد، پس پیش از خواندن `visibility.dependsOn` وجود `"dependsOn" in visibility` را بررسی کنید.
+- `FormFieldType` می‌تواند ویژگی‌های محاسباتی داشته باشد، پس دیگر قابل انتساب به `BaseField` نیست. در تابع‌ها و هوک‌های خود از `FormFieldType` استفاده کنید.
+:::
 
 ## تعیین نوع یک تم {#typing-a-theme}
 

@@ -1,13 +1,13 @@
 ---
 title: "فیلدهای شرطی در فرم React"
-description: "فیلدهای فرم را بر اساس مقدار فیلدهای دیگر نشان دهید، پنهان یا غیرفعال کنید: با شیء شرط یا تابع، همراه با برچسب و پیام اجباری پویا."
+description: "فیلدهای فرم را بر اساس مقدار فیلدهای دیگر نشان دهید، پنهان، غیرفعال یا الزامی کنید: با یک شرط، ترکیب شرط‌ها با and و or و not، یا یک تابع."
 sidebar_label: "فیلدهای شرطی"
 sidebar_position: 4
 ---
 
 # فیلدهای شرطی
 
-**`React-Forminate`** قابلیت قدرتمند فیلدهای شرطی را فراهم می‌کند و به شما امکان می‌دهد فیلدها را بر اساس مقدارهای فرم یا منطق دلخواه نمایش دهید، پنهان یا غیرفعال کنید. به این ترتیب فرم‌هایی پویا و آگاه از شرایط می‌سازید که خود را با ورودی کاربر تطبیق می‌دهند.
+**`React-Forminate`** قابلیت قدرتمند فیلدهای شرطی را فراهم می‌کند و به شما امکان می‌دهد فیلدها را بر اساس مقدارهای فرم یا منطق دلخواه نمایش دهید، پنهان، غیرفعال یا الزامی کنید. به این ترتیب فرم‌هایی پویا و آگاه از شرایط می‌سازید که خود را با ورودی کاربر تطبیق می‌دهند.
 
 ## کنترل نمایش {#visibility-control}
 
@@ -45,6 +45,30 @@ sidebar_position: 4
 
 برای بررسی اینکه فیلدی پر شده است، از تابع استفاده کنید: `visibility: ({ values }) => Boolean(values.email)`.
 
+#### فیلدهای بدون مقدار {#fields-without-a-value}
+شرط روی فیلدی که **هنوز مقداری ندارد** نادرست است، با هر چیزی که مقایسه شود. این شامل `not_equals`، `not_contains` و `not_in` هم می‌شود: تا وقتی کاربر فیلد دیگر را پر نکرده، نادرست‌اند. برای اینکه فیلد دست‌نخورده هم به حساب بیاید، شرط را با [`not`](#combining-conditions) برعکس کنید:
+
+```tsx
+// False while "country" is untouched
+visibility: { dependsOn: "country", condition: "not_equals", value: "US" }
+
+// True while "country" is untouched
+visibility: { not: { dependsOn: "country", condition: "equals", value: "US" } }
+```
+
+فیلد متنی‌ای که پر و دوباره خالی شده، یا چک‌باکسی که تیکش برداشته شده، `""` را نگه می‌دارد. این یک مقدار حساب می‌شود.
+
+#### چند فیلد در `dependsOn` {#several-fields-in-dependson}
+`dependsOn` می‌تواند چند فیلد را نام ببرد. **منطبق بودن یکی کافی است**:
+```tsx
+visibility: {
+  dependsOn: ["homeCountry", "workCountry"],
+  condition: "equals",
+  value: "Germany" // At least one of the two is Germany
+}
+```
+`not_equals`، `not_contains` و `not_in` وقتی درست‌اند که **هیچ‌کدام** از فیلدها منطبق نباشد. با فهرست، وقتی همهٔ آن‌ها دست‌نخورده‌اند هم همین‌طور است. اگر باید همهٔ فیلدها منطبق باشند، از [`and`](#combining-conditions) استفاده کنید.
+
 ### نمایش بر پایه تابع {#function-based-visibility}
 ```tsx
 {
@@ -57,6 +81,40 @@ sidebar_position: 4
 }
 ```
 
+## ترکیب شرط‌ها {#combining-conditions}
+
+از نسخه **1.3.0** همین قالب شرط در `visibility`، [`disabled`](#condition-based-disabling)، [`required`](#conditional-required-fields) و [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button) کار می‌کند و شرط‌ها را می‌توان ترکیب کرد:
+
+| ترکیب | چه وقت درست است |
+|-------------|-----------|
+| `{ and: [...] }` | همهٔ شرط‌های فهرست درست باشند |
+| `{ or: [...] }` | دست‌کم یکی از آن‌ها درست باشد |
+| `{ not: ... }` | شرط نادرست باشد |
+
+```tsx
+{
+  fieldId: "discountCode",
+  type: "text",
+  label: "Discount code",
+  // A business, or a private customer outside the US and Canada
+  visibility: {
+    or: [
+      { dependsOn: "customerType", condition: "equals", value: "business" },
+      {
+        and: [
+          { dependsOn: "customerType", condition: "equals", value: "private" },
+          { not: { dependsOn: "country", condition: "in", value: ["US", "CA"] } }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- هر طور که بخواهید آن‌ها را تودرتو کنید؛ تا ۱۰۰۰ بخش در یک شرط.
+- هر شیء **فقط یکی** از `and`، `or` و `not` را می‌گیرد. برای استفاده از دو مورد، آن‌ها را تودرتو کنید.
+- شرط دادهٔ ساده است، پس [اسکیمایی که از سرور شما می‌آید](../form-schema/untrusted-schemas.mdx) هم می‌تواند آن را داشته باشد. برای هر چیز دیگر، مثلاً مقایسهٔ دو فیلد با هم، از تابع استفاده کنید.
+
 ## غیرفعال کردن فیلدها {#disabling-fields}
 ### غیرفعال‌سازی پایه {#basic-disabling}
 ```tsx
@@ -68,6 +126,20 @@ sidebar_position: 4
 ```
 
 `disabled` روی `group` یا `container` همهٔ فیلدهای داخل آن را غیرفعال می‌کند.
+
+### غیرفعال‌سازی بر پایه شرط {#condition-based-disabling}
+از نسخه **1.3.0**، `disabled` شرط هم می‌پذیرد:
+```tsx
+{
+  fieldId: "city",
+  type: "text",
+  label: "City",
+  // Until a country is chosen
+  disabled: {
+    not: { dependsOn: "country", condition: "in", value: ["Germany", "Iran", "Japan"] }
+  }
+}
+```
 
 ### غیرفعال‌سازی بر پایه تابع {#function-based-disabling}
 ```tsx
@@ -82,6 +154,41 @@ sidebar_position: 4
 ```
 
 فیلد پنهان یا غیرفعال اعتبارسنجی نمی‌شود. همین موضوع درباره فیلدهای داخل یک `group` یا `container` پنهان یا غیرفعال هم صدق می‌کند؛ بنابراین هرگز مانع ارسال فرم نمی‌شوند.
+
+## فیلدهای الزامیِ شرطی {#conditional-required-fields}
+از نسخه **1.3.0**، `required` شرط می‌پذیرد. علامت `*` کنار برچسب هم از آن پیروی می‌کند:
+```tsx
+{
+  fieldId: "vatId",
+  type: "text",
+  label: "VAT ID",
+  required: {
+    and: [
+      { dependsOn: "customerType", condition: "equals", value: "business" },
+      { not: { dependsOn: "country", condition: "in", value: ["US", "CA"] } }
+    ]
+  }
+}
+```
+یا از تابع استفاده کنید: `required: ({ values }) => values.customerType === "business"`.
+
+:::note
+پیش از نسخه 1.3.0، شیء شرط در `disabled` یا `required` همیشه فعال بود، هر چه در آن نوشته بودید.
+:::
+
+## شرط‌های معیوب {#malformed-conditions}
+ممکن است شرطی اشتباه نوشته شود: `value` جا افتاده باشد، فهرست `and` خالی باشد یا عملگر وجود نداشته باشد. فرم به کار خود ادامه می‌دهد و امن‌ترین نتیجه را در نظر می‌گیرد:
+
+| ویژگی | نتیجهٔ شرط معیوب |
+|----------|---------------------------------|
+| `visibility` | فیلد نمایش داده می‌شود. فقط یک شرط تکی با عملگر ناشناخته آن را پنهان می‌کند |
+| `required` | فیلد الزامی است |
+| `disabled` | فیلد غیرفعال نیست، چون فیلد غیرفعال اعتبارسنجی نمی‌شود |
+| `options.submit.disabled` | فرم را نمی‌توان ارسال کرد |
+
+اشتباه فقط وقتی اثر دارد که نتیجه به آن وابسته باشد: `or`ی که یک شرط درست دارد درست است، بقیهٔ بخش‌هایش هر چه باشند. اشتباه درون `not` اشتباه می‌ماند و به درست تبدیل نمی‌شود.
+
+[`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) این اشتباه‌ها را پیش از رندر فرم پیدا می‌کند.
 
 ## برچسب‌ها و پیام‌های پویا {#dynamic-labels--messages}
 ### برچسب‌های شرطی {#conditional-labels}

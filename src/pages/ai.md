@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate for AI agents
 
-Everything you need to build forms with **react-forminate 1.2.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
+Everything you need to build forms with **react-forminate 1.3.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
 
 It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and for people. The same text is available as plain Markdown at [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt), and an index of all pages at [llms.txt](https://react-forminate.netlify.app/llms.txt).
 
@@ -19,7 +19,7 @@ It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and f
 Paste this into your agent before you ask it to build a form:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.2.0).
+You are building forms with the npm package "react-forminate" (React, version 1.3.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -55,9 +55,9 @@ Read these first. Most mistakes come from one of them.
 3. **An `email` or `url` field doesn't check the format by itself.** Add `validation: [{ type: "email" }]` or `validation: [{ type: "url" }]`.
 4. **Compare two fields with `equalTo`** written exactly like this: `{ type: "equalTo", equalTo: "{{password}}" }`. The double braces are needed; without them the text is compared as it is.
 5. **Hidden and disabled fields are not validated**, and neither are the children of a hidden or disabled `group` or `container`. Their values **stay in `values`**: filter them yourself before you send them.
-6. **A field with a `visibility` object is hidden while the field it depends on has no value** (`null` or `undefined`).
+6. **A condition on a field that has no value yet** (`null` or `undefined`) **is false**, also with `not_equals`. To count the untouched field too, write `{ not: { dependsOn, condition: "equals", value } }`.
 7. **Fields that were never changed and have no `_defaultValue` are missing from `values`.**
-8. **Selects with `dynamicOptions` only load by themselves with `fetchOnInit: true`**, or when a field in `dependsOn` changes.
+8. **`dynamicOptions` only load by themselves with `fetchOnInit: true`**, or when a field in `dependsOn` changes. Only a `gridview` loads without it.
 9. **`group` needs a `label`** (it renders a `fieldset` with a `legend`).
 10. **Computed props are synchronous.** Async work belongs in `dynamicOptions`, in a `custom` validation rule (it may return a Promise) or in your own code.
 11. **Define a theme, `mergeClassNames` and the components you pass to a theme outside your React component**, so they are not created again on every render.
@@ -66,6 +66,7 @@ Read these first. Most mistakes come from one of them.
 14. **The first failing validation rule wins.** Order the rules from general to specific.
 15. **Empty fields that are not `required` skip all other rules.**
 16. **Check a schema that your own code didn't write** (from an API, a user or a language model) with `validateSchema`, and set `allowedOrigins`. See "Schemas from untrusted sources".
+17. **Send the data in `onSubmit`**, not in the `onClick` of a submit button: only `onSubmit` respects `options.submit.disabled` and waits for dependent options.
 
 ## Install
 
@@ -73,7 +74,7 @@ Read these first. Most mistakes come from one of them.
 npm install react-forminate
 ```
 
-React 18 or newer is required. The only dependency is `react-loading-skeleton`.
+React 18 or newer is required. The package has no other dependencies (since 1.3.0).
 
 ```tsx
 import "react-forminate/styles.css"; // once, e.g. in main.tsx or app/layout.tsx
@@ -135,7 +136,7 @@ interface FormDataCollectionType {
 |------|------|-------------|
 | `formData` | `FormDataCollectionType` | The schema. Required |
 | `onSubmit` | `(values, isValid) => void` | Called on every submit after the form was validated |
-| `isLoading` | `boolean` | Disables the built-in submit button and shows "Submitting..." on it |
+| `isLoading` | `boolean` | Disables the built-in submit button and shows `submit.loadingText` on it, or "Submitting..." |
 | `formId` | `string` | The form's id for the hooks. Wins over `formData.formId` |
 | `customProvider` | `React.FC` | Your own provider in place of the built-in `FormProvider` (advanced) |
 | `allowedOrigins` | `string[]` | Since 1.2.0. `dynamicOptions` may only request the page's own origin and these. Unset: any site. A schema can't set it. Inside a `FormProvider`, set it on the outermost `FormProvider` instead |
@@ -151,7 +152,9 @@ All are optional and go in `formData.options`.
 | `theme` | none | A `FormTheme` for this form only (see Styling) |
 | `disableDefaultStyling` | `false` | Older switch that removes the default classes of the controls. Prefer `theme.unstyled` |
 | `layout` | block | `{ layoutType: "grid", layoutConfig }` (see Layout) |
-| `submit` | visible | `{ visible, text, className, styles, containerClassName, containerStyles, component }` |
+| `submit` | visible | `{ visible, text, disabled, loadingText, className, styles, containerClassName, containerStyles, component }` |
+| `debounce` | `500` | Since 1.3.0. Milliseconds from a change to its validation and to dependent requests. A field's own `debounce` wins. See Options from an API |
+| `dynamicOptionsStatus` | visible | Since 1.3.0. `{ visible, loadingText, emptyText, errorText, retryText }`: what fields with `dynamicOptions` say below themselves |
 | `skeleton` | visible | `{ visible, component }`: placeholder shown while a field type loads |
 | `loading` | visible | `{ visible, component }`: overlay shown while field types that load on demand are loading |
 
@@ -167,6 +170,7 @@ options: {
 - `submit.visible: false` hides the button (use a `button` field or your own button instead).
 - `submit.component` renders your element in place of the button. A `type="submit"` button inside it submits the form as usual.
 - The submit button's default text is "Submit".
+- `submit.disabled` (since 1.3.0) takes a boolean, a condition (see Conditional fields) or a computed value. While it holds, the form can't be submitted in any way; see Submitting.
 - That overlay is `position: absolute`: give the form's container `position: relative`.
 
 ## Common field properties
@@ -178,17 +182,18 @@ Every field type accepts these.
 | `fieldId` | `string` | Required. Key in `values` and `errors`, and the `id` of the control |
 | `type` | `string` | Required. A built-in type or one you registered |
 | `label` | `string` or computed | Label text |
-| `description` | `string` | Help text under the control |
-| `required` | `boolean` or computed | Adds a required check and a `*` to the label |
+| `description` | `string` or computed | Help text under the control |
+| `required` | `boolean`, condition or computed | Adds a required check and a `*` to the label |
 | `requiredMessage` | `string` or computed | Message when a required field is empty. Default: "This field is required." |
 | `validation` | `ValidationRule[]` or computed | See Validation |
-| `visibility` | `boolean`, object or computed | See Conditional fields. Default: visible |
-| `disabled` | `boolean` or computed | Disables the control and skips its validation. On a `group` or `container` it covers all fields inside |
+| `visibility` | `boolean`, condition or computed | See Conditional fields. Default: visible |
+| `disabled` | `boolean`, condition or computed | Disables the control and skips its validation. On a `group` or `container` it covers all fields inside |
 | `_defaultValue` | any | Initial value |
+| `debounce` | `number` | Since 1.3.0. Milliseconds from a change of this field to its validation and to the requests that depend on it. Default: `options.debounce`, or 500 |
 | `placeholder` | `string` or computed | For text-like fields and selects |
 | `className` | `string` or computed | Classes of the control |
 | `containerClassName` | `string` | Classes of the field's wrapper |
-| `labelClassName` | `string` | Classes of the label |
+| `labelClassName` | `string` or computed | Classes of the label |
 | `classNames` | object | Classes per part, e.g. `{ label: "…", error: "…" }` (see Styling) |
 | `styles`, `containerStyles`, `labelStyles` | `CSSProperties` | Inline styles. `styles` is for the control |
 | `errorClassName`, `errorStyles` | | Classes and styles of the error message |
@@ -237,7 +242,7 @@ options: ["Red", "Green"]                                    // value = label
 options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
 ```
 
-Options can also be computed from other values (see Computed props), or loaded from an API with `dynamicOptions` (`select`, `multiSelect`, `gridview`).
+Options can also be computed from other values (see Computed props), or loaded from an API with `dynamicOptions` (`select`, `multiSelect`, `radio`, `checkbox`, `gridview`).
 
 ### Text-like fields
 
@@ -278,6 +283,7 @@ Use `{ minItems: 1 }` / `{ maxItems: 3 }` rules to limit the number of choices.
 | Prop | Description |
 |------|-------------|
 | `options` | The choices |
+| `dynamicOptions` | Load the choices from an API (since 1.3.0) |
 | `layout` | `"inline"` (default) or `"column"` |
 | `itemsClassName`, `itemsStyles` | Classes and styles of each option |
 | `innerItemsClassName`, `innerItemsStyles` | Classes and styles inside each option |
@@ -289,6 +295,7 @@ Without `options` it is **one** checkbox (e.g. "I accept the terms"); with `opti
 | Prop | Default | Description |
 |------|---------|-------------|
 | `options` | none | Turns it into a group |
+| `dynamicOptions` | none | Load the choices from an API (since 1.3.0). Also turns it into a group |
 | `singlePositiveAnswerValue` | `"true"` | Value of one checked checkbox. May be `true` |
 | `singleNegativeAnswerValue` | `""` | Value of one unchecked checkbox. May be `false` |
 | `layout` | `"column"` | `"inline"` for a row |
@@ -417,11 +424,11 @@ Cards loaded from an API, for picking one item (e.g. a product or a plan).
 }
 ```
 
-Items are `{ value, label, image?, price? }` or plain strings. A gridview fetches when it mounts, unless `fetchOnInit: false`. When a field in `dependsOn` changes, it goes back to the first page, loads again and clears a choice that is not on that page.
+Items are `{ value, label, image?, price? }` or plain strings. A gridview fetches when it mounts, unless `fetchOnInit: false`. When a field in `dependsOn` changes, it goes back to the first page, loads again and clears a choice that is not on that page. It says below the grid that it is loading, empty or failed (see Options from an API).
 
 ## Computed props
 
-These props can be **computed from the form's values**: `label`, `required`, `disabled`, `visibility`, `className`, `options`, `placeholder`, `validation`, `requiredMessage`, `content`.
+These props can be **computed from the form's values**: `label`, `required`, `disabled`, `visibility`, `className`, `options`, `placeholder`, `validation`, `requiredMessage`, `content`, and since 1.3.0 `description` and `labelClassName`.
 
 Three ways to write one:
 
@@ -453,17 +460,25 @@ When computed `options` change, a selected value that is no longer offered is cl
 
 ## Conditional fields
 
-`visibility` shows or hides a field. Use an object for simple rules and a function for anything else:
+`visibility` shows or hides a field. Since 1.3.0, `disabled`, `required` and `options.submit.disabled` take the same conditions. Use a condition for simple rules and a function for anything else:
 
 ```ts
 // Object: shown when "hasCar" equals "yes"
 visibility: { dependsOn: "hasCar", condition: "equals", value: "yes" }
 
+// Combined (since 1.3.0): and, or, not
+visibility: {
+  or: [
+    { dependsOn: "hasCar", condition: "equals", value: "yes" },
+    { not: { dependsOn: "country", condition: "equals", value: "de" } }
+  ]
+}
+
 // Function: any logic
 visibility: ({ values }) => values.age >= 18 && values.country !== "de"
 ```
 
-| `condition` | Shown when the value of `dependsOn` … |
+| `condition` | True when the value of `dependsOn` … |
 |-------------|----------------------------------------|
 | `equals` / `not_equals` | is / isn't `value` |
 | `greater_than`, `greater_than_or_equal` | is greater (or equal) |
@@ -472,12 +487,31 @@ visibility: ({ values }) => values.age >= 18 && values.country !== "de"
 | `in` / `not_in` | is / isn't one of the values in an array `value` |
 
 - Numbers in text count as numbers: `"9"` is less than `18`, and `"1"` equals `1`.
-- With an array `dependsOn`, `equals` and the comparisons are true when **any** of the fields matches; `not_equals` and `not_contains` when **all** of them do.
-- The field is hidden while the value it depends on is `null` or `undefined`.
+- With an array `dependsOn`, `equals` and the comparisons are true when **any** of the fields matches; `not_equals`, `not_contains` and `not_in` when **none** of them matches, also while all are untouched. To require a match in every field, use `and`.
+- With a single `dependsOn`, every condition is false while that value is `null` or `undefined`, `not_equals` included. `{ not: { … condition: "equals" … } }` is true then. An emptied text field or an unchecked checkbox holds `""`, which counts as a value.
 - There is no `empty` / `not_empty` condition: use a function, `({ values }) => !!values.email`.
 - `in` and `not_in` need an array `value`: `{ dependsOn: "plan", condition: "in", value: ["a", "b"] }`.
 - A single checkbox stores `"true"` when checked (or your `singlePositiveAnswerValue`): `{ dependsOn: "newsletter", condition: "equals", value: "true" }`.
 - `visibility` on a `group` or `container` hides all its fields.
+
+**Combining conditions** (since 1.3.0): `{ and: [...] }` is true when all parts are, `{ or: [...] }` when at least one is, `{ not: condition }` when the condition is false. One object holds one of the three; nest them as you like, up to 1000 parts.
+
+```ts
+{
+  fieldId: "vatId",
+  type: "text",
+  label: "VAT ID",
+  required: {
+    and: [
+      { dependsOn: "customerType", condition: "equals", value: "business" },
+      { not: { dependsOn: "country", condition: "in", value: ["US", "CA"] } }
+    ]
+  },
+  disabled: { dependsOn: "status", condition: "equals", value: "locked" }
+}
+```
+
+**A malformed condition** (a missing part, an empty list, an unknown operator) shows the field, except that a single condition with an unknown operator hides it. In `required` it keeps the field required, in `disabled` the field stays enabled, and in `options.submit.disabled` the form can't be submitted. It only matters if the result depends on it. `validateSchema` reports it.
 
 ## Validation
 
@@ -546,7 +580,7 @@ validation: [{ type: "iban" }]
 
 **When validation runs**
 
-- With `validateFieldsOnBlur: true` (default): when a field loses focus for the first time, then on each change (debounced by 500 ms per field).
+- With `validateFieldsOnBlur: true` (default): when a field loses focus for the first time, then on each change (debounced by 500 ms per field, or by `debounce`).
 - With `validateFieldsOnBlur: false`: on each change while typing.
 - `checkbox` and `radio` groups: when the user leaves the group, not between its options.
 - On submit: all visible, enabled fields.
@@ -554,7 +588,7 @@ validation: [{ type: "iban" }]
 
 ## Options from an API
 
-`dynamicOptions` loads the options of a `select`, `multiSelect` or `gridview`.
+`dynamicOptions` loads the options of a `select`, `multiSelect`, `radio`, `checkbox` or `gridview` (`radio` and `checkbox` since 1.3.0).
 
 ```ts
 {
@@ -593,14 +627,46 @@ validation: [{ type: "iban" }]
 | `pagination` | `limit: 10` | `{ limit, pageKey: "page", limitKey: "limit", pageMode: "page" or "skip", skipKey: "skip", startPage: 1, maxPage }` |
 | `cacheTime` | `30000` | Milliseconds before the same request is sent again |
 | `forceRefresh` | `false` | Ignore the cache |
+| `status` | the form's | Since 1.3.0. `{ visible, loadingText, emptyText, errorText, retryText }` for this field. Wins over `options.dynamicOptionsStatus`, key by key |
 
 - Without `transformResponse`, the response (after `resultPath`) must already be `{ value, label }[]` or `string[]`.
 - Every request carries `page` and `limit` query parameters (`?page=1&limit=10` by default).
-- A failed request (also a 4xx or 5xx status) is tried once more, then the options are empty and the error is logged. A response that is not a list is an error too.
+- A failed request (also a 4xx or 5xx status) is tried once more, then the options are empty, the field says so and the error is logged. A response that is not a list is an error too.
 - The value of a `password` field is never put into a request, neither in `endpoint` nor in `params`.
-- With the `allowedOrigins` prop, a request to an origin that is not listed is not sent; the options stay empty and the error is logged.
+- With the `allowedOrigins` prop, a request to an origin that is not listed is not sent; it counts as failed.
 - Requests are made in the browser, also with SSR.
 - Options that don't need the network are better written as computed `options` (see Computed props).
+
+### Loading, empty and failed options
+
+Since 1.3.0, a field with `dynamicOptions` shows a line below it, announced to screen readers: "Loading..." (after 0.3 seconds, in a `gridview` at once), "No options available." or "The options could not be loaded." with a "Try again" button. Set the texts for the form, or for one field in `dynamicOptions.status`:
+
+```ts
+options: {
+  dynamicOptionsStatus: { loadingText: "…", emptyText: "…", errorText: "…", retryText: "…" }  // visible: false turns it off
+}
+```
+
+- Style it with the theme parts `optionsStatus` and `optionsRetry`.
+- Read the state with `useFormMeta().dynamicOptionsState[fieldId]`: `"loading"`, `"failed"` or `undefined`. A loaded, empty list is `dynamicOptions[fieldId]` with no items.
+- Requesting the same options again, once `cacheTime` is over, shows nothing, and a failure then keeps the options.
+
+### Debounce
+
+`debounce` (since 1.3.0) goes on the field the user types in, or in `options` for all fields. Anything that is not a number of 0 or more is ignored.
+
+```ts
+options: { debounce: 300 },
+fields: [{ fieldId: "query", type: "text", label: "Search", debounce: 800 }]
+```
+
+Once it is set, whatever its value:
+
+- A dependent field with `fetchOnInit: true` waits too. Without it, such a field sends a request on every key.
+- A submit sends the outstanding requests of dependent fields at once and waits for the answers, so it never sends a choice that is no longer offered. After a failed request the old choice is cleared and the submit goes on.
+- **Give these endpoints a timeout on the server.** The library sets none: an endpoint that never answers holds the submit back until the form is reset, and the button doesn't show it.
+
+A submit always validates the latest values, with or without `debounce`.
 
 ## Layout
 
@@ -692,9 +758,32 @@ export const Page = () => (
 );
 ```
 
+**Disable the submit** until something is true (since 1.3.0):
+
+```ts
+options: {
+  submit: { disabled: { not: { dependsOn: "terms", condition: "equals", value: "true" } } }
+}
+```
+
+- While it holds, Enter and `requestSubmit()` do nothing either: no validation, no `onSubmit`.
+- Use `not` with `equals`, not `not_equals`: an untouched checkbox has no value, so `not_equals` is false and the button would start enabled.
+- It doesn't disable your own `submit.component` or a `button` field. The `onClick` of a `buttonType: "submit"` field still runs, so send the data in `onSubmit`, or give the button the same condition in its own `disabled`.
+
 **Double submits:** return the promise from `onSubmit`. Further submits are ignored until it settles; a promise that never settles blocks the form until it is reset.
 
-**While saving**, pass `isLoading` to disable the built-in button. Your own `submit.component` is not disabled for you.
+**While saving**, set `submit.loadingText` (since 1.3.0) and return the promise from `onSubmit`. The built-in button shows the text and is `aria-disabled` until the promise settles:
+
+```tsx
+<DynamicForm
+  formData={{ ...schema, options: { submit: { text: "Save", loadingText: "Saving…" } } }}
+  onSubmit={async (values, isValid) => {
+    if (isValid) await api.save(values);
+  }}
+/>
+```
+
+Or pass `isLoading` to disable the built-in button yourself; it shows `loadingText`, or "Submitting...". Your own `submit.component` is not changed for you.
 
 ```tsx
 const [saving, setSaving] = useState(false);
@@ -721,7 +810,7 @@ Inside the form (e.g. in a custom field) call the hooks without a `formId`. Anyw
 | `useFormErrors(formId?)` | All errors, `Record<fieldId, string>` |
 | `useFormError(fieldId, formId?)` | One error, `""` when valid |
 | `useFormActions(formId?)` | Actions, see below |
-| `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions }` |
+| `useFormMeta(formId?)` | `{ formSchema, formOptions, touched, blurred, dynamicOptions, dynamicOptionsState }` (the last since 1.3.0) |
 | `useFormSchema`, `useFormOptions`, `useFormTouched`, `useFormBlurred`, `useFormDynamicOptions` | One part of the meta |
 | `useFormFieldSchema(fieldId, formId?)` | The field's schema with its computed props resolved |
 | `useShouldShowField(fieldId, formId?)` | `true` while the field is visible |
@@ -826,6 +915,9 @@ export const App = () => (
 | multiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | file | `filePreview`, `fileRemove` |
+| Fields with `dynamicOptions` | `optionsStatus`, `optionsRetry` (a plain `button`, without the classes of `button`) |
+
+The skeletons that stand for fields while they load have the class `.rf-skeleton` (before 1.3.0: `.react-loading-skeleton`).
 
 ### Tailwind v4 on top of the default look
 
@@ -919,6 +1011,7 @@ registerField("rating", RatingField);   // once, at module level, before the for
 - `registerField(type, Component)` with a built-in name (e.g. `"select"`) replaces that type in every form. `unregisterField(type)` removes a registration.
 - Give the main element `id={fieldId}` so the label and `scrollOnErrorValidation` find it, and `type="button"` to buttons.
 - Read your own schema props from `props` (e.g. `props.max`) or put them in `meta`.
+- A replaced `select`, `multiSelect`, `radio` or `checkbox` gets loaded options in `useField(props).dynamicOptions[fieldId]`. Their state is not shown for you; see `dynamicOptionsState`.
 
 `useField(props)` returns:
 
@@ -946,6 +1039,7 @@ The snippets on this page leave types out for brevity. With `strict` on, annotat
 import type {
   FormDataCollectionType,   // A schema
   FormFieldType,            // Any field
+  Condition,                // For visibility, disabled, required and submit.disabled
   FormOptions,
   FormTheme,
   ValidationRule
@@ -953,6 +1047,8 @@ import type {
 ```
 
 Field types such as `TextFieldType`, `SelectFieldType`, `CheckboxFieldType`, `InputFileType`, `ContainerFieldType` and `GroupFieldType` are exported too. A schema typed as `FormDataCollectionType` gets checked and autocompleted.
+
+Since 1.3.0, computed `className`, `labelClassName`, `description` and `validation` need no cast. Code that reads a schema: check for `"dependsOn" in visibility` before you read it, and use `FormFieldType`, which is no longer assignable to `BaseField`.
 
 ## Next.js and SSR
 
@@ -1179,7 +1275,7 @@ if (!errors.length)
   return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
 ```
 
-- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, references to missing fields, misspelled properties, tags that are not allowed and endpoints that leave your site.
+- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, malformed conditions, references to missing fields, misspelled properties, tags that are not allowed and endpoints that leave your site.
 - `customTypes` names your own field types and validation rules that are not registered where the check runs.
 - It runs in Node without a DOM (`react` must be installed) and adds nothing to the bundle unless you import it.
 - An empty list means that nothing was found, not that the schema is safe.
@@ -1218,13 +1314,13 @@ Work around these instead of expecting them to behave otherwise:
 - Values of hidden fields are submitted: remove them yourself if needed.
 - `dynamicOptions` requests always carry `page` and `limit` query parameters and have no body.
 - `dynamicOptions.pagination.metadataPath` is not used.
-- Right after a parent field changes, there is a short moment (up to about half a second) in which a dependent `dynamicOptions` field still holds the old choice. Check dependent values on the server.
+- Right after a parent field changes, a dependent `dynamicOptions` field still holds the old choice until its new options have loaded. A submit in that moment sends it, unless you set a `debounce`. Check dependent values on the server.
+- Requests have no time limit. With a `debounce`, a request that never ends blocks the submit.
 - The `url`, `password` and `file` rules are downloaded when they first run: in tests, wait for their first error (`findByText`).
 - `{ type: "url" }` accepts relative URLs unless you set `requireAbsolute: true` or `allowRelative: false`.
 - `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and do nothing. `storageFormat: "remoteUrl"` doesn't upload either: the value is the chosen `File` (before 1.2.1, a made-up URL). Upload in your own `onSubmit` instead.
 - `select` stores its value as text, also for options with numeric values.
-- TypeScript rejects computed `className` and `validation`, although they work: cast the field where you need them.
-- The built-in texts ("Submit", "Select an option", "Clear all", the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder` and `submit.text` for other languages.
+- The built-in texts ("Submit", "Select an option", "Clear all", the texts for `dynamicOptions`, the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder`, `submit.text`, `submit.loadingText` and `options.dynamicOptionsStatus` for other languages.
 - Computed props can't be async.
 
 ## Links
@@ -1236,4 +1332,4 @@ Work around these instead of expecting them to behave otherwise:
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - Changelog: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md
 
-This page describes react-forminate 1.2.0.
+This page describes react-forminate 1.3.0.
