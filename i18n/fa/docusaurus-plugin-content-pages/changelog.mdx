@@ -17,6 +17,18 @@ import { LatestVersion, ReleaseInfo } from "@site/src/components/Release";
 npm install react-forminate@latest
 ```
 
+## 1.3.1 {#v1-3-1}
+
+<ReleaseInfo version="1.3.1" date="2026-12-26" />
+
+رفع سه اشکال. لازم نیست اسکیماهایتان را تغییر دهید.
+
+### رفع شد {#v1-3-1-fixed}
+
+- **ویژگی محاسباتی‌ای که تابعش خطا بدهد** دیگر کل فرم را از کار نمی‌اندازد. آن ویژگی تنظیم‌نشده حساب می‌شود یا `defaultValue` خود را می‌گیرد، و کنسول نام فیلد و ویژگی را نشان می‌دهد. [وقتی تابع خطا می‌دهد](/docs/advanced-features/functional-props#when-a-function-throws) را ببینید.
+- **`dynamicOptions` دیگر گزینه‌های مقدار قبلی فیلد والد را نشان نمی‌دهد**، وقتی فیلد والد در میانهٔ یک درخواست به مقدار قبلی خود برگردد. [فیلدهای وابسته](/docs/advanced-features/dynamic-options#dependent-fields) را ببینید.
+- **فیلد `button` با `buttonType: "submit"` از `options.submit.disabled` پیروی می‌کند.** قبلاً با وجود آن هم فرم را اعتبارسنجی و `onClick` خود را اجرا می‌کرد. حالا مانند دکمهٔ ارسال خود فرم غیرفعال می‌شود. [غیرفعال کردن دکمه ارسال](/docs/advanced-features/custom-submit#disabling-the-submit-button) را ببینید.
+
 ## 1.3.0 {#v1-3-0}
 
 <ReleaseInfo version="1.3.0" date="2026-12-26" />

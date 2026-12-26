@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate for AI agents
 
-Everything you need to build forms with **react-forminate 1.3.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
+Everything you need to build forms with **react-forminate 1.3.1** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
 
 It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and for people. The same text is available as plain Markdown at [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt), and an index of all pages at [llms.txt](https://react-forminate.netlify.app/llms.txt).
 
@@ -19,7 +19,7 @@ It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and f
 Paste this into your agent before you ask it to build a form:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.3.0).
+You are building forms with the npm package "react-forminate" (React, version 1.3.1).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -66,7 +66,7 @@ Read these first. Most mistakes come from one of them.
 14. **The first failing validation rule wins.** Order the rules from general to specific.
 15. **Empty fields that are not `required` skip all other rules.**
 16. **Check a schema that your own code didn't write** (from an API, a user or a language model) with `validateSchema`, and set `allowedOrigins`. See "Schemas from untrusted sources".
-17. **Send the data in `onSubmit`**, not in the `onClick` of a submit button: only `onSubmit` respects `options.submit.disabled` and waits for dependent options.
+17. **Send the data in `onSubmit`**, not in the `onClick` of a submit button: only `onSubmit` waits for dependent options.
 
 ## Install
 
@@ -386,7 +386,7 @@ A layout box. It has no label of its own.
 | `icon`, `iconPosition` | `"left"` | An icon, `"left"` or `"right"` of the text |
 | `iconSize`, `iconColor`, `iconBackgroundColor` | none | Size in px and colors of the icon |
 
-A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. A `"reset"` button resets the form.
+A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. It is disabled while `options.submit.disabled` holds (since 1.3.1). A `"reset"` button resets the form.
 
 ### content
 
@@ -443,7 +443,7 @@ required: ({ values }) => values.contact === "phone"
 required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
 ```
 
-The function receives `{ fieldId, values, fieldSchema, formSchema }` and must return the value **synchronously**. A promise is ignored with a console warning: `defaultValue` is used if set, otherwise the prop counts as not set (`required` stays on).
+The function receives `{ fieldId, values, fieldSchema, formSchema }` and must return the value **synchronously**. A function that returns a promise, or throws (since 1.3.1; before, it broke the form), is ignored with a console warning: `defaultValue` is used if set, otherwise the prop counts as not set. Then `required` stays on, `options` is an empty list, a field with a failing `visibility` is shown, and with a failing `options.submit.disabled` the form can't be submitted. A function that threw runs again when any value changes.
 
 ```ts
 {
@@ -634,6 +634,7 @@ validation: [{ type: "iban" }]
 - A failed request (also a 4xx or 5xx status) is tried once more, then the options are empty, the field says so and the error is logged. A response that is not a list is an error too.
 - The value of a `password` field is never put into a request, neither in `endpoint` nor in `params`.
 - With the `allowedOrigins` prop, a request to an origin that is not listed is not sent; it counts as failed.
+- If a `dependsOn` field changes while a request is running, the outdated answer is ignored (reliably since 1.3.1).
 - Requests are made in the browser, also with SSR.
 - Options that don't need the network are better written as computed `options` (see Computed props).
 
@@ -768,7 +769,7 @@ options: {
 
 - While it holds, Enter and `requestSubmit()` do nothing either: no validation, no `onSubmit`.
 - Use `not` with `equals`, not `not_equals`: an untouched checkbox has no value, so `not_equals` is false and the button would start enabled.
-- It doesn't disable your own `submit.component` or a `button` field. The `onClick` of a `buttonType: "submit"` field still runs, so send the data in `onSubmit`, or give the button the same condition in its own `disabled`.
+- A `button` field with `buttonType: "submit"` is disabled too, and its `onClick` doesn't run (since 1.3.1). Your own `submit.component` is not disabled for you.
 
 **Double submits:** return the promise from `onSubmit`. Further submits are ignored until it settles; a promise that never settles blocks the form until it is reset.
 
@@ -1332,4 +1333,4 @@ Work around these instead of expecting them to behave otherwise:
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - Changelog, with what to check before upgrading: https://react-forminate.netlify.app/changelog (complete: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-This page describes react-forminate 1.3.0.
+This page describes react-forminate 1.3.1.

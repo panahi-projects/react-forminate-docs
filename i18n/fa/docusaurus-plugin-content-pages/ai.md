@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate برای عامل‌های هوش مصنوعی
 
-همه آنچه برای ساخت فرم با **react-forminate 1.3.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+همه آنچه برای ساخت فرم با **react-forminate 1.3.1** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
 
 این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
 
@@ -19,7 +19,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.3.0).
+You are building forms with the npm package "react-forminate" (React, version 1.3.1).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -66,7 +66,7 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 14. **اولین قانون اعتبارسنجی ناموفق برنده است.** قانون‌ها را از عمومی به خاص مرتب کنید.
 15. **فیلدهای خالی که `required` نیستند همه قانون‌های دیگر را رد می‌کنند.**
 16. **اسکیمایی را که کد خودتان ننوشته است** (از API، کاربر یا مدل زبانی) با `validateSchema` بررسی کنید و `allowedOrigins` را تنظیم کنید. بخش «اسکیما از منابع نامطمئن» را ببینید.
-17. **داده را در `onSubmit` بفرستید**، نه در `onClick` یک دکمهٔ ارسال: فقط `onSubmit` از `options.submit.disabled` پیروی می‌کند و منتظر گزینه‌های وابسته می‌ماند.
+17. **داده را در `onSubmit` بفرستید**، نه در `onClick` یک دکمهٔ ارسال: فقط `onSubmit` منتظر گزینه‌های وابسته می‌ماند.
 
 ## نصب {#install}
 
@@ -386,7 +386,7 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `icon`, `iconPosition` | `"left"` | یک آیکون، در `"left"` یا `"right"` متن |
 | `iconSize`, `iconColor`, `iconBackgroundColor` | ندارد | اندازه آیکون به px و رنگ‌های آن |
 
-دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. دکمه `"reset"` فرم را بازنشانی می‌کند.
+دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. تا وقتی `options.submit.disabled` برقرار است، این دکمه غیرفعال است (از نسخه 1.3.1). دکمه `"reset"` فرم را بازنشانی می‌کند.
 
 ### content {#content}
 
@@ -443,7 +443,7 @@ required: ({ values }) => values.contact === "phone"
 required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
 ```
 
-تابع `{ fieldId, values, fieldSchema, formSchema }` را دریافت می‌کند و باید مقدار را **به‌صورت همگام** برگرداند. promise با یک هشدار در کنسول نادیده گرفته می‌شود: اگر `defaultValue` داده باشید از آن استفاده می‌شود، وگرنه ویژگی تنظیم‌نشده حساب می‌شود (`required` فعال می‌ماند).
+تابع `{ fieldId, values, fieldSchema, formSchema }` را دریافت می‌کند و باید مقدار را **به‌صورت همگام** برگرداند. تابعی که promise برگرداند یا خطا بدهد (throw؛ از نسخه 1.3.1، پیش از آن فرم را از کار می‌انداخت) با یک هشدار در کنسول نادیده گرفته می‌شود: اگر `defaultValue` داده باشید از آن استفاده می‌شود، وگرنه ویژگی تنظیم‌نشده حساب می‌شود. در این حالت `required` فعال می‌ماند، `options` فهرست خالی است، فیلدی که `visibility` آن خطا بدهد نمایش داده می‌شود و اگر `options.submit.disabled` خطا بدهد فرم قابل ارسال نیست. تابعی که خطا داده است با تغییر هر مقداری دوباره اجرا می‌شود.
 
 ```ts
 {
@@ -634,6 +634,7 @@ validation: [{ type: "iban" }]
 - درخواست ناموفق (همچنین وضعیت 4xx یا 5xx) یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند، فیلد آن را اعلام می‌کند و خطا در log ثبت می‌شود. پاسخی که فهرست نباشد هم خطاست.
 - مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`.
 - با prop به نام `allowedOrigins`، درخواست به originی که در فهرست نیست فرستاده نمی‌شود و ناموفق حساب می‌شود.
+- اگر فیلدی در `dependsOn` در میانهٔ یک درخواست تغییر کند، پاسخ قدیمی نادیده گرفته می‌شود (به‌طور مطمئن از نسخه 1.3.1).
 - درخواست‌ها در مرورگر انجام می‌شوند، حتی با SSR.
 - گزینه‌هایی که به شبکه نیاز ندارند بهتر است به‌صورت `options` محاسباتی نوشته شوند (ویژگی‌های محاسباتی را ببینید).
 
@@ -768,7 +769,7 @@ options: {
 
 - تا وقتی برقرار است، Enter و `requestSubmit()` هم کاری نمی‌کنند: نه اعتبارسنجی و نه `onSubmit`.
 - از `not` با `equals` استفاده کنید، نه `not_equals`: checkbox دست‌نخورده مقداری ندارد، پس `not_equals` نادرست است و دکمه از ابتدا فعال خواهد بود.
-- `submit.component` خودتان یا یک فیلد `button` را غیرفعال نمی‌کند. `onClick` فیلدی با `buttonType: "submit"` همچنان اجرا می‌شود؛ پس داده را در `onSubmit` بفرستید یا همین شرط را در `disabled` خود دکمه هم بگذارید.
+- فیلد `button` با `buttonType: "submit"` هم غیرفعال می‌شود و `onClick` آن اجرا نمی‌شود (از نسخه 1.3.1). `submit.component` خودتان به‌طور خودکار غیرفعال نمی‌شود.
 
 **ارسال دوباره:** promise را از `onSubmit` برگردانید. تا تمام شدن آن، ارسال‌های بعدی نادیده گرفته می‌شوند؛ promiseی که هیچ‌وقت تمام نشود فرم را تا زمان بازنشانی قفل می‌کند.
 
@@ -1332,4 +1333,4 @@ const Toolbar = () => {
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - تغییرات نسخه‌ها و نکته‌های پیش از ارتقا: https://react-forminate.netlify.app/fa/changelog (کامل، به انگلیسی: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-این صفحه react-forminate 1.3.0 را توصیف می‌کند.
+این صفحه react-forminate 1.3.1 را توصیف می‌کند.

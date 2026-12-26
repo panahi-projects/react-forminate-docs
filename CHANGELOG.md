@@ -12,6 +12,16 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 - **The latest stable version** is shown next to the site's name and links to that page. It is read from the installed package at build time.
 - **Dates:** every docs page, blog post, the AI page and the changelog say when they were last updated, and the footer says when the site was. Persian pages now use the Persian calendar, also for the dates of blog posts.
 
+### react-forminate 1.3.1
+
+In English and Persian. The live demos run 1.3.1.
+
+- **Changelog page:** an entry for 1.3.1.
+- **Functional Props:** new section, "When a Function Throws".
+- **Dynamic Options:** an outdated answer is ignored when the parent field changes during a request.
+- **Custom Submit, Button field:** a button with `buttonType: "submit"` is disabled while `options.submit.disabled` holds.
+- **AI page:** now describes 1.3.1, with the same changes.
+
 ### react-forminate 1.3.0
 
 In English and Persian. The live demos run 1.3.0.

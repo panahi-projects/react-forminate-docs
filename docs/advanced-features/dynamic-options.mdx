@@ -97,6 +97,8 @@ Create chained selects where options depend on another field's value:
 The options are requested about half a second after the last change of the parent field, or right away if the field has `fetchOnInit: true`. When they arrive, a selection that is no longer offered is cleared. A user who submits before that still sends the old selection. Set a [`debounce`](#debounce) to make the submit wait for the new options, and check the combination on your server too.
 :::
 
+If the parent changes again while a request is running, the outdated answer is ignored: the field only gets the options of the current value. Before **1.3.1**, going back to the previous value during a request could leave the wrong options in the field.
+
 ### When a Request Fails
 A network error, a 4xx or 5xx status, or a response that is not a list is an error. A failed request is tried once more. After that the error is logged, the field has no options and [says so](#loading-empty-and-failed-states); after a change of the parent field, the old selection is cleared too.
 
