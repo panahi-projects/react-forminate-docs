@@ -127,7 +127,7 @@ The function receives a context object with:
 A selected option that is no longer offered is cleared in the same step. For options from an API, use [`dynamicOptions`](./dynamic-options.mdx).
 
 :::note
-Functional props must return their value directly. An `async` function doesn't work here: load the data first, then put the result in a field with `setValue` or in your schema.
+Functional props must return their value directly. An `async` function doesn't work here: its result is ignored, the console names the field and the prop, and `defaultValue` is used if you set one. Load the data first, then put the result in a field with `setValue` or in your schema.
 :::
 
 ## Complete Example

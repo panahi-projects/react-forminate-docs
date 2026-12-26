@@ -9,7 +9,7 @@ sidebar_position: 7
 
 ## کامپوننت بارگذاری فایل {#file-upload-component}
 
-فیلد بارگذاری فایل مدیریت کامل فایل را فراهم می‌کند و از پردازش سمت کاربر، بارگذاری روی سرور و قالب‌های ذخیره‌سازی گوناگون پشتیبانی می‌کند.
+با فیلد بارگذاری فایل، کاربر فایل انتخاب می‌کند، فایل‌ها بررسی می‌شوند و با قالبی که نیاز دارید در مقدارهای فرم قرار می‌گیرند. این فیلد فایل را به جایی نمی‌فرستد: [آن را در `onSubmit` خودتان بارگذاری کنید](#server-upload-configuration).
 
 ## همهٔ گزینه‌های پیکربندی {#complete-configuration-options}
 
@@ -21,14 +21,6 @@ sidebar_position: 7
 | `maxSizeMB` | `number` | بیشینهٔ حجم فایل بر حسب مگابایت | `5` (برای محدودیت 5MB) |
 | `minFiles` | `number` | کمینهٔ تعداد فایل الزامی | `2` (دست‌کم ۲ فایل الزامی است) |
 
-### گزینه‌های رفتار بارگذاری {#upload-behavior-options}
-| ویژگی | نوع | توضیحات | مثال |
-|----------|------|-------------|---------|
-| `uploadUrl` | `string` | نشانی (endpoint) برای بارگذاری خودکار | `"/api/upload"` |
-| `uploadMethod` | `"POST"\|"PUT"\|"PATCH"` | متد HTTP برای بارگذاری | `"POST"` |
-| `uploadHeaders` | `Record<string, string>` | هدرهای سفارشی برای بارگذاری | `{ "Authorization": "Bearer {{token}}" }` |
-| `presignedUrlFn` | `string` | تابع تولید نشانی‌های از پیش امضاشده | `"generatePresignedUrl"` |
-
 ### گزینه‌های مدیریت فایل {#file-handling-options}
 | ویژگی | نوع | توضیحات | مثال |
 |----------|------|-------------|---------|
@@ -37,9 +29,7 @@ sidebar_position: 7
 | `onUpload` | `(files, fieldId) => void` | پس از انتخاب فایل‌ها، با مقدارها همان‌طور که ذخیره شده‌اند | |
 | `onRemove` | `(file, fieldId) => void` | پس از حذف یک فایل | |
 | `onError` | `(error, file) => void` | وقتی فایلی قابل خواندن نیست | |
-| `renameFile` | `boolean` | پاک‌سازی خودکار نام فایل‌ها | `true` |
 | `fileTypes` | `string[]` | جایگزینی برای `accept` با اعتبارسنجی سخت‌گیرانه‌تر | `["image/jpeg", "image/png"]` |
-| `storeLocally` | `boolean` | نگه داشتن فایل در حافظه پیش از بارگذاری | `false` |
 
 ## نمونهٔ کامل {#complete-example}
 
@@ -59,17 +49,9 @@ function CompleteFileUploadExample() {
       maxSizeMB: 10,
       minFiles: 1,
       
-      // Upload configuration
-      uploadUrl: "/api/project/{{projectId}}/upload",
-      uploadMethod: "POST",
-      uploadHeaders: {
-        "X-Project-ID": "{{projectId}}"
-      },
-      
       // File handling
-      storageFormat: "remoteUrl",
+      storageFormat: "file",
       preview: true,
-      renameFile: true,
       
       // Validation
       validation: [{
@@ -80,12 +62,10 @@ function CompleteFileUploadExample() {
       // Events
       events: {
         onCustomUpload: (files) => {
-          console.log('Upload started:', files.map(f => f.name));
-          trackUpload('projectFiles', files.length);
+          console.log('Files chosen:', files.map(f => f.name));
         },
         onCustomRemove: (file) => {
           console.log('File removed:', file.name);
-          cancelUpload(file);
         }
       },
       
@@ -121,32 +101,38 @@ accept: "image/png, image/jpeg"  // Only PNG/JPEG images
 | `blobUrl`   | `string` (URL)    | پیش‌نمایش تصویر در سمت کاربر      |
 | `base64`    | `string`          | تصاویر کوچک برای نمایش فوری       |
 | `arrayBuffer` | `ArrayBuffer`  | پردازش دودویی سفارشی              |
-| `remoteUrl` | `string`          | پس از بارگذاری موفق روی سرور      |
 
 
 با `multiple: true` مقدار همیشه یک **آرایه** است، حتی برای یک فایل.
 
-### پیکربندی بارگذاری روی سرور {#server-upload-configuration}
+### بارگذاری روی سرور خودتان {#server-upload-configuration}
 
-برای بارگذاری خودکار، این‌گونه پیکربندی کنید:
+فایل‌ها تا زمان ارسال فرم در مقدارهای فرم می‌مانند. مقدار پیش‌فرض `storageFormat: "file"` را نگه دارید و فایل‌ها را با `FormData` بفرستید:
 
 ```tsx
-{
-  uploadUrl: "/api/upload",
-  uploadMethod: "POST",
-  uploadHeaders: {
-    "Authorization": "Bearer {{token}}",
-    "X-Client-ID": "{{userId}}"
-  }
-}
+const uploadFiles = async (values) => {
+  const body = new FormData();
+  values.projectFiles.forEach((file) => body.append("files", file));
+
+  const response = await fetch("/api/upload", { method: "POST", body });
+  if (!response.ok) throw new Error("Upload failed");
+};
+
+<DynamicForm
+  formData={schema}
+  onSubmit={(values, isValid) => {
+    if (isValid) uploadFiles(values).catch(showError); // showError: your own message
+  }}
+/>;
 ```
 
-#### مراحل پردازش فایل {#file-processing-pipeline}
-1. اعتبارسنجی سمت کاربر (حجم، نوع)
-2. پیش‌پردازش (تغییر نام، ساخت پیش‌نمایش)
-3. بارگذاری (اگر uploadUrl مشخص شده باشد)
-4. ذخیره‌سازی (تبدیل به storageFormat انتخاب‌شده)
-5. یکپارچه‌سازی با فرم (در دسترس در مقدارهای فرم)
+:::caution این گزینه‌ها کاری نمی‌کنند
+`uploadUrl`، `uploadMethod`، `uploadHeaders`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و هیچ‌وقت اثری نداشته‌اند. `storageFormat: "remoteUrl"` هم چیزی بارگذاری نمی‌کند: از نسخهٔ 1.2.1 مقدار فیلد همان `File` انتخاب‌شده است، در حالی که نسخه‌های قبلی یک نشانی ساختگی ذخیره می‌کردند و فایل از دست می‌رفت.
+:::
+
+### پیش‌نمایش {#preview}
+
+با `preview: true` فایل‌های انتخاب‌شده همراه با دکمهٔ حذف فهرست می‌شوند. اگر `storageFormat` برابر `blobUrl` یا `base64` باشد، تصویرها به‌صورت بندانگشتی و حداکثر 6rem نمایش داده می‌شوند. ظاهر فهرست را با بخش‌های `filePreview` و `fileRemove` در [تم](../customization/custom-themes-styling.mdx) تغییر دهید.
 
 ### نمونه‌های اعتبارسنجی {#validation-examples}
 #### اعتبارسنجی سفارشی {#custom-validation}
@@ -171,31 +157,6 @@ validation: [{
   },
   message: "Total size must be under 50MB"
 }]
-```
-
-### الگوهای پیشرفته {#advanced-patterns}
-
-#### بارگذاری تکه‌تکه {#chunked-uploads}
-```tsx
-{
-  fieldId: "largeFiles",
-  type: "file",
-  chunkSize: 5 * 1024 * 1024, // 5MB chunks
-  events: {
-    onChunkUpload: (chunk, file) => {
-      return uploadChunk(chunk, file);
-    }
-  }
-}
-```
-
-#### بارگذاری با نشانی امضاشده {#signed-url-upload}
-```tsx
-{
-  presignedUrlFn: "getSignedUrl", // Your function name
-  uploadMethod: "PUT",
-  storageFormat: "remoteUrl"
-}
 ```
 
 ## نمونه (عکس نمایه) {#example-profile-photo}

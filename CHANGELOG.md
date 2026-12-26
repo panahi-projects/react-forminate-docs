@@ -6,12 +6,17 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### react-forminate 1.2.1
+
+- **File upload page corrected**, in English and Persian: it described uploading to a server, signed URLs and chunked uploads, which the library never did. It now shows how to send the files from `onSubmit`. The AI page says the same.
+- New sections on double submits and on file previews.
+- The pages on validation, functional props, event handlers, skeletons and untrusted schemas, and the AI page, describe the changes in 1.2.1.
+
 ### react-forminate 1.2.0
 
 - **New page, "Schemas From Untrusted Sources"**, in English and Persian: `validateSchema`, `allowedOrigins`, the tags that `as` accepts, and what is not protected.
 - The pages for dynamic options, the form schema, `container`, `group`, `content` and overriding components, and the AI page, describe the same changes.
 - Two examples (conditional fields, functional props) used a field that their form didn't have.
-- The live demos still run 1.1.1. Update the dependency when 1.2.0 is on npm, before these pages go live.
 
 ### Blog
 

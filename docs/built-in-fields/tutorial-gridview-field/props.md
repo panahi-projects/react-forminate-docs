@@ -53,4 +53,4 @@ The `GridViewField` in `react-forminate` supports dynamic API-driven data loadin
 | `skipKey`      | `string`             | If using skip-based pagination                       |
 | `pageMode`     | `"page"` or `"skip"` | Whether to use page or skip mode                     |
 | `startPage`    | `number`             | Number of the first page in your API, e.g. `0` (default: 1) |
-| `metadataPath` | `string`             | Typed, but not used yet                              |
+| `metadataPath` | `string`             | Deprecated: has no effect. Use `maxPage`             |

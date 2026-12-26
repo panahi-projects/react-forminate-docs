@@ -36,9 +36,12 @@ sidebar_position: 6
   fieldId: string,
   values: Record<string, any>,
   fieldSchema: FormFieldType,
-  formSchema: FormDataCollectionType
+  formSchema: FormDataCollectionType,
+  errors?: Record<string, string>
 ) => void
 ```
+
+`errors` پیام‌های خطای فعلی را به تفکیک فیلد دارد. `onCustomFocus` و `onCustomBlur` آن را دریافت نمی‌کنند.
 
 ## نمونه‌های استفاده {#usage-examples}
 ### handler پایه برای تغییر مقدار {#basic-change-handler}

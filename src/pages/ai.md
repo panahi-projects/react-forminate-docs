@@ -317,11 +317,11 @@ A `required` single checkbox must be checked, whatever its unchecked value is.
 | `minFiles` | none | Fewest files. Adds a validation rule by itself |
 | `fileTypes` | none | Allowed MIME types. Adds a validation rule by itself |
 | `preview` | `true` | List the chosen files with a remove button; images are shown for `blobUrl` and `base64` |
-| `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata`, `remoteUrl` |
+| `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata` |
 | `onUpload`, `onRemove` | | `(files, fieldId)` after files were chosen, `(file, fieldId)` after one was removed. They get the values as stored |
 | `onError` | | `(error, file)` when a file can't be read |
 
-Send `File` values with `FormData`, not with `JSON.stringify`. See Known limits for `remoteUrl`.
+Send `File` values with `FormData`, not with `JSON.stringify`.
 
 ### group
 
@@ -436,7 +436,7 @@ required: ({ values }) => values.contact === "phone"
 required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
 ```
 
-The function receives `{ fieldId, values, fieldSchema, formSchema }` and must return the value **synchronously**.
+The function receives `{ fieldId, values, fieldSchema, formSchema }` and must return the value **synchronously**. A promise is ignored with a console warning: `defaultValue` is used if set, otherwise the prop counts as not set (`required` stays on).
 
 ```ts
 {
@@ -548,6 +548,7 @@ validation: [{ type: "iban" }]
 
 - With `validateFieldsOnBlur: true` (default): when a field loses focus for the first time, then on each change (debounced by 500 ms per field).
 - With `validateFieldsOnBlur: false`: on each change while typing.
+- `checkbox` and `radio` groups: when the user leaves the group, not between its options.
 - On submit: all visible, enabled fields.
 - Empty fields that are not `required` pass all rules. Hidden and disabled fields are not validated.
 
@@ -632,7 +633,7 @@ Callbacks go in `events`. They run in addition to the library's own handling:
   type: "email",
   label: "Email",
   events: {
-    onCustomBlur: (event, fieldId, values, fieldSchema, formSchema) => {
+    onCustomBlur: (event, fieldId, values, fieldSchema, formSchema) => { // others also get errors as 6th argument
       console.log(fieldId, values[fieldId]);
     }
   }
@@ -690,6 +691,8 @@ export const Page = () => (
   </FormRegistryProvider>
 );
 ```
+
+**Double submits:** return the promise from `onSubmit`. Further submits are ignored until it settles; a promise that never settles blocks the form until it is reset.
 
 **While saving**, pass `isLoading` to disable the built-in button. Your own `submit.component` is not disabled for you.
 
@@ -1216,8 +1219,9 @@ Work around these instead of expecting them to behave otherwise:
 - `dynamicOptions` requests always carry `page` and `limit` query parameters and have no body.
 - `dynamicOptions.pagination.metadataPath` is not used.
 - Right after a parent field changes, there is a short moment (up to about half a second) in which a dependent `dynamicOptions` field still holds the old choice. Check dependent values on the server.
+- The `url`, `password` and `file` rules are downloaded when they first run: in tests, wait for their first error (`findByText`).
 - `{ type: "url" }` accepts relative URLs unless you set `requireAbsolute: true` or `allowRelative: false`.
-- `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are in the types but do nothing yet. `storageFormat: "remoteUrl"` doesn't upload either; it stores a made-up URL. Upload in your own `onSubmit` instead.
+- `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and do nothing. `storageFormat: "remoteUrl"` doesn't upload either: the value is the chosen `File` (before 1.2.1, a made-up URL). Upload in your own `onSubmit` instead.
 - `select` stores its value as text, also for options with numeric values.
 - TypeScript rejects computed `className` and `validation`, although they work: cast the field where you need them.
 - The built-in texts ("Submit", "Select an option", "Clear all", the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder` and `submit.text` for other languages.

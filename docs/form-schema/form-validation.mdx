@@ -51,6 +51,8 @@ const formData = {
 }
 ```
 
+A `checkbox` or `radio` group counts as one field: it is validated when the user leaves the group, not when they move from one option to the next.
+
 ## Validation Types
 ### Pattern Matching
 
@@ -215,6 +217,8 @@ validation: [
 ``` */}
 
 ### Email, URL and Password Validation
+
+The code of the `url`, `password` and `file` rules is downloaded the first time such a rule runs. In your tests, wait for their first error, for example with `findByText`.
 
 #### Email
 ```tsx

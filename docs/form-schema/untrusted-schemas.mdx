@@ -68,7 +68,7 @@ interface SchemaIssue {
 | Severity | Examples |
 |----------|----------|
 | `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a `visibility`, `dependsOn` or `equalTo` that names a missing field, options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves |
-| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction` |
+| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction`, a `style` written as text, options that do nothing, such as `uploadUrl` |
 
 - **Your own types.** Name the field types and validation rules that are not registered where the check runs, for example on a server: `validateSchema(schema, { customTypes: ["rating"] })`.
 - **On a server.** It needs no DOM, so it also runs in plain Node, for example before you save a schema. `react` has to be installed there.

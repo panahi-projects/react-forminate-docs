@@ -53,4 +53,4 @@ sidebar_position: 4
 | `skipKey`      | `string`             | در صورت استفاده از صفحه‌بندی مبتنی بر skip           |
 | `pageMode`     | `"page"` یا `"skip"` | استفاده از حالت page یا skip                         |
 | `startPage`    | `number`             | شمارهٔ اولین صفحه در API شما، مثلاً `0` (پیش‌فرض: 1) |
-| `metadataPath` | `string`             | در نوع‌ها تعریف شده، اما هنوز استفاده نمی‌شود        |
+| `metadataPath` | `string`             | منسوخ شده و اثری ندارد. از `maxPage` استفاده کنید |

@@ -9,7 +9,7 @@ sidebar_position: 7
 
 ## File Upload Component
 
-The File Upload field provides comprehensive file handling with support for client-side processing, server uploads, and various storage formats.
+The File Upload field lets users choose files, checks them, and puts them in the form values in the format you need. It doesn't send them anywhere: [upload them in your `onSubmit`](#server-upload-configuration).
 
 ## Complete Configuration Options
 
@@ -21,14 +21,6 @@ The File Upload field provides comprehensive file handling with support for clie
 | `maxSizeMB` | `number` | Maximum file size in megabytes | `5` (for 5MB limit) |
 | `minFiles` | `number` | Minimum required files | `2` (require at least 2 files) |
 
-### Upload Behavior Options
-| Property | Type | Description | Example |
-|----------|------|-------------|---------|
-| `uploadUrl` | `string` | Endpoint for automatic uploads | `"/api/upload"` |
-| `uploadMethod` | `"POST"\|"PUT"\|"PATCH"` | HTTP method for uploads | `"POST"` |
-| `uploadHeaders` | `Record<string, string>` | Custom headers for upload | `{ "Authorization": "Bearer {{token}}" }` |
-| `presignedUrlFn` | `string` | Function to generate pre-signed URLs | `"generatePresignedUrl"` |
-
 ### File Handling Options
 | Property | Type | Description | Example |
 |----------|------|-------------|---------|
@@ -37,9 +29,7 @@ The File Upload field provides comprehensive file handling with support for clie
 | `onUpload` | `(files, fieldId) => void` | Runs after files were chosen, with the values as stored | |
 | `onRemove` | `(file, fieldId) => void` | Runs after a file was removed | |
 | `onError` | `(error, file) => void` | Runs when a file can't be read | |
-| `renameFile` | `boolean` | Sanitize filenames automatically | `true` |
 | `fileTypes` | `string[]` | Alternative to `accept` with stricter validation | `["image/jpeg", "image/png"]` |
-| `storeLocally` | `boolean` | Keep file in memory before upload | `false` |
 
 ## Complete Example
 
@@ -59,17 +49,9 @@ function CompleteFileUploadExample() {
       maxSizeMB: 10,
       minFiles: 1,
       
-      // Upload configuration
-      uploadUrl: "/api/project/{{projectId}}/upload",
-      uploadMethod: "POST",
-      uploadHeaders: {
-        "X-Project-ID": "{{projectId}}"
-      },
-      
       // File handling
-      storageFormat: "remoteUrl",
+      storageFormat: "file",
       preview: true,
-      renameFile: true,
       
       // Validation
       validation: [{
@@ -80,12 +62,10 @@ function CompleteFileUploadExample() {
       // Events
       events: {
         onCustomUpload: (files) => {
-          console.log('Upload started:', files.map(f => f.name));
-          trackUpload('projectFiles', files.length);
+          console.log('Files chosen:', files.map(f => f.name));
         },
         onCustomRemove: (file) => {
           console.log('File removed:', file.name);
-          cancelUpload(file);
         }
       },
       
@@ -121,31 +101,37 @@ accept: "image/png, image/jpeg"  // Only PNG/JPEG images
 | `blobUrl`   | `string` (URL)    | Client-side image previews        |
 | `base64`    | `string`          | Small images for immediate display |
 | `arrayBuffer` | `ArrayBuffer`  | Custom binary processing          |
-| `remoteUrl` | `string`          | After successful server upload    |
 
 With `multiple: true` the value is always an **array**, also for one file.
 
-### Server Upload Configuration
+### Uploading to Your Server {#server-upload-configuration}
 
-For automatic uploads, configure:
+Files stay in the form values until the form is submitted. Keep the default `storageFormat: "file"` and send them with `FormData`:
 
 ```tsx
-{
-  uploadUrl: "/api/upload",
-  uploadMethod: "POST",
-  uploadHeaders: {
-    "Authorization": "Bearer {{token}}",
-    "X-Client-ID": "{{userId}}"
-  }
-}
+const uploadFiles = async (values) => {
+  const body = new FormData();
+  values.projectFiles.forEach((file) => body.append("files", file));
+
+  const response = await fetch("/api/upload", { method: "POST", body });
+  if (!response.ok) throw new Error("Upload failed");
+};
+
+<DynamicForm
+  formData={schema}
+  onSubmit={(values, isValid) => {
+    if (isValid) uploadFiles(values).catch(showError); // showError: your own message
+  }}
+/>;
 ```
 
-#### File Processing Pipeline
-1. Client-side validation (size, type)
-2. Pre-processing (renaming, preview generation)
-3. Upload (if uploadUrl specified)
-4. Storage (converted to selected storageFormat)
-5. Form integration (available in form values)
+:::caution These options do nothing
+`uploadUrl`, `uploadMethod`, `uploadHeaders`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and have never had an effect. `storageFormat: "remoteUrl"` doesn't upload either: from 1.2.1 the value is the chosen `File`, while older versions stored a made-up URL and lost the file.
+:::
+
+### Preview
+
+With `preview: true`, the chosen files are listed with a remove button. Images are shown as thumbnails of at most 6rem when `storageFormat` is `blobUrl` or `base64`. Style the list with the `filePreview` and `fileRemove` parts of a [theme](../customization/custom-themes-styling.mdx).
 
 ### Validation Examples
 #### Custom Validation
@@ -170,31 +156,6 @@ validation: [{
   },
   message: "Total size must be under 50MB"
 }]
-```
-
-### Advanced Patterns
-
-#### Chunked Uploads
-```tsx
-{
-  fieldId: "largeFiles",
-  type: "file",
-  chunkSize: 5 * 1024 * 1024, // 5MB chunks
-  events: {
-    onChunkUpload: (chunk, file) => {
-      return uploadChunk(chunk, file);
-    }
-  }
-}
-```
-
-#### Signed URL Upload
-```tsx
-{
-  presignedUrlFn: "getSignedUrl", // Your function name
-  uploadMethod: "PUT",
-  storageFormat: "remoteUrl"
-}
 ```
 
 ## Example (Profile Photo)
