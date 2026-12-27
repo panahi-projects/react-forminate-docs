@@ -147,6 +147,14 @@ html[lang="fa-IR"] .main .title {
   color: #d7e1f0;
 }
 
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .scroller:focus-visible {
   outline: 2px solid #85e81c;
   outline-offset: -2px;
@@ -462,5 +470,11 @@ html[data-theme="dark"] .form {
 
   .state {
     padding: 0 1.25rem 1.25rem;
+  }
+
+  /* gridColumn is an inline style. Not after an offset, an empty cell without
+     the attribute: that field stays in the middle. */
+  .form [data-grid-column]:not(div:not([data-grid-column]) + *) {
+    grid-column: 1 / -1 !important;
   }
 }

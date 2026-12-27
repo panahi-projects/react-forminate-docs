@@ -71,23 +71,26 @@ const CopyCode = ({ code }: { code: string }) => {
   }, [copied]);
 
   return (
-    <button
-      type="button"
-      className={editor.reset}
-      onClick={() => {
-        copy(code);
-        setCopied(true);
-      }}
-    >
-      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-      <span role="status">
+    <>
+      <button
+        type="button"
+        className={editor.reset}
+        onClick={() => {
+          copy(code);
+          setCopied(true);
+        }}
+      >
+        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
         {copied ? (
           <Translate id="examples.copied">Copied</Translate>
         ) : (
           <Translate id="examples.copy">Copy code</Translate>
         )}
+      </button>
+      <span role="status" className={styles.srOnly}>
+        {copied && <Translate id="examples.copied">Copied</Translate>}
       </span>
-    </button>
+    </>
   );
 };
 
