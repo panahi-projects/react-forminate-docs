@@ -1,0 +1,18 @@
+{
+  "Open account": "افتتاح حساب",
+  "Opening…": "در حال افتتاح…",
+  "Account": "نوع حساب",
+  "Personal": "شخصی",
+  "Business": "تجاری",
+  "Country": "کشور",
+  "Choose a country": "یک کشور انتخاب کنید",
+  "Germany": "آلمان",
+  "Iran": "ایران",
+  "Japan": "ژاپن",
+  "VAT number": "شناسهٔ مالیاتی",
+  "For a business. Required in Germany and Japan.": "برای حساب تجاری. در آلمان و ژاپن الزامی است.",
+  "Please enter the VAT number.": "شناسهٔ مالیاتی را وارد کنید.",
+  "Discount code": "کد تخفیف",
+  "For a business, or anyone in Iran.": "برای حساب تجاری، یا هر کسی در ایران.",
+  "I accept the terms": "قوانین را می‌پذیرم"
+}

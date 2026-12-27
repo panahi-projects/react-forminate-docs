@@ -1,0 +1,16 @@
+{
+  "Subscribe": "اشتراک",
+  "Loading…": "در حال دریافت…",
+  "Nothing to choose from.": "گزینه‌ای برای انتخاب نیست.",
+  "This could not be loaded.": "دریافت گزینه‌ها ناموفق بود.",
+  "Try again": "تلاش دوباره",
+  "Country": "کشور",
+  "Choose a country": "یک کشور انتخاب کنید",
+  "Please choose a country.": "یک کشور انتخاب کنید.",
+  "demo-api/en/countries.json": "demo-api/fa/countries.json",
+  "City": "شهر",
+  "Choose a city": "یک شهر انتخاب کنید",
+  "demo-api/en/cities/{{country}}.json": "demo-api/fa/cities/{{country}}.json",
+  "Plan": "طرح اشتراک",
+  "demo-api/en/plans.json": "demo-api/fa/plans.json"
+}

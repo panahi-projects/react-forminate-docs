@@ -11,6 +11,10 @@
     "message": "مستندات",
     "description": "Navbar item with label Document"
   },
+  "item.label.Examples": {
+    "message": "مثال‌ها",
+    "description": "Navbar item with label Examples"
+  },
   "item.label.Blog": {
     "message": "وبلاگ",
     "description": "Navbar item with label Blog"

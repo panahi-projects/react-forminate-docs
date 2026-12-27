@@ -1,0 +1,16 @@
+{
+  "Name": "نام",
+  "Please enter a name.": "یک نام وارد کنید.",
+  "Email": "ایمیل",
+  "This email is not valid.": "این ایمیل معتبر نیست.",
+  "Please enter an email.": "یک ایمیل وارد کنید.",
+  "Send": "ارسال",
+  "Start over": "از نو",
+  "Ada Lovelace": "سارا احمدی",
+  "ada@example.com": "sara@example.com",
+  "The form is valid.": "فرم معتبر است.",
+  "Something is missing.": "چیزی کم است.",
+  "Fill in": "پر کردن",
+  "Check": "بررسی",
+  "Clear": "پاک کردن"
+}

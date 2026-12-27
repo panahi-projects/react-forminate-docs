@@ -21,10 +21,19 @@ const isKey = (token: Token, next?: Token) =>
   /^\s*[\w$]+$/.test(token.content) &&
   next?.content === ":";
 
-export const Code = ({ code, className }: { code: string; className: string }) => (
+export const Code = ({
+  code,
+  className,
+  readable = false,
+}: {
+  code: string;
+  className: string;
+  /** Not under a textarea with the same text: screen readers get it too. */
+  readable?: boolean;
+}) => (
   <Highlight code={code} language="tsx" theme={editorTheme}>
     {({ tokens, getLineProps, getTokenProps }) => (
-      <pre className={className} aria-hidden="true">
+      <pre className={className} aria-hidden={!readable}>
         {tokens.map((line, i) => (
           <div key={i} {...getLineProps({ line })} className={styles.line}>
             {line.map((token, key) => (

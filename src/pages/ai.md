@@ -1330,6 +1330,7 @@ Work around these instead of expecting them to behave otherwise:
 - Styling guide: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
 - npm: https://www.npmjs.com/package/react-forminate
 - Source and issues: https://github.com/panahi-projects/react-forminate
+- Live examples, each with its code: https://react-forminate.netlify.app/examples
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - Changelog, with what to check before upgrading: https://react-forminate.netlify.app/changelog (complete: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 

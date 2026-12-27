@@ -109,6 +109,7 @@ const config: Config = {
   plugins: [
     require.resolve("./plugins/rawLoaderPlugin"),
     require.resolve("./plugins/llmsTxtPlugin"),
+    require.resolve("./plugins/examplesPlugin"),
   ],
   themeConfig: {
     metadata: [
@@ -161,6 +162,7 @@ const config: Config = {
           position: "left",
           label: "Document",
         },
+        { to: "/examples", label: "Examples", position: "left" },
         { to: "/blog", label: "Blog", position: "left" },
         { to: "/ai", label: "AI", position: "left" },
         { to: "/changelog", label: "Changelog", position: "left" },

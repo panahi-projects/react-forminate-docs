@@ -1,0 +1,466 @@
+/* Uses the variables of .page-home (custom.css) and of LiveEditor's .window.
+   Only logical properties: the Persian build mirrors every left and right. */
+.page {
+  /* The bar floats over the page until it scrolls, as on the home page. */
+  margin-top: calc(-1 * var(--ifm-navbar-height));
+  padding: calc(var(--ifm-navbar-height) + 2.5rem) 0 4rem;
+  background:
+    radial-gradient(38rem 26rem at 26% 8rem, var(--hero-glow-a), transparent 70%),
+    radial-gradient(42rem 28rem at 74% 12rem, var(--hero-glow-b), transparent 70%),
+    var(--hero-bg);
+  color: var(--hero-fg);
+  font-weight: 400;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2.5rem;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* ---------- Lists of examples ---------- */
+.sidebar {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 1rem);
+  align-self: start;
+  max-height: calc(100dvh - var(--ifm-navbar-height) - 2rem);
+  overflow-y: auto;
+}
+
+.menu {
+  display: none;
+}
+
+.sidebar p,
+.menu p {
+  margin: 1.1rem 0 0.3rem;
+  padding-inline: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--hero-muted);
+}
+
+.sidebar ul,
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar a,
+.menu a {
+  display: block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  color: var(--hero-fg);
+  font-size: 0.925rem;
+  line-height: 1.5;
+}
+
+.sidebar a:hover,
+.menu a:hover {
+  background: var(--navbar-hover);
+  text-decoration: none;
+}
+
+.sidebar a[aria-current],
+.menu a[aria-current] {
+  background: color-mix(in srgb, var(--ifm-color-primary) 14%, transparent);
+  color: var(--ifm-color-primary);
+  font-weight: 500;
+}
+
+/* ---------- Heading ---------- */
+.main .title {
+  margin: 0 0 0.75rem;
+  font-family: inherit;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--hero-fg);
+}
+
+html[lang="fa-IR"] .main .title {
+  line-height: 1.5;
+}
+
+.summary {
+  max-width: 46rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--hero-muted);
+}
+
+.docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  color: var(--hero-muted);
+}
+
+.docs a {
+  text-decoration: underline;
+}
+
+/* ---------- Form and code ---------- */
+.main .window {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+
+.formPane {
+  min-width: 0;
+  background: var(--pane);
+  color: var(--pane-fg);
+}
+
+.formPane > header {
+  border-color: var(--pane-line);
+}
+
+.formPane > header button {
+  color: var(--pane-muted);
+}
+
+.formPane > header button:hover:not(:disabled) {
+  background: var(--navbar-hover);
+  color: var(--pane-fg);
+}
+
+.codePane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* As tall as the form next to it; the code scrolls inside. */
+  height: 0;
+  min-height: max(100%, 36rem);
+  background: #0b1220;
+  color: #d7e1f0;
+}
+
+.scroller:focus-visible {
+  outline: 2px solid #85e81c;
+  outline-offset: -2px;
+}
+
+/* LiveEditor puts a textarea on top; here the code itself can be selected. */
+.codePane .scroller pre {
+  pointer-events: auto;
+}
+
+/* Persian texts in the code read right to left, the code around them doesn't. */
+.codePane .scroller span {
+  unicode-bidi: plaintext;
+}
+
+/* The library's default look in the site's colors: its design tokens. */
+.form {
+  --rf-primary: var(--ifm-color-primary);
+  --rf-primary-hover: color-mix(in srgb, var(--ifm-color-primary) 86%, var(--pane-fg));
+  --rf-on-primary: var(--on-brand);
+  --rf-text: var(--pane-fg);
+  --rf-text-muted: var(--pane-muted);
+  --rf-background: var(--control);
+  --rf-background-muted: color-mix(in srgb, var(--pane-fg) 9%, var(--control));
+  --rf-border: var(--control-line);
+  --rf-border-strong: var(--pane-muted);
+  --rf-selected: color-mix(in srgb, var(--ifm-color-primary) 14%, var(--control));
+  --rf-tag: color-mix(in srgb, var(--ifm-color-primary) 18%, var(--control));
+  --rf-ring: color-mix(in srgb, var(--ifm-color-primary) 30%, transparent);
+  --rf-error: var(--invalid);
+  --rf-error-ring: color-mix(in srgb, var(--invalid) 25%, transparent);
+  --rf-radius: 8px;
+  --rf-height: 2.6rem;
+  --rf-font: "Roboto", "Vazirmatn", sans-serif;
+  --rf-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8fa8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* The library's overlay covers its nearest positioned parent. */
+  position: relative;
+  padding: 1.5rem 1.75rem 0.75rem;
+}
+
+html[data-theme="dark"] .form {
+  color-scheme: dark;
+}
+
+.state {
+  padding: 0 1.75rem 1.5rem;
+}
+
+.state pre {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.state pre + p {
+  margin-top: 1.1rem;
+}
+
+/* The class names that the code of the examples uses. */
+.form :global(.example-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.form :global(.example-toolbar) button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--pane-fg);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.form :global(.example-toolbar) button:hover,
+.form :global(.example-toolbar) button[aria-pressed="true"] {
+  border-color: var(--ifm-color-primary);
+}
+
+.form :global(.example-toolbar) button[aria-pressed="true"] {
+  background: var(--rf-selected);
+}
+
+.form :global(.example-toolbar) :is(p, pre) {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.form :global(.example-toolbar) pre {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--pane-line);
+  background: var(--control);
+  color: var(--pane-fg);
+}
+
+.form :global(.example-toolbar) :is(p, pre):empty {
+  display: none;
+}
+
+.form :global(.example-hidden) {
+  display: none;
+}
+
+/* custom.css gives the tags a dark text, for the light default background. */
+.form :global(.multiselect-selected-tag) {
+  color: var(--pane-fg);
+}
+
+.form input[type="file"] {
+  max-width: 100%;
+  font-size: 0.9rem;
+  color: var(--pane-muted);
+}
+
+.form ::file-selector-button {
+  margin-inline-end: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--pane-fg);
+  cursor: pointer;
+}
+
+/* What browsers draw around a group, and Tailwind's reset takes away. */
+.form fieldset {
+  padding: 0.5rem 1rem 0;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+}
+
+.form legend {
+  padding-inline: 0.4rem;
+}
+
+.form h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.form :global(.example-rating) button {
+  padding: 0 0.2rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ifm-color-primary);
+  font-size: 1.75rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.form :global(.example-badge) {
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--invalid) 14%, var(--control));
+  color: var(--invalid);
+  font-size: 0.8rem;
+}
+
+/* ---------- Other examples ---------- */
+.group {
+  margin-top: 2.5rem;
+}
+
+.group h2 {
+  margin: 0 0 1rem;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--hero-fg);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li {
+  position: relative;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--hero-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--hero-bg) 70%, transparent);
+}
+
+.cards li:hover,
+.cards li:focus-within {
+  border-color: var(--ifm-color-primary);
+}
+
+.cards h3 {
+  margin: 0 0 0.4rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.cards a {
+  color: var(--hero-fg);
+}
+
+/* The whole card is the link. */
+.cards a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cards p {
+  margin: 0;
+  font-size: 0.925rem;
+  line-height: 1.6;
+  color: var(--hero-muted);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--hero-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hero-bg) 70%, transparent);
+  color: var(--hero-fg);
+  font-weight: 500;
+}
+
+.pager a:hover {
+  border-color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+.pager .next {
+  margin-inline-start: auto;
+}
+
+.pager svg {
+  flex: none;
+}
+
+[dir="rtl"] .pager svg {
+  transform: scaleX(-1);
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1200px) {
+  .main .window {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .codePane {
+    height: 32rem;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 996px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--hero-line);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--hero-bg) 70%, transparent);
+  }
+
+  .menu summary {
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .menu nav {
+    padding: 0 0.5rem 0.75rem;
+  }
+
+  .menu a {
+    padding-block: 0.6rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding-top: calc(var(--ifm-navbar-height) + 1.5rem);
+  }
+
+  .form {
+    padding: 1.25rem 1.25rem 0.5rem;
+  }
+
+  .state {
+    padding: 0 1.25rem 1.25rem;
+  }
+}

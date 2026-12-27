@@ -1,0 +1,17 @@
+[
+  {
+    "id": "starter",
+    "name": "شروع",
+    "price": 5
+  },
+  {
+    "id": "team",
+    "name": "تیمی",
+    "price": 12
+  },
+  {
+    "id": "company",
+    "name": "شرکتی",
+    "price": 49
+  }
+]

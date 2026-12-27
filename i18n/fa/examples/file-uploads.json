@@ -1,0 +1,10 @@
+{
+  "Send files": "ارسال فایل‌ها",
+  "Photo": "عکس",
+  "An image of up to 2 MB, stored as base64 text.": "تصویری تا ۲ مگابایت که به‌صورت متن base64 ذخیره می‌شود.",
+  "Please choose a photo.": "یک عکس انتخاب کنید.",
+  "Documents": "مدارک",
+  "PDF or text files. Only their name, type and size are stored.": "فایل‌های PDF یا متنی. فقط نام، نوع و حجم آن‌ها ذخیره می‌شود.",
+  "Attachment": "پیوست",
+  "Any file, stored as a File: the default, ready for FormData.": "هر فایلی، به‌صورت File: حالت پیش‌فرض و آمادهٔ FormData."
+}
