@@ -17,6 +17,35 @@ What is new in each stable release of **react-forminate** since 1.1.0, newest fi
 npm install react-forminate@latest
 ```
 
+## 1.4.0-beta.1 {#v1-4-0-beta-1}
+
+<ReleaseInfo version="1.4.0-beta.1" date="2026-12-27" />
+
+Forms with several steps. Your schemas need no changes.
+
+:::info[This is a beta]
+
+The latest stable version stays the one named above, and `npm install react-forminate` still installs that. To try the beta:
+
+```bash
+npm install react-forminate@beta
+```
+
+The names below can still change until 1.4.0. The full documentation comes with 1.4.0. [Tell us](https://github.com/panahi-projects/react-forminate/issues) what you miss.
+
+:::
+
+### Added {#v1-4-0-beta-1-added}
+
+- **Multi-step forms** with the new field type `multiStep`. Its `fields` are the steps, and each step is a `group` or a `container`.
+  - "Next" checks only the fields of the current step and moves the focus to the first one with an error. "Back" checks nothing and keeps what was entered.
+  - `onSubmit` is called only from the last step. If the last check finds an error in an earlier step, that step opens.
+  - A step whose `visibility` does not hold is skipped, and the number of steps follows.
+  - `nextText`, `backText` and `progressText` replace the texts, and the theme has the new parts `stepProgress` and `stepNav`.
+  - A form can have one `multiStep`. Its code is downloaded only by forms that use it.
+- **`validateForm(form, fieldIds)`** checks only the fields in the list. If your app has a provider that wraps `validateForm`, pass the second argument on. Without it, "Next" checks the whole form.
+- **`validateSchema`** checks `multiStep` too.
+
 ## 1.3.1 {#v1-3-1}
 
 <ReleaseInfo version="1.3.1" date="2026-12-26" />
