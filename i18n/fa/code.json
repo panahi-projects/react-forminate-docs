@@ -74,6 +74,42 @@
   "home.editor.cannotRender": {
     "message": "این اسکیما به‌صورت فرم قابل نمایش نیست. آخرین مقداری را که تغییر داده‌اید بررسی کنید."
   },
+  "examples.form": {
+    "message": "فرم زنده"
+  },
+  "examples.code": {
+    "message": "کد این فرم"
+  },
+  "examples.reset": {
+    "message": "بازنشانی"
+  },
+  "examples.copy": {
+    "message": "کپی کد"
+  },
+  "examples.copied": {
+    "message": "کپی شد"
+  },
+  "examples.submitted": {
+    "message": "مقدار دریافتی onSubmit:"
+  },
+  "examples.values": {
+    "message": "مقدارها هنگام تایپ:"
+  },
+  "examples.errors": {
+    "message": "خطاها:"
+  },
+  "examples.overview": {
+    "message": "نمای کلی"
+  },
+  "examples.all": {
+    "message": "همهٔ مثال‌ها"
+  },
+  "examples.pager": {
+    "message": "مثال قبلی و بعدی"
+  },
+  "examples.docs": {
+    "message": "در مستندات:"
+  },
   "theme.NavBar.navAriaLabel": {
     "message": "ناوبری اصلی",
     "description": "The ARIA label for the main navigation"

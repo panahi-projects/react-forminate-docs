@@ -1,0 +1,23 @@
+{
+  "Save profile": "ذخیرهٔ پروفایل",
+  "Full name": "نام و نام خانوادگی",
+  "Ada Lovelace": "سارا احمدی",
+  "Please enter your name.": "نام خود را وارد کنید.",
+  "Email": "ایمیل",
+  "This email is not valid.": "این ایمیل معتبر نیست.",
+  "ada@example.com": "sara@example.com",
+  "Please enter your email.": "ایمیل خود را وارد کنید.",
+  "Phone": "تلفن",
+  "+49 30 1234567": "+98 21 12345678",
+  "Digits and spaces only.": "فقط رقم و فاصله.",
+  "Birth date": "تاریخ تولد",
+  "Choose a date before 2011.": "تاریخی پیش از ۲۰۱۱ میلادی انتخاب کنید.",
+  "Website": "وب‌سایت",
+  "https://example.com": "https://example.com",
+  "Start with https://": "نشانی باید با https:// شروع شود.",
+  "Years of experience": "سال‌های سابقه",
+  "Between 0 and 60.": "بین ۰ تا ۶۰.",
+  "About you": "دربارهٔ شما",
+  "At most 200 characters.": "حداکثر ۲۰۰ نویسه.",
+  "This text is too long.": "این متن بیش از حد بلند است."
+}

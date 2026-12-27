@@ -1,0 +1,16 @@
+{
+  "Assign": "تعیین تیم",
+  "Loading the people…": "در حال دریافت افراد…",
+  "Nobody is in this team yet.": "هنوز کسی در این تیم نیست.",
+  "The people could not be loaded.": "دریافت افراد ناموفق بود.",
+  "Try again": "تلاش دوباره",
+  "Team": "تیم",
+  "Choose a team": "یک تیم انتخاب کنید",
+  "Design (has people)": "طراحی (عضو دارد)",
+  "Legal (is empty)": "حقوقی (خالی است)",
+  "Sales (the request fails)": "فروش (درخواست ناموفق می‌شود)",
+  "Team lead": "سرپرست تیم",
+  "demo-api/en/teams/{{team}}.json": "demo-api/fa/teams/{{team}}.json",
+  "Members": "اعضا",
+  "There are no members to pick.": "عضوی برای انتخاب نیست."
+}

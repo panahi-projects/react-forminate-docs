@@ -1,0 +1,21 @@
+{
+  "Book my place": "رزرو جا",
+  "Workshop": "کارگاه",
+  "Choose a workshop": "یک کارگاه انتخاب کنید",
+  "Please choose a workshop.": "یک کارگاه انتخاب کنید.",
+  "Forms in React": "فرم‌ها در React",
+  "Accessible forms": "فرم‌های دسترس‌پذیر",
+  "Design systems": "دیزاین سیستم",
+  "Skills": "مهارت‌ها",
+  "Search and pick": "جستجو و انتخاب کنید",
+  "Testing": "تست",
+  "T-shirt size": "سایز تی‌شرت",
+  "Please choose a size.": "یک سایز انتخاب کنید.",
+  "Days (two or more)": "روزها (دو روز یا بیشتر)",
+  "Monday": "دوشنبه",
+  "Tuesday": "سه‌شنبه",
+  "Wednesday": "چهارشنبه",
+  "Pick at least two days.": "دست‌کم دو روز انتخاب کنید.",
+  "I accept the terms": "قوانین را می‌پذیرم",
+  "Please accept the terms.": "لطفاً قوانین را بپذیرید."
+}

@@ -1,0 +1,17 @@
+{
+  "Create account": "ساخت حساب",
+  "Username": "نام کاربری",
+  "“admin” and “root” are taken.": "«admin» و «root» قبلاً گرفته شده‌اند.",
+  "Please choose a username.": "یک نام کاربری انتخاب کنید.",
+  "Use 3 to 16 characters.": "بین ۳ تا ۱۶ نویسه بنویسید.",
+  "Only a-z, 0-9 and _.": "فقط a-z، 0-9 و _ مجاز است.",
+  "This username is taken.": "این نام کاربری گرفته شده است.",
+  "Age": "سن",
+  "You have to be 18 or older.": "باید ۱۸ سال یا بیشتر داشته باشید.",
+  "Password": "رمز عبور",
+  "Please choose a password.": "یک رمز عبور انتخاب کنید.",
+  "10 or more characters, with A-Z, a-z and 0-9.": "دست‌کم ۱۰ نویسه، شامل A-Z، a-z و 0-9.",
+  "Repeat the password": "تکرار رمز عبور",
+  "Please repeat the password.": "رمز عبور را تکرار کنید.",
+  "The passwords are different.": "رمزهای عبور یکسان نیستند."
+}

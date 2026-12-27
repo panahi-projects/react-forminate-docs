@@ -1,0 +1,11 @@
+{
+  "Name": "نام",
+  "Please enter a name.": "یک نام وارد کنید.",
+  "City": "شهر",
+  "Please enter a city.": "یک شهر وارد کنید.",
+  "Please complete both forms.": "هر دو فرم را کامل کنید.",
+  "Ship to the billing address": "ارسال به همان نشانی صورت‌حساب",
+  "Place order": "ثبت سفارش",
+  "Billing": "صورت‌حساب",
+  "Shipping": "نشانی ارسال"
+}

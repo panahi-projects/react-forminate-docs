@@ -1,0 +1,17 @@
+[
+  {
+    "id": "starter",
+    "name": "Starter",
+    "price": 5
+  },
+  {
+    "id": "team",
+    "name": "Team",
+    "price": 12
+  },
+  {
+    "id": "company",
+    "name": "Company",
+    "price": 49
+  }
+]

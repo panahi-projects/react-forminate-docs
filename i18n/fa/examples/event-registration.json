@@ -1,0 +1,20 @@
+{
+  "Register": "ثبت‌نام",
+  "Full name": "نام و نام خانوادگی",
+  "Please enter your name.": "نام خود را وارد کنید.",
+  "Email": "ایمیل",
+  "This email is not valid.": "این ایمیل معتبر نیست.",
+  "Please enter your email.": "ایمیل خود را وارد کنید.",
+  "Ticket": "بلیت",
+  "Online": "آنلاین",
+  "On site": "حضوری",
+  "Lunch": "ناهار",
+  "Choose a meal": "یک غذا انتخاب کنید",
+  "Please choose a meal.": "یک غذا انتخاب کنید.",
+  "With meat": "با گوشت",
+  "Vegetarian": "گیاهی",
+  "Vegan": "وگان",
+  "Topics you like": "موضوع‌های دلخواه",
+  "Pick any": "هر تعداد که می‌خواهید",
+  "Anything we should know?": "نکته‌ای هست که باید بدانیم؟"
+}

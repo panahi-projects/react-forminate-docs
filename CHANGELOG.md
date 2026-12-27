@@ -6,6 +6,15 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ## [Unreleased]
 
+### Examples page
+
+- **New page, "Examples"** (`/examples`), in English and Persian, in the navbar: 15 live forms, each next to the code that runs it, with the values it stores and what `onSubmit` receives. They cover text and choice fields, files, layout, validation, conditions, options from an API and their loading, empty and failed states, outside control, several forms, custom fields, design tokens and a Tailwind CSS theme. Every example has its own address, such as `/examples/validation`.
+- `llms.txt` and the AI page link to it.
+
+### react-forminate 1.4.0-beta.1
+
+- **Changelog page:** an entry for the beta, in English and Persian. The site still documents and runs 1.3.1; the docs for multi-step forms come with 1.4.0.
+
 ### Changelog page, version and dates
 
 - **New page, "Changelog"** (`/changelog`), in English and Persian, in the navbar: what each stable release of react-forminate since 1.1.0 added, changed and fixed, and what to check before upgrading. `llms.txt` and the AI page link to it.

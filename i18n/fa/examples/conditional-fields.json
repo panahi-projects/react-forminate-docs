@@ -1,0 +1,20 @@
+{
+  "Send": "ارسال",
+  "What do you do?": "مشغول چه کاری هستید؟",
+  "I work": "کار می‌کنم",
+  "I study": "درس می‌خوانم",
+  "Company": "شرکت",
+  "Please enter your company.": "نام شرکت را وارد کنید.",
+  "School": "محل تحصیل",
+  "Years of experience": "سال‌های سابقه",
+  "I can mentor others": "می‌توانم دیگران را راهنمایی کنم",
+  "Welcome, expert!": "خوش آمدید، متخصص!",
+  "Welcome!": "خوش آمدید!",
+  "How may we reach you?": "چطور با شما تماس بگیریم؟",
+  "Choose one": "یکی را انتخاب کنید",
+  "By email": "با ایمیل",
+  "By phone": "با تلفن",
+  "Phone number": "شمارهٔ تلفن",
+  "Email address": "نشانی ایمیل",
+  "We need this to reach you.": "برای تماس با شما لازم است."
+}
