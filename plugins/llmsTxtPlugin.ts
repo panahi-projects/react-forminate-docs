@@ -94,7 +94,7 @@ export default function llmsTxtPlugin(context: LoadContext): Plugin {
       const index = [
         "# React-Forminate",
         "",
-        "> Schema-driven forms for React. Describe a form as one schema object and render it with `<DynamicForm />`: validation, conditional fields, multi-step forms, options from an API, grid layout and theming for any design system are built in.",
+        "> Schema-driven forms for React. Describe a form as one schema object and render it with `<DynamicForm />`: validation, conditional fields, multi-step forms with a stepper, options from an API, grid layout and theming for any design system are built in.",
         "",
         `Agents: read [llms-full.txt](${url("/llms-full.txt")}) first. It is the complete reference in one Markdown file, with rules of thumb, every field type and prop, examples and known limits.`,
         "",

@@ -67,6 +67,8 @@ import "react-forminate/styles.css";
 | `--rf-font`, `--rf-font-size` | تایپوگرافی |
 | `--rf-select-arrow` | فلش select (یک `url(...)`) |
 
+ظاهر [فیلد `stepper`](../advanced-features/stepper.mdx) (از نسخه **1.5.0**) در فایل دومی به نام `react-forminate/extras.css` است. از همین توکن‌ها پیروی می‌کند و [متغیرهای خودش](../advanced-features/stepper.mdx#css-variables) را هم دارد.
+
 ---
 
 ## 🧩 تمی با کلاس‌های خودتان {#-a-theme-with-your-own-classes}
@@ -199,13 +201,14 @@ const theme: FormTheme = {
 | GridView | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | فایل | `filePreview`, `fileRemove` |
 | فیلدهای دارای `dynamicOptions` (از نسخه 1.3.0) | `optionsStatus`, `optionsRetry` |
-| فرم‌های چندمرحله‌ای (از نسخه 1.4.0) | `stepProgress`, `stepNav` |
+| فرم‌های چندمرحله‌ای (از نسخه 1.4.0) | `stepProgress`, `stepNav` و از نسخه 1.5.0 `stepLocked` |
+| [نوار مراحل](../advanced-features/stepper.mdx#parts-and-states) (از نسخه 1.5.0) | `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` |
 
 - **`inputError`** تا زمانی که فیلد خطا دارد به `input` اضافه می‌شود.
 - **`errorPlaceholder`** تا وقتی خطایی وجود ندارد جای آن را پر می‌کند. ارتفاعی برابر با `error` به آن بدهید، وگرنه هنگام ظاهر شدن خطا فرم می‌پرد.
 - **`submit`** در صورت نبود، از کلاس‌های `button` استفاده می‌کند.
 - **`optionsStatus`** خطی زیر فیلد است که می‌گوید [گزینه‌ها در حال بارگذاری‌اند، وجود ندارند یا بارگذاری نشده‌اند](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states) و **`optionsRetry`** دکمهٔ "Try again" آن است. این دکمه همیشه یک `<button>` ساده است: نه از کلاس‌های `button` استفاده می‌کند و نه از کامپوننت `button` شما.
-- **`stepProgress`** خط بالای هر مرحله در یک [فرم چندمرحله‌ای](../advanced-features/multi-step-forms.mdx#styling) است و **`stepNav`** ردیف دکمه‌های آن. «Next» از کلاس‌های `submit` و «Back» از کلاس‌های `button` استفاده می‌کند.
+- **`stepProgress`** خط بالای هر مرحله در یک [فرم چندمرحله‌ای](../advanced-features/multi-step-forms.mdx#styling) است و **`stepNav`** ردیف دکمه‌های آن. «Next» از کلاس‌های `submit` و «Back» از کلاس‌های `button` استفاده می‌کند. **`stepLocked`** متنی در همان ردیف است، تا وقتی یک [مرحلهٔ قفل‌شده](../advanced-features/multi-step-forms.mdx#locked-steps) جلوی کاربر را گرفته باشد.
 
 ### گزینه‌های تم {#theme-options}
 
@@ -227,6 +230,8 @@ const theme: FormTheme = {
 @layer theme, base, react-forminate, components, utilities;
 @import "tailwindcss";
 @import "react-forminate/layered.css";
+/* Only if you use a stepper field (since 1.5.0) */
+@import "react-forminate/extras-layered.css";
 ```
 
 ```tsx
@@ -234,7 +239,7 @@ const theme: FormTheme = {
 const theme = { classNames: { input: "rounded-full px-5" } };
 ```
 
-از `layered.css` **به‌جای** `styles.css` استفاده کنید، نه همراه با آن.
+از `layered.css` **به‌جای** `styles.css` استفاده کنید، نه همراه با آن. برای `extras-layered.css` و `extras.css` هم همین‌طور است.
 
 ---
 

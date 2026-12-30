@@ -277,6 +277,14 @@ html[data-theme="dark"] :is(input, select, textarea):not(.page-home *),
   --ifm-color-primary: #85e81c;
   --ifm-pre-background: #1e1e1e;
   --ifm-code-background: transparent;
+  --form-stepper-color: #85e81c;
+  --form-stepper-on-color: #0a0f1d;
+  --form-stepper-error: #e5484d;
+}
+
+/* The docs pages put a space between list items, which moves the steps. */
+.rf-demo .form-stepper-item {
+  margin: 0;
 }
 
 /* The library draws the MultiSelect box as a light div, not an input. */

@@ -17,6 +17,40 @@ What is new in each stable release of **react-forminate** since 1.1.0, newest fi
 npm install react-forminate@latest
 ```
 
+## 1.5.0 {#v1-5-0}
+
+<ReleaseInfo version="1.5.0" date="2026-12-30" />
+
+A stepper for multi-step forms, and steps that stay locked until something has happened. Your schemas need no changes.
+
+### Added {#v1-5-0-added}
+
+- **The field type `stepper`** shows the steps of a `multiStep` field, with their state, and opens them on a click. See [Stepper](/docs/advanced-features/stepper) and the [live example](/examples/stepper).
+  - Four looks, `numbers`, `dots`, `bar` and `tabs`, horizontal or vertical. Put it above, below or beside the steps.
+  - `allow` says which steps a click opens. A jump forward checks the steps on the way, as "Next" does.
+  - Its styles are in a second file: import `react-forminate/extras.css`, or `react-forminate/extras-layered.css` with Tailwind CSS v4.
+- **`stepLocked`** on a step stops the user in front of it while a condition holds, and `lockedText` says why. The form can't be submitted either. See [Locked Steps](/docs/advanced-features/multi-step-forms#locked-steps).
+- **`initialStep`** names the step to start with, and to return to after a reset. See [The First Step](/docs/advanced-features/multi-step-forms#the-first-step).
+- **Styling parts:** `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` and `stepLocked`.
+- **`validateSchema`** checks steppers, locks and `initialStep`.
+
+### Changed {#v1-5-0-changed}
+
+- Forms with a `multiStep` field load about 0.7 KB more, with or without a stepper. Other forms load about as much as with 1.4.0.
+- The files in the package's `dist` folder have no hash in their names any more.
+
+### Fixed {#v1-5-0-fixed}
+
+- **A form that was submitted before its `multiStep` field had loaded** skipped the steps ([#81](https://github.com/panahi-projects/react-forminate/issues/81)). A submit during loading, also by a `button` field, now waits until the fields have loaded and then runs once, as "Next" in a form with steps.
+
+:::warning[Before you upgrade to 1.5.0]
+
+- A lock is no protection: if you use `stepLocked`, your server has to check it too.
+- Import only the documented entry points, such as `react-forminate/styles.css`. If your code names another file in `dist`, check that it still exists.
+- If your app has registered a field type named `stepper`, yours is still used.
+
+:::
+
 ## 1.4.0 {#v1-4-0}
 
 <ReleaseInfo version="1.4.0" date="2026-12-30" />
