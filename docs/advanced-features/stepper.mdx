@@ -1,0 +1,265 @@
+---
+title: "Stepper for Multi-Step React Forms"
+description: "Show the steps of a multi-step React form with the stepper field: numbers, dots, a bar or tabs, horizontal or vertical, with a click to jump to a step."
+sidebar_label: "Stepper"
+sidebar_position: 4.6
+---
+import { Code25, Code26, Code27 } from "@site/src/components/Codes"
+
+# Stepper
+
+The `stepper` field shows all steps of a [multi-step form](./multi-step-forms.mdx): which one is open, which ones are done, have an error or are [locked](./multi-step-forms.mdx#locked-steps). A click on a step opens it.
+
+:::info
+The stepper needs **react-forminate 1.5.0** or later, a `multiStep` field in the same form, and [its own stylesheet](#import-the-styles).
+:::
+
+<Code25
+    description="A stepper above a multi-step order form in React-Forminate: it shows the state of each step and opens earlier steps on a click."
+    features={[
+      "stepper field",
+      "State of each step",
+      "Click to go back",
+      "Finds the multiStep field by itself"
+    ]}
+    keywords={[
+      "react stepper",
+      "form stepper",
+      "multi-step form progress",
+      "wizard steps",
+      "react-forminate"
+    ]}
+/>
+
+## Import the Styles
+
+The look of the stepper is in a second file, so that forms without one don't load it. Import it once, next to the default styles:
+
+```tsx
+import "react-forminate/styles.css";
+import "react-forminate/extras.css";
+```
+
+:::warning
+**Without `extras.css` the stepper is a plain list.** It works, but the current, finished, failed and locked steps all look the same: only screen readers are told the difference. Import the file, or [style the states yourself](#styling).
+:::
+
+For Tailwind CSS v4 use `extras-layered.css`, see [Tailwind CSS](#tailwind-css).
+
+## Connect It to the Steps
+
+Put a `stepper` in the same form as your `multiStep` field. It finds the steps by itself and takes their names from the `label` of each step:
+
+```tsx
+fields: [
+  { fieldId: "nav", type: "stepper" },
+  {
+    fieldId: "wizard",
+    type: "multiStep",
+    progressText: "", // Optional: hides "Step 1 of 3"
+    fields: steps
+  }
+]
+```
+
+| Property      | Type       | Description | Default |
+|---------------|------------|-------------|---------|
+| `type`        | `"stepper"` | | **required** |
+| `fieldId`     | `string`   | Unique identifier of the field | **required** |
+| `variant`     | `"numbers"` \| `"dots"` \| `"bar"` \| `"tabs"` | [The look](#variants) | `"numbers"` |
+| `orientation` | `"horizontal"` \| `"vertical"` | The direction. A `bar` is always horizontal | `"horizontal"` |
+| `allow`       | `"none"` \| `"visited"` \| `"any"` | [Which steps a click opens](#which-steps-a-click-opens) | `"visited"` |
+| `for`         | `string`   | `fieldId` of the `multiStep` field | The only one there is |
+| `disabled`    | `boolean`, condition or function | No step can be opened from the stepper while it holds | `false` |
+| `ariaLabel`   | `string`   | [Name for screen readers](#texts) | The `label`, else `"Steps"` |
+| `doneText`, `errorText`, `lockedText` | `string` | [What screen readers add to a step](#texts) | `"completed"`, `"has errors"`, `"locked"` |
+
+- The stepper has no value and never appears in `values`.
+- [Hidden steps](./multi-step-forms.mdx#conditional-steps) are left out. If a step appears or disappears, the stepper follows.
+- Without a `multiStep` field in the form, or with a wrong `for`, nothing is shown.
+
+## Variants
+
+The four looks, on the same steps. A form can have more than one stepper:
+
+<Code26
+    description="The four stepper variants of React-Forminate in one form: numbers, dots, bar and tabs."
+    features={[
+      "numbers, dots, bar and tabs",
+      "Several steppers in one form",
+      "allow: any opens later steps"
+    ]}
+    keywords={[
+      "react stepper variants",
+      "progress bar steps",
+      "step tabs",
+      "react-forminate"
+    ]}
+/>
+
+| `variant` | Good for |
+|-----------|----------|
+| `numbers` | Most forms: a numbered circle per step |
+| `dots`    | Little space, or steps whose order says enough |
+| `bar`     | Progress at a glance, always horizontal |
+| `tabs`    | Many steps or long labels, and steps that users open in any order |
+
+**In a narrow place**, such as a phone, a horizontal stepper shows only the label of the current step. `tabs` show all labels and scroll sideways instead. This depends on the width of the stepper, not of the screen. For many steps or long labels, take `tabs` or a vertical stepper.
+
+## Position and Direction
+
+The stepper is a field like any other, so its place in `fields` is its place on the page: put it before the `multiStep` field or after it.
+
+For a vertical stepper **beside** the steps, wrap both in a `container` whose items share a row. If there isn't enough room, as on a phone, the stepper moves above the steps:
+
+<Code27
+    description="A vertical stepper beside the steps of a job application form in React-Forminate. On a narrow screen it moves above them."
+    features={[
+      "orientation: vertical",
+      "Beside the steps",
+      "Stacks on a phone"
+    ]}
+    keywords={[
+      "vertical stepper react",
+      "sidebar steps form",
+      "responsive stepper",
+      "react-forminate"
+    ]}
+/>
+
+```tsx
+{
+  fieldId: "row",
+  type: "container",
+  as: "div",
+  styles: { display: "flex", flexWrap: "wrap", gap: "1rem 2rem" },
+  itemsParentAttributes: {
+    nav: { style: { flex: "1 1 10rem" } },    // The keys are the fieldIds
+    wizard: { style: { flex: "3 1 16rem" } }
+  },
+  fields: [
+    { fieldId: "nav", type: "stepper", orientation: "vertical" },
+    { fieldId: "wizard", type: "multiStep", fields: steps }
+  ]
+}
+```
+
+In a right-to-left page the stepper turns around by itself.
+
+## Which Steps a Click Opens
+
+| `allow`     | A click opens |
+|-------------|---------------|
+| `"none"`    | Nothing: the stepper only shows the progress |
+| `"visited"` | Earlier steps, and later ones that the user has already seen |
+| `"any"`     | Every step, up to one that is [locked](./multi-step-forms.mdx#locked-steps) |
+
+- **Going back** opens the step at once and checks nothing, like "Back".
+- **Going forward** checks the current step and all steps on the way, like "Next". If one of them has an error, that step opens instead, with the focus on the field.
+- A locked step can't be opened. The steps behind it can't either, until the user has seen one of them.
+
+## Texts
+
+The names of the steps are their `label`s. The other texts are for screen readers only and are in English by default, so translate them too:
+
+```tsx
+{
+  fieldId: "nav",
+  type: "stepper",
+  ariaLabel: "Schritte der Anmeldung",
+  doneText: "erledigt",
+  errorText: "enthält Fehler",
+  lockedText: "gesperrt"
+}
+```
+
+The `lockedText` of the stepper is one word about a step. The `lockedText` of the `multiStep` field is another text: the [sentence next to "Next"](./multi-step-forms.mdx#locked-steps) that everybody sees.
+
+## Styling
+
+### CSS Variables
+
+With `extras.css`, set these variables on `:root` or on any element around the form:
+
+| Variable | Used for | Default |
+|----------|----------|---------|
+| `--form-stepper-color` | The current and the finished steps | `--rf-primary` |
+| `--form-stepper-on-color` | The check mark on that color | `--rf-on-primary` |
+| `--form-stepper-error` | Steps with an error. The "!" on it is white | `--rf-error` |
+| `--form-stepper-line` | Lines, and the steps to come | 40% of the text color |
+| `--form-stepper-size` | Size of the circles | `2rem`, for `dots` `1.25rem` |
+
+If you use [design tokens](../customization/custom-themes-styling.mdx#-design-tokens), the stepper already has your colors.
+
+### Parts and States
+
+| Part | Element |
+|------|---------|
+| `stepper` | The `nav` around everything |
+| `stepperList` | The list |
+| `stepperItem` | One step |
+| `stepperButton` | Its button, or a `span` with `allow: "none"` |
+| `stepperMarker` | The number |
+| `stepperLabel` | The label |
+
+The buttons are always plain `<button>`s: a `button` component in your theme doesn't replace them.
+
+Each item carries its state in attributes, so your CSS can tell the steps apart:
+
+| Attribute | Value |
+|-----------|-------|
+| `data-state` | `upcoming`, `visited`, `done` (passed a check) or `error` |
+| `data-current` | Only on the current step |
+| `data-locked` | Only on locked steps |
+
+### Tailwind CSS
+
+To adjust the default look with Tailwind CSS v4, load both stylesheets in a layer:
+
+```css title="app.css"
+@layer theme, base, react-forminate, components, utilities;
+@import "tailwindcss";
+@import "react-forminate/layered.css";
+@import "react-forminate/extras-layered.css";
+```
+
+With an [`unstyled` theme](../customization/custom-themes-styling.mdx#-a-theme-with-your-own-classes) the default classes are left out, so `extras.css` has no effect and the whole look is yours. Style the states through the attributes:
+
+```tsx
+const theme: FormTheme = {
+  unstyled: true,
+  classNames: {
+    stepperList: "mb-6 flex gap-6 overflow-x-auto",
+    stepperItem:
+      "group data-[current]:font-semibold data-[state=done]:text-green-700 data-[state=error]:text-red-700 data-[locked]:opacity-60",
+    stepperButton: "flex items-center gap-2",
+    stepperMarker:
+      "grid size-7 place-items-center rounded-full border group-data-[current]:border-2",
+    stepperLabel: "whitespace-nowrap group-data-[state=error]:underline"
+  }
+};
+```
+
+:::tip
+Don't tell the states apart by color alone. The default look also uses a check mark, an exclamation mark and a padlock.
+:::
+
+## Accessibility
+
+- The stepper is a `nav` with a name and an ordered list. The current step has `aria-current="step"`.
+- "completed", "has errors" and "locked" are part of the name of a step, for example "Address, has errors".
+- Steps that can't be opened stay in the tab order with `aria-disabled`, so that a screen reader user can still find out about them.
+- After a click, the focus moves to the [progress line, or to the step](./multi-step-forms.mdx#accessibility) if you hide that line.
+- `tabs` is only a look. The steps are buttons in a list, not ARIA tabs, so users move between them with Tab.
+
+## Schemas From a Server
+
+A stepper is plain data, so it can come from an API or a CMS. [`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) finds a stepper without a `multiStep` field, a wrong `for`, and unknown values of `variant`, `orientation` and `allow`. In the form, an unknown value counts as the default.
+
+## Limits
+
+- **It only works with `multiStep`**, not with steps that you build yourself.
+- **Your code can't open a step.** It can only choose [the first one](./multi-step-forms.mdx#the-first-step).
+- **Your own type:** if your app has registered a field type named `stepper`, yours is used.
+
+See the stepper in all its looks, with a locked step, in the [stepper example](/examples/stepper).

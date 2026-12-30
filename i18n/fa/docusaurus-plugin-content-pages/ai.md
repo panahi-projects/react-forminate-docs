@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate برای عامل‌های هوش مصنوعی
 
-همه آنچه برای ساخت فرم با **react-forminate 1.4.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+همه آنچه برای ساخت فرم با **react-forminate 1.5.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
 
 این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
 
@@ -19,7 +19,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.4.0).
+You are building forms with the npm package "react-forminate" (React, version 1.5.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -29,7 +29,8 @@ Rules:
 - Use only the field types, props and validation rules in the reference. Do not invent props.
 - onSubmit is called even when the form is invalid: always check isValid first.
 - Import "react-forminate/styles.css" once, unless the project styles the forms
-  with its own theme (FormThemeProvider with unstyled: true).
+  with its own theme (FormThemeProvider with unstyled: true). With a "stepper"
+  field, import "react-forminate/extras.css" too.
 - In Next.js, a schema that contains functions must live in a "use client" component.
 - If you write a schema as JSON, check it with validateSchema(schema) and fix every issue.
 - Follow the "Rules of thumb" and "Known limits" sections of the reference.
@@ -61,13 +62,14 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 9. **`group` به `label` نیاز دارد** (یک `fieldset` با `legend` رندر می‌کند).
 10. **ویژگی‌های محاسباتی همگام (synchronous) هستند.** کارهای async باید در `dynamicOptions`، در یک قانون اعتبارسنجی `custom` (می‌تواند Promise برگرداند) یا در کد خودتان باشند.
 11. **تم، `mergeClassNames` و کامپوننت‌هایی را که به تم می‌دهید بیرون از کامپوننت React خود تعریف کنید** تا در هر رندر دوباره ساخته نشوند.
-12. **استایل‌ها:** `react-forminate/styles.css` را یک بار import کنید (یا برای Tailwind، `react-forminate/layered.css` را). با تمی که `unstyled: true` دارد، هیچ‌چیز import نکنید.
+12. **استایل‌ها:** `react-forminate/styles.css` را یک بار import کنید (یا برای Tailwind، `react-forminate/layered.css` را). با فیلد `stepper`، ‏`react-forminate/extras.css` (یا `react-forminate/extras-layered.css`) را هم import کنید: بدون آن کسی نمی‌بیند کدام مرحله فعلی، انجام‌شده یا قفل است. با تمی که `unstyled: true` دارد، هیچ‌چیز import نکنید.
 13. **Next.js:** تابع‌ها نمی‌توانند از server component به client component منتقل شوند. اسکیمای دارای تابع را در فایلی با `"use client"` قرار دهید. اسکیمای بدون تابع JSON ساده است و می‌تواند از سرور بیاید.
 14. **اولین قانون اعتبارسنجی ناموفق برنده است.** قانون‌ها را از عمومی به خاص مرتب کنید.
 15. **فیلدهای خالی که `required` نیستند همه قانون‌های دیگر را رد می‌کنند.**
 16. **اسکیمایی را که کد خودتان ننوشته است** (از API، کاربر یا مدل زبانی) با `validateSchema` بررسی کنید و `allowedOrigins` را تنظیم کنید. بخش «اسکیما از منابع نامطمئن» را ببینید.
 17. **داده را در `onSubmit` بفرستید**، نه در `onClick` یک دکمهٔ ارسال: فقط `onSubmit` منتظر گزینه‌های وابسته می‌ماند.
-18. **برای فرم چندمرحله‌ای از یک فیلد `multiStep` استفاده کنید** (از نسخه 1.4.0). مرحله‌ها را با `visibility` یا چند فرم جدا نسازید.
+18. **برای فرم چندمرحله‌ای از یک فیلد `multiStep` استفاده کنید** (از نسخه 1.4.0). مرحله‌ها را با `visibility` یا چند فرم جدا نسازید. برای نمایش مرحله‌ها یک فیلد `stepper` اضافه کنید (از نسخه 1.5.0) و خودتان آن را نسازید.
+19. **`visibility` از مرحله رد می‌شود، `stepLocked` کاربر را پشت آن نگه می‌دارد و `disabled` هیچ‌کدام** (از نسخه 1.5.0). قفل، محافظت نیست: سرور هم باید آن را بررسی کند.
 
 ## نصب {#install}
 
@@ -228,6 +230,7 @@ options: {
 | `group` | `fieldset` با `legend` پیرامون `fields` | خودش مقداری ندارد |
 | `container` | جعبه چیدمان پیرامون `fields` | خودش مقداری ندارد |
 | `multiStep` | نمایش `fields` یکی‌یکی و به‌صورت مرحله، با «Next» و «Back» (از نسخه 1.4.0) | خودش مقداری ندارد |
+| `stepper` | مرحله‌های فیلد `multiStep` با وضعیتشان، قابل کلیک (از نسخه 1.5.0) | بدون مقدار |
 | `gridview` | شبکه‌ای از کارت‌ها از یک API، با صفحه‌بندی | مقدار مورد انتخاب‌شده |
 | `button` | `button` | بدون مقدار |
 | `content` | متن یا محتوای React | بدون مقدار |
@@ -386,6 +389,8 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `nextText`, `backText` | `"Next"`, `"Back"` | متن دکمه‌ها. مرحلهٔ آخر به‌جای «Next» دکمهٔ ارسال خود فرم (`options.submit`) را نشان می‌دهد |
 | `progressText` | `"Step {{current}} of {{total}}"` | خط بالای مرحله. می‌تواند `{{current}}`، `{{total}}` و `{{label}}` (برچسب مرحله) را در خود داشته باشد. `""` آن را پنهان می‌کند. عددها همیشه با رقم‌های لاتین‌اند |
 | `onStepChange` | ندارد | `({ stepId, current, total }) => void`: هنگام نمایش اولین مرحله و هر بار که یکی از این‌ها تغییر کند فراخوانی می‌شود. نمی‌تواند مرحله را عوض کند |
+| `initialStep` | مرحلهٔ اول | مقدار `fieldId` مرحله‌ای که فرم با آن شروع می‌شود و پس از بازنشانی به آن برمی‌گردد (از نسخه 1.5.0) |
+| `lockedText` | `"You can't continue yet: a step is locked."` | متن کنار «Next» تا وقتی مرحله‌ای قفل‌شده جلوی کاربر را گرفته است (از نسخه 1.5.0) |
 
 ```ts
 {
@@ -420,7 +425,31 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 - `options.submit.disabled` فقط جلوی مرحلهٔ آخر را می‌گیرد. `resetForm` به مرحلهٔ اول برمی‌گردد.
 - فیلدهای بیرون از `multiStep` در همهٔ مرحله‌ها دیده می‌شوند و فقط هنگام ارسال بررسی می‌شوند.
 - در یک مرحله دکمه‌ای با `buttonType: "submit"` نگذارید: همان کار «Next» را می‌کند.
-- پریدن به یک مرحله ممکن نیست، نه برای کاربر و نه از کد.
+- کاربر با فیلد `stepper` (پایین‌تر) به یک مرحله می‌پرد. کد نمی‌تواند مرحله‌ای را باز کند و فقط می‌تواند `initialStep` را تعیین کند.
+
+**مرحله‌های قفل‌شده** (از نسخه 1.5.0). `stepLocked` روی یک مرحله `true`، `false`، یک شرط یا یک تابع می‌گیرد. تا وقتی برقرار است، نه «Next» و نه `stepper` به آن مرحله یا بعد از آن نمی‌رسند و فرم ارسال نمی‌شود:
+
+```ts
+{
+  fieldId: "wizard", type: "multiStep",
+  lockedText: "Payment opens after the approval.",
+  fields: [
+    // ...
+    {
+      fieldId: "payment", type: "group", label: "Payment",
+      stepLocked: { not: { dependsOn: "approved", condition: "equals", value: "yes" } },
+      fields: [/* ... */]
+    }
+  ]
+}
+```
+
+- اگر مرحلهٔ فعلی قفل شود، کاربر هنوز می‌تواند آن را ویرایش کند و «Back» را بزند، ولی نمی‌تواند ادامه دهد یا فرم را ارسال کند. دکمهٔ `buttonType: "submit"` هم متوقف می‌شود و `onClick` آن فراخوانی نمی‌شود.
+- وقتی کاربر مرحله‌ای بعدتر را دیده باشد، قفل جلوی چیزی را نمی‌گیرد: «Next» و «Back» از روی مرحلهٔ قفل‌شده رد می‌شوند.
+- **قفل، محافظت نیست.** سرور باید آن را بررسی کند.
+- همیشه `not` را با `equals` بنویسید، نه `not_equals`: این شرط برای فیلد بدون مقدار نادرست است، پس مرحله از ابتدا باز می‌ماند.
+- مرحله‌ای را چون تمام شده است قفل نکنید: اگر مرحلهٔ آخر باشد، فرم ارسال نمی‌شود. قفل را به فیلدی در همان مرحله وابسته نکنید: پس از «Back» مقدار را نمی‌توان درست کرد.
+- آنچه نتوان ارزیابی کرد (شرط معیوب، تابعی که خطا می‌دهد) قفل به حساب می‌آید.
 
 **نمایش پیشرفت بیرون از فرم.** تابع نمی‌تواند بخشی از JSON باشد، پس `onStepChange` را در کد خود اضافه کنید:
 
@@ -439,6 +468,47 @@ return (
 );
 ```
 
+### stepper {#stepper}
+
+از نسخه 1.5.0. مرحله‌های فیلد `multiStep` همان فرم را با وضعیتشان نشان می‌دهد و با کلیک باز می‌کند. `react-forminate/extras.css` را یک بار import کنید: بدون آن فقط یک فهرست ساده است که حالت مرحله‌ها را فقط به صفحه‌خوان‌ها می‌گوید.
+
+| Prop | پیش‌فرض | توضیحات |
+|------|---------|-------------|
+| `variant` | `"numbers"` | `"numbers"`، `"dots"`، `"bar"` یا `"tabs"` |
+| `orientation` | `"horizontal"` | `"horizontal"` یا `"vertical"`. ‏`bar` همیشه افقی است |
+| `allow` | `"visited"` | کلیک چه چیزی را باز می‌کند: `"none"`، `"visited"` (مرحله‌های قبلی و آن‌هایی که دیده شده‌اند) یا `"any"` (همهٔ مرحله‌ها تا مرحلهٔ قفل‌شده) |
+| `for` | تنها `multiStep` فرم | مقدار `fieldId` فیلد `multiStep` |
+| `ariaLabel` | مقدار `label`، وگرنه `"Steps"` | نام برای صفحه‌خوان‌ها |
+| `doneText`, `errorText`, `lockedText` | `"completed"`, `"has errors"`, `"locked"` | آنچه صفحه‌خوان به نام مرحله اضافه می‌کند. با `lockedText` فیلد `multiStep` یکی نیست |
+
+```ts
+// Above the steps. Set progressText: "" on the multiStep to hide "Step 1 of 3"
+fields: [
+  { fieldId: "nav", type: "stepper" },
+  { fieldId: "wizard", type: "multiStep", progressText: "", fields: steps }
+]
+
+// Vertical, beside the steps; it moves above them where there is no room
+fields: [{
+  fieldId: "row", type: "container", as: "div",
+  styles: { display: "flex", flexWrap: "wrap", gap: "1rem 2rem" },
+  itemsParentAttributes: {
+    nav: { style: { flex: "1 1 10rem" } },
+    wizard: { style: { flex: "3 1 16rem" } }
+  },
+  fields: [
+    { fieldId: "nav", type: "stepper", orientation: "vertical" },
+    { fieldId: "wizard", type: "multiStep", fields: steps }
+  ]
+}]
+```
+
+- نام مرحله‌ها همان `label` آن‌هاست. به هر مرحله یکی بدهید.
+- رفتن به عقب چیزی را بررسی نمی‌کند. رفتن به جلو مرحلهٔ فعلی و مرحله‌های میان راه را بررسی می‌کند و اولین مرحلهٔ دارای خطا را باز می‌کند.
+- در جای باریک فقط مرحلهٔ فعلی برچسبش را نشان می‌دهد؛ `tabs` افقی اسکرول می‌شود. برای مرحله‌های زیاد یا برچسب‌های بلند از `tabs` یا نوار عمودی استفاده کنید.
+- متغیرهای CSS: `--form-stepper-color`، `--form-stepper-on-color`، `--form-stepper-error`، `--form-stepper-line`، `--form-stepper-size`. پیش‌فرض رنگ‌ها توکن‌های `--rf-*` است.
+- هر `stepperItem` ویژگی‌های `data-state` (`upcoming`، `visited`، `done` یا `error`)، `data-current` و `data-locked` را دارد، مثلاً `data-[state=done]:text-green-600` در Tailwind.
+
 ### button {#button}
 
 | Prop | پیش‌فرض | توضیحات |
@@ -452,7 +522,7 @@ return (
 | `icon`, `iconPosition` | `"left"` | یک آیکون، در `"left"` یا `"right"` متن |
 | `iconSize`, `iconColor`, `iconBackgroundColor` | ندارد | اندازه آیکون به px و رنگ‌های آن |
 
-دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. تا وقتی `options.submit.disabled` برقرار است، این دکمه غیرفعال است (از نسخه 1.3.1). بازنشانی، یا «Back» در فرم `multiStep`، هنگام اجرای یک قانون ناهمگام کند ارسال آن را لغو می‌کند: نه `onClick` فراخوانی می‌شود و نه `onSubmit` (از نسخه 1.4.0). دکمه `"reset"` فرم را بازنشانی می‌کند.
+دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. تا وقتی `options.submit.disabled` برقرار است، این دکمه غیرفعال است (از نسخه 1.3.1). بازنشانی، یا «Back» در فرم `multiStep`، هنگام اجرای یک قانون ناهمگام کند ارسال آن را لغو می‌کند: نه `onClick` فراخوانی می‌شود و نه `onSubmit` (از نسخه 1.4.0). تا وقتی مرحله‌ای قفل‌شده جلوی کاربر را گرفته باشد هم همین‌طور است (از نسخه 1.5.0). دکمه `"reset"` فرم را بازنشانی می‌کند.
 
 ### content {#content}
 
@@ -494,7 +564,7 @@ return (
 
 ## ویژگی‌های محاسباتی {#computed-props}
 
-این ویژگی‌ها می‌توانند **از مقادیر فرم محاسبه شوند**: `label`، `required`، `disabled`، `visibility`، `className`، `options`، `placeholder`، `validation`، `requiredMessage`، `content`، و از نسخه 1.3.0 `description` و `labelClassName`.
+این ویژگی‌ها می‌توانند **از مقادیر فرم محاسبه شوند**: `label`، `required`، `disabled`، `visibility`، `className`، `options`، `placeholder`، `validation`، `requiredMessage`، `content`، از نسخه 1.3.0 `description` و `labelClassName`، و از نسخه 1.5.0 `stepLocked` روی یک مرحله.
 
 سه روش برای نوشتن آن‌ها:
 
@@ -509,7 +579,7 @@ required: ({ values }) => values.contact === "phone"
 required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
 ```
 
-تابع `{ fieldId, values, fieldSchema, formSchema }` را دریافت می‌کند و باید مقدار را **به‌صورت همگام** برگرداند. تابعی که promise برگرداند یا خطا بدهد (throw؛ از نسخه 1.3.1، پیش از آن فرم را از کار می‌انداخت) با یک هشدار در کنسول نادیده گرفته می‌شود: اگر `defaultValue` داده باشید از آن استفاده می‌شود، وگرنه ویژگی تنظیم‌نشده حساب می‌شود. در این حالت `required` فعال می‌ماند، `options` فهرست خالی است، فیلدی که `visibility` آن خطا بدهد نمایش داده می‌شود و اگر `options.submit.disabled` خطا بدهد فرم قابل ارسال نیست. تابعی که خطا داده است با تغییر هر مقداری دوباره اجرا می‌شود.
+تابع `{ fieldId, values, fieldSchema, formSchema }` را دریافت می‌کند و باید مقدار را **به‌صورت همگام** برگرداند. تابعی که promise برگرداند یا خطا بدهد (throw؛ از نسخه 1.3.1، پیش از آن فرم را از کار می‌انداخت) با یک هشدار در کنسول نادیده گرفته می‌شود: اگر `defaultValue` داده باشید از آن استفاده می‌شود، وگرنه ویژگی تنظیم‌نشده حساب می‌شود. در این حالت `required` فعال می‌ماند، `options` فهرست خالی است، فیلدی که `visibility` آن خطا بدهد نمایش داده می‌شود و اگر `options.submit.disabled` یا `stepLocked` خطا بدهد فرم قابل ارسال نیست. تابعی که خطا داده است با تغییر هر مقداری دوباره اجرا می‌شود.
 
 ```ts
 {
@@ -526,7 +596,7 @@ required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact
 
 ## فیلدهای شرطی {#conditional-fields}
 
-`visibility` یک فیلد را نشان می‌دهد یا پنهان می‌کند. از نسخه 1.3.0، `disabled`، `required` و `options.submit.disabled` هم همین شرط‌ها را می‌گیرند. برای قانون‌های ساده از شرط و برای بقیه موارد از تابع استفاده کنید:
+`visibility` یک فیلد را نشان می‌دهد یا پنهان می‌کند. از نسخه 1.3.0، `disabled`، `required` و `options.submit.disabled` هم همین شرط‌ها را می‌گیرند، و از نسخه 1.5.0 `stepLocked` روی یک مرحله. برای قانون‌های ساده از شرط و برای بقیه موارد از تابع استفاده کنید:
 
 ```ts
 // Object: shown when "hasCar" equals "yes"
@@ -986,7 +1056,8 @@ export const App = () => (
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | file | `filePreview`, `fileRemove` |
 | فیلدهای دارای `dynamicOptions` | `optionsStatus`, `optionsRetry` (یک `button` ساده، بدون کلاس‌های `button`) |
-| multiStep (از نسخه 1.4.0) | `stepProgress` (خط بالا)، `stepNav` (ردیف دکمه‌ها). «Next» از `submit` و «Back» از `button` استفاده می‌کند |
+| multiStep (از نسخه 1.4.0) | `stepProgress` (خط بالا)، `stepNav` (ردیف دکمه‌ها). «Next» از `submit` و «Back» از `button` استفاده می‌کند. از نسخه 1.5.0 `stepLocked` (متن `lockedText`) |
+| stepper (از نسخه 1.5.0) | `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` |
 
 اسکلتون‌هایی که هنگام بارگذاری جای فیلدها را می‌گیرند کلاس `.rf-skeleton` دارند (پیش از 1.3.0: `.react-loading-skeleton`).
 
@@ -996,6 +1067,7 @@ export const App = () => (
 @layer theme, base, react-forminate, components, utilities;
 @import "tailwindcss";
 @import "react-forminate/layered.css";   /* instead of styles.css, not together */
+@import "react-forminate/extras-layered.css";   /* only with a stepper field */
 ```
 
 ```ts
@@ -1346,7 +1418,7 @@ if (!errors.length)
   return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
 ```
 
-- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، شرط‌های معیوب، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز، endpointهایی که به بیرون از سایت شما می‌روند، و `multiStep` بدون مرحله، با مرحله‌ای که `group` یا `container` نیست، یا `multiStep` دوم در فرم را پیدا می‌کند.
+- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، شرط‌های معیوب، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز، endpointهایی که به بیرون از سایت شما می‌روند، و `multiStep` بدون مرحله، با مرحله‌ای که `group` یا `container` نیست، یا `multiStep` دوم در فرم را پیدا می‌کند. از نسخه 1.5.0 `initialStep` ناشناخته، قفل‌هایی که معیوب‌اند، به‌اشتباه از ابتدا بازند یا به مرحلهٔ خودشان وابسته‌اند، و `stepper` بدون مرحله یا با مقدار ناشناخته را هم پیدا می‌کند.
 - `customTypes` نام نوع فیلدها و قانون‌های اعتبارسنجی خودتان است که در محل بررسی ثبت نشده‌اند.
 - در Node و بدون DOM اجرا می‌شود (باید `react` نصب باشد) و تا وقتی آن را import نکنید، چیزی به باندل اضافه نمی‌کند.
 - فهرست خالی یعنی مشکلی پیدا نشده است، نه اینکه اسکیما امن است.
@@ -1393,9 +1465,9 @@ const Toolbar = () => {
 - `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند: مقدار فیلد همان `File` انتخاب‌شده است (پیش از 1.2.1 یک URL ساختگی بود). در عوض آپلود را در `onSubmit` خودتان انجام دهید.
 - `select` مقدار خود را به‌صورت متن ذخیره می‌کند، حتی برای گزینه‌هایی با مقدار عددی.
 - `select` و `multiSelect` به `disabled` روی یک گزینه توجه نمی‌کنند.
-- یک `multiStep` در هر فرم، بدون مرحله درون مرحله و بدون پریدن به یک مرحله.
+- یک `multiStep` در هر فرم، بدون مرحله درون مرحله؛ و کد نمی‌تواند مرحله‌ای را باز کند.
 - اگر `customProvider` شما `validateForm` را در بر می‌گیرد، باید آرگومان دوم آن را هم بدهد. وگرنه «Next» در فرم `multiStep` کل فرم را بررسی می‌کند.
-- متن‌های داخلی ("Submit"، "Next"، "Back"، "Step 1 of 3"، "Select an option"، "Clear all"، متن‌های `dynamicOptions`، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder`، `submit.text`، `submit.loadingText`، `options.dynamicOptionsStatus` و در `multiStep` متن‌های `nextText`، `backText` و `progressText` را تنظیم کنید.
+- متن‌های داخلی ("Submit"، "Next"، "Back"، "Step 1 of 3"، "Select an option"، "Clear all"، متن‌های `dynamicOptions`، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder`، `submit.text`، `submit.loadingText`، `options.dynamicOptionsStatus` و در `multiStep` متن‌های `nextText`، `backText`، `progressText` و `lockedText` و در `stepper` متن‌های `ariaLabel`، `doneText`، `errorText` و `lockedText` را تنظیم کنید.
 - ویژگی‌های محاسباتی نمی‌توانند async باشند.
 
 ## پیوندها {#links}
@@ -1403,10 +1475,11 @@ const Toolbar = () => {
 - مستندات: https://react-forminate.netlify.app/docs/intro
 - راهنمای استایل‌دهی: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
 - فرم‌های چندمرحله‌ای: https://react-forminate.netlify.app/docs/advanced-features/multi-step-forms
+- نوار مراحل: https://react-forminate.netlify.app/docs/advanced-features/stepper
 - npm: https://www.npmjs.com/package/react-forminate
 - کد منبع و issueها: https://github.com/panahi-projects/react-forminate
 - مثال‌های زنده، هر کدام با کدش: https://react-forminate.netlify.app/fa/examples
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - تغییرات نسخه‌ها و نکته‌های پیش از ارتقا: https://react-forminate.netlify.app/fa/changelog (کامل، به انگلیسی: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-این صفحه react-forminate 1.4.0 را توصیف می‌کند.
+این صفحه react-forminate 1.5.0 را توصیف می‌کند.

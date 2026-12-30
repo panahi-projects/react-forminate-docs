@@ -241,6 +241,12 @@ html[data-theme="dark"] .form {
   background: var(--rf-selected);
 }
 
+.form :global(.example-toolbar) button:disabled {
+  border-color: var(--control-line);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .form :global(.example-toolbar) :is(p, pre) {
   flex-basis: 100%;
   margin: 0;

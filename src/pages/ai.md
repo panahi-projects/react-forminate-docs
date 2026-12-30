@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate for AI agents
 
-Everything you need to build forms with **react-forminate 1.4.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
+Everything you need to build forms with **react-forminate 1.5.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
 
 It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and for people. The same text is available as plain Markdown at [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt), and an index of all pages at [llms.txt](https://react-forminate.netlify.app/llms.txt).
 
@@ -19,7 +19,7 @@ It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and f
 Paste this into your agent before you ask it to build a form:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.4.0).
+You are building forms with the npm package "react-forminate" (React, version 1.5.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -29,7 +29,8 @@ Rules:
 - Use only the field types, props and validation rules in the reference. Do not invent props.
 - onSubmit is called even when the form is invalid: always check isValid first.
 - Import "react-forminate/styles.css" once, unless the project styles the forms
-  with its own theme (FormThemeProvider with unstyled: true).
+  with its own theme (FormThemeProvider with unstyled: true). With a "stepper"
+  field, import "react-forminate/extras.css" too.
 - In Next.js, a schema that contains functions must live in a "use client" component.
 - If you write a schema as JSON, check it with validateSchema(schema) and fix every issue.
 - Follow the "Rules of thumb" and "Known limits" sections of the reference.
@@ -61,13 +62,14 @@ Read these first. Most mistakes come from one of them.
 9. **`group` needs a `label`** (it renders a `fieldset` with a `legend`).
 10. **Computed props are synchronous.** Async work belongs in `dynamicOptions`, in a `custom` validation rule (it may return a Promise) or in your own code.
 11. **Define a theme, `mergeClassNames` and the components you pass to a theme outside your React component**, so they are not created again on every render.
-12. **Styles:** import `react-forminate/styles.css` once (or `react-forminate/layered.css` for Tailwind). With a theme that has `unstyled: true`, import nothing.
+12. **Styles:** import `react-forminate/styles.css` once (or `react-forminate/layered.css` for Tailwind). With a `stepper` field, also import `react-forminate/extras.css` (or `react-forminate/extras-layered.css`): without it, nobody sees which step is current, done or locked. With a theme that has `unstyled: true`, import nothing.
 13. **Next.js:** functions can't go from a server component to a client component. Put a schema with functions in a `"use client"` file. A schema without functions is plain JSON and may come from the server.
 14. **The first failing validation rule wins.** Order the rules from general to specific.
 15. **Empty fields that are not `required` skip all other rules.**
 16. **Check a schema that your own code didn't write** (from an API, a user or a language model) with `validateSchema`, and set `allowedOrigins`. See "Schemas from untrusted sources".
 17. **Send the data in `onSubmit`**, not in the `onClick` of a submit button: only `onSubmit` waits for dependent options.
-18. **For a form in steps, use one `multiStep` field** (since 1.4.0). Don't build steps with `visibility` or several forms.
+18. **For a form in steps, use one `multiStep` field** (since 1.4.0). Don't build steps with `visibility` or several forms. To show the steps, add a `stepper` field (since 1.5.0) instead of building one.
+19. **`visibility` skips a step, `stepLocked` stops the user in front of it, `disabled` does neither** (since 1.5.0). A lock is no protection: the server must check it too.
 
 ## Install
 
@@ -228,6 +230,7 @@ Any other valid HTML attribute in the schema, such as `autoComplete`, `inputMode
 | `group` | `fieldset` with `legend` around `fields` | no value of its own |
 | `container` | Layout box around `fields` | no value of its own |
 | `multiStep` | Its `fields` one at a time, as steps, with "Next" and "Back" (since 1.4.0) | no value of its own |
+| `stepper` | The steps of the `multiStep` field, with their state, to click on (since 1.5.0) | no value |
 | `gridview` | Grid of cards from an API, with pagination | the chosen item's value |
 | `button` | `button` | no value |
 | `content` | Text or React content | no value |
@@ -386,6 +389,8 @@ Since 1.4.0. Shows its `fields` as steps, one at a time. Each step is a `group` 
 | `nextText`, `backText` | `"Next"`, `"Back"` | Button texts. The last step shows the form's own submit button (`options.submit`) in place of "Next" |
 | `progressText` | `"Step {{current}} of {{total}}"` | Line above the step. Can contain `{{current}}`, `{{total}}` and `{{label}}`, the step's label. `""` hides it. The numbers are always Western digits |
 | `onStepChange` | none | `({ stepId, current, total }) => void`: called when the first step is shown and whenever one of these changes. It can't change the step |
+| `initialStep` | the first step | `fieldId` of the step to start with, and to return to after a reset (since 1.5.0) |
+| `lockedText` | `"You can't continue yet: a step is locked."` | Text beside "Next" while a locked step stops the user (since 1.5.0) |
 
 ```ts
 {
@@ -420,7 +425,31 @@ Since 1.4.0. Shows its `fields` as steps, one at a time. Each step is a `group` 
 - `options.submit.disabled` blocks only the last step. `resetForm` goes back to the first one.
 - Fields outside the `multiStep` stay visible on every step and are checked on submit only.
 - Don't put a `buttonType: "submit"` button in a step: it does the same as "Next".
-- There is no way to jump to a step, neither for the user nor from code.
+- Users jump to a step with a `stepper` field (below). Code can't open a step; it can only set `initialStep`.
+
+**Locked steps** (since 1.5.0). `stepLocked` on a step takes `true`, `false`, a condition or a function. While it holds, neither "Next" nor a `stepper` gets to the step or past it, and the form can't be submitted:
+
+```ts
+{
+  fieldId: "wizard", type: "multiStep",
+  lockedText: "Payment opens after the approval.",
+  fields: [
+    // ...
+    {
+      fieldId: "payment", type: "group", label: "Payment",
+      stepLocked: { not: { dependsOn: "approved", condition: "equals", value: "yes" } },
+      fields: [/* ... */]
+    }
+  ]
+}
+```
+
+- If the current step gets locked, the user can still edit it and go "Back", but not continue or submit. A `buttonType: "submit"` button is stopped too: its `onClick` isn't called.
+- Once the user has seen a later step, the lock stops nothing: "Next" and "Back" pass over the locked step.
+- **A lock is no protection.** The server must check it.
+- Write `not` with `equals`, never `not_equals`: that is false for a field without a value, so the step starts open.
+- Don't lock a step because it is finished: if it is the last one, the form can't be submitted. Don't let a lock depend on a field in its own step: after "Back" the value can't be corrected.
+- What can't be evaluated (a malformed condition, a function that throws) counts as locked.
 
 **Progress outside the form.** A function can't be part of JSON, so attach `onStepChange` in your code:
 
@@ -439,6 +468,47 @@ return (
 );
 ```
 
+### stepper
+
+Since 1.5.0. Shows the steps of the `multiStep` field in the same form, with their state, and opens them on a click. Import `react-forminate/extras.css` once: without it the stepper is a plain list whose states only screen readers get.
+
+| Prop | Default | Description |
+|------|---------|-------------|
+| `variant` | `"numbers"` | `"numbers"`, `"dots"`, `"bar"` or `"tabs"` |
+| `orientation` | `"horizontal"` | `"horizontal"` or `"vertical"`. A `bar` is always horizontal |
+| `allow` | `"visited"` | What a click opens: `"none"`, `"visited"` (earlier steps and those already seen) or `"any"` (every step up to a locked one) |
+| `for` | the only one | `fieldId` of the `multiStep` field |
+| `ariaLabel` | `label`, else `"Steps"` | Name for screen readers |
+| `doneText`, `errorText`, `lockedText` | `"completed"`, `"has errors"`, `"locked"` | What a screen reader adds to a step. Not the `lockedText` of the `multiStep` |
+
+```ts
+// Above the steps. Set progressText: "" on the multiStep to hide "Step 1 of 3"
+fields: [
+  { fieldId: "nav", type: "stepper" },
+  { fieldId: "wizard", type: "multiStep", progressText: "", fields: steps }
+]
+
+// Vertical, beside the steps; it moves above them where there is no room
+fields: [{
+  fieldId: "row", type: "container", as: "div",
+  styles: { display: "flex", flexWrap: "wrap", gap: "1rem 2rem" },
+  itemsParentAttributes: {
+    nav: { style: { flex: "1 1 10rem" } },
+    wizard: { style: { flex: "3 1 16rem" } }
+  },
+  fields: [
+    { fieldId: "nav", type: "stepper", orientation: "vertical" },
+    { fieldId: "wizard", type: "multiStep", fields: steps }
+  ]
+}]
+```
+
+- The names of the steps are their `label`s. Give every step one.
+- Going back checks nothing. Going forward checks the current step and those on the way, and opens the first one with an error.
+- In a narrow place only the current step shows its label; `tabs` scroll sideways. For many steps or long labels use `tabs` or a vertical stepper.
+- CSS variables: `--form-stepper-color`, `--form-stepper-on-color`, `--form-stepper-error`, `--form-stepper-line`, `--form-stepper-size`. The colors default to the `--rf-*` tokens.
+- Each `stepperItem` has `data-state` (`upcoming`, `visited`, `done` or `error`), `data-current` and `data-locked`, e.g. `data-[state=done]:text-green-600` in Tailwind.
+
 ### button
 
 | Prop | Default | Description |
@@ -452,7 +522,7 @@ return (
 | `icon`, `iconPosition` | `"left"` | An icon, `"left"` or `"right"` of the text |
 | `iconSize`, `iconColor`, `iconBackgroundColor` | none | Size in px and colors of the icon |
 
-A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. It is disabled while `options.submit.disabled` holds (since 1.3.1). A reset, or "Back" in a `multiStep` form, during a slow asynchronous rule gives its submit up: neither `onClick` nor `onSubmit` is called (since 1.4.0). A `"reset"` button resets the form.
+A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. It is disabled while `options.submit.disabled` holds (since 1.3.1). A reset, or "Back" in a `multiStep` form, during a slow asynchronous rule gives its submit up: neither `onClick` nor `onSubmit` is called (since 1.4.0). The same holds while a locked step stops the user (since 1.5.0). A `"reset"` button resets the form.
 
 ### content
 
@@ -494,7 +564,7 @@ Items are `{ value, label, image?, price? }` or plain strings. A gridview fetche
 
 ## Computed props
 
-These props can be **computed from the form's values**: `label`, `required`, `disabled`, `visibility`, `className`, `options`, `placeholder`, `validation`, `requiredMessage`, `content`, and since 1.3.0 `description` and `labelClassName`.
+These props can be **computed from the form's values**: `label`, `required`, `disabled`, `visibility`, `className`, `options`, `placeholder`, `validation`, `requiredMessage`, `content`, since 1.3.0 `description` and `labelClassName`, and since 1.5.0 `stepLocked` on a step.
 
 Three ways to write one:
 
@@ -509,7 +579,7 @@ required: ({ values }) => values.contact === "phone"
 required: { fn: ({ values }) => values.contact === "phone", dependsOn: ["contact"] }
 ```
 
-The function receives `{ fieldId, values, fieldSchema, formSchema }` and must return the value **synchronously**. A function that returns a promise, or throws (since 1.3.1; before, it broke the form), is ignored with a console warning: `defaultValue` is used if set, otherwise the prop counts as not set. Then `required` stays on, `options` is an empty list, a field with a failing `visibility` is shown, and with a failing `options.submit.disabled` the form can't be submitted. A function that threw runs again when any value changes.
+The function receives `{ fieldId, values, fieldSchema, formSchema }` and must return the value **synchronously**. A function that returns a promise, or throws (since 1.3.1; before, it broke the form), is ignored with a console warning: `defaultValue` is used if set, otherwise the prop counts as not set. Then `required` stays on, `options` is an empty list, a field with a failing `visibility` is shown, and with a failing `options.submit.disabled` or `stepLocked` the form can't be submitted. A function that threw runs again when any value changes.
 
 ```ts
 {
@@ -526,7 +596,7 @@ When computed `options` change, a selected value that is no longer offered is cl
 
 ## Conditional fields
 
-`visibility` shows or hides a field. Since 1.3.0, `disabled`, `required` and `options.submit.disabled` take the same conditions. Use a condition for simple rules and a function for anything else:
+`visibility` shows or hides a field. Since 1.3.0, `disabled`, `required` and `options.submit.disabled` take the same conditions, and since 1.5.0 `stepLocked` on a step. Use a condition for simple rules and a function for anything else:
 
 ```ts
 // Object: shown when "hasCar" equals "yes"
@@ -986,7 +1056,8 @@ export const App = () => (
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | file | `filePreview`, `fileRemove` |
 | Fields with `dynamicOptions` | `optionsStatus`, `optionsRetry` (a plain `button`, without the classes of `button`) |
-| multiStep (since 1.4.0) | `stepProgress` (the line above), `stepNav` (the row of buttons). "Next" uses `submit`, "Back" uses `button` |
+| multiStep (since 1.4.0) | `stepProgress` (the line above), `stepNav` (the row of buttons). "Next" uses `submit`, "Back" uses `button`. Since 1.5.0 `stepLocked` (the `lockedText`) |
+| stepper (since 1.5.0) | `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` |
 
 The skeletons that stand for fields while they load have the class `.rf-skeleton` (before 1.3.0: `.react-loading-skeleton`).
 
@@ -996,6 +1067,7 @@ The skeletons that stand for fields while they load have the class `.rf-skeleton
 @layer theme, base, react-forminate, components, utilities;
 @import "tailwindcss";
 @import "react-forminate/layered.css";   /* instead of styles.css, not together */
+@import "react-forminate/extras-layered.css";   /* only with a stepper field */
 ```
 
 ```ts
@@ -1346,7 +1418,7 @@ if (!errors.length)
   return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
 ```
 
-- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, malformed conditions, references to missing fields, misspelled properties, tags that are not allowed, endpoints that leave your site, and a `multiStep` without steps, with a step that is no `group` or `container`, or a second one in the form.
+- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, malformed conditions, references to missing fields, misspelled properties, tags that are not allowed, endpoints that leave your site, and a `multiStep` without steps, with a step that is no `group` or `container`, or a second one in the form. Since 1.5.0 also an unknown `initialStep`, locks that are malformed, start open by mistake or depend on their own step, and a `stepper` without steps or with unknown values.
 - `customTypes` names your own field types and validation rules that are not registered where the check runs.
 - It runs in Node without a DOM (`react` must be installed) and adds nothing to the bundle unless you import it.
 - An empty list means that nothing was found, not that the schema is safe.
@@ -1393,9 +1465,9 @@ Work around these instead of expecting them to behave otherwise:
 - `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and do nothing. `storageFormat: "remoteUrl"` doesn't upload either: the value is the chosen `File` (before 1.2.1, a made-up URL). Upload in your own `onSubmit` instead.
 - `select` stores its value as text, also for options with numeric values.
 - `select` and `multiSelect` ignore `disabled` on an option.
-- One `multiStep` per form, no steps inside steps, and no jumping to a step.
+- One `multiStep` per form, no steps inside steps, and code can't open a step.
 - A `customProvider` that wraps `validateForm` has to pass its second argument on. Otherwise "Next" in a `multiStep` form checks the whole form.
-- The built-in texts ("Submit", "Next", "Back", "Step 1 of 3", "Select an option", "Clear all", the texts for `dynamicOptions`, the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder`, `submit.text`, `submit.loadingText`, `options.dynamicOptionsStatus`, and the `nextText`, `backText` and `progressText` of a `multiStep` for other languages.
+- The built-in texts ("Submit", "Next", "Back", "Step 1 of 3", "Select an option", "Clear all", the texts for `dynamicOptions`, the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder`, `submit.text`, `submit.loadingText`, `options.dynamicOptionsStatus`, the `nextText`, `backText`, `progressText` and `lockedText` of a `multiStep`, and the `ariaLabel`, `doneText`, `errorText` and `lockedText` of a `stepper` for other languages.
 - Computed props can't be async.
 
 ## Links
@@ -1403,10 +1475,11 @@ Work around these instead of expecting them to behave otherwise:
 - Documentation: https://react-forminate.netlify.app/docs/intro
 - Styling guide: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
 - Multi-step forms: https://react-forminate.netlify.app/docs/advanced-features/multi-step-forms
+- Stepper: https://react-forminate.netlify.app/docs/advanced-features/stepper
 - npm: https://www.npmjs.com/package/react-forminate
 - Source and issues: https://github.com/panahi-projects/react-forminate
 - Live examples, each with its code: https://react-forminate.netlify.app/examples
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - Changelog, with what to check before upgrading: https://react-forminate.netlify.app/changelog (complete: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-This page describes react-forminate 1.4.0.
+This page describes react-forminate 1.5.0.

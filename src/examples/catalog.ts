@@ -125,6 +125,21 @@ export const groups: { title: string; examples: Example[] }[] = [
           { label: "Multi-step forms", to: "/docs/advanced-features/multi-step-forms" },
         ],
       },
+      {
+        id: "stepper",
+        title: "Stepper and locked step",
+        summary:
+          "The steps of a trip request at a glance, each one a click away. Switch between the looks, and approve the trip to unlock the booking.",
+        file: "TripRequestForm.tsx",
+        forms: ["trip-request"],
+        docs: [
+          { label: "Stepper", to: "/docs/advanced-features/stepper" },
+          {
+            label: "Locked steps",
+            to: "/docs/advanced-features/multi-step-forms#locked-steps",
+          },
+        ],
+      },
     ],
   },
   {

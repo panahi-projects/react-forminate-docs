@@ -11,6 +11,17 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 - **New page, "Examples"** (`/examples`), in English and Persian, in the navbar: 16 live forms, each next to the code that runs it, with the values it stores and what `onSubmit` receives. They cover text and choice fields, files, layout, validation, conditions, options from an API and their loading, empty and failed states, outside control, several forms, custom fields, design tokens and a Tailwind CSS theme. Every example has its own address, such as `/examples/validation`.
 - `llms.txt` and the AI page link to it.
 
+### react-forminate 1.5.0
+
+In English and Persian. The live demos run 1.5.0.
+
+- **New page, "Stepper"**, with live demos: the stylesheet it needs, connecting it to the steps, the four variants, its position and direction, `allow`, the texts, styling with CSS variables, parts and `data-state`, and accessibility.
+- **Multi-Step Forms:** new sections "Locked Steps", with a live demo, and "The First Step".
+- **New example, "Stepper and locked step"** (`/examples/stepper`), with buttons to switch the look and to open the lock.
+- **Installation, Themes, Untrusted Schemas, TypeScript, Field types, Button field, Functional props:** `extras.css` and `extras-layered.css`, the new styling parts, the new `validateSchema` checks, `StepperFieldType` and `stepLocked`.
+- **AI page and `llms.txt`:** now describe 1.5.0, with the same changes.
+- **Changelog page:** an entry for 1.5.0.
+
 ### react-forminate 1.4.0
 
 In English and Persian. The live demos run 1.4.0.

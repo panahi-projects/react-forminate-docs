@@ -100,6 +100,8 @@ const config: Config = {
           customCss: [
             // Since 1.1.0-beta.10 react-forminate ships its default styles as a CSS file
             require.resolve("react-forminate/dist/react-forminate.css"),
+            // The styles of the stepper field, since 1.5.0
+            require.resolve("react-forminate/dist/extras.css"),
             "./src/css/custom.css",
           ],
         },

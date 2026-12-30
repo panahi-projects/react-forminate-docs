@@ -1,0 +1,265 @@
+---
+title: "نوار مراحل برای فرم چندمرحله‌ای React"
+description: "با فیلد stepper مرحله‌های فرم چندمرحله‌ای React را نشان دهید: شماره، نقطه، نوار رنگی یا زبانه، افقی یا عمودی، و با کلیک به مرحله‌ها بروید."
+sidebar_label: "نوار مراحل (Stepper)"
+sidebar_position: 4.6
+---
+import { Code25, Code26, Code27 } from "@site/src/components/Codes"
+
+# نوار مراحل (Stepper) {#stepper}
+
+فیلد `stepper` همهٔ مرحله‌های یک [فرم چندمرحله‌ای](./multi-step-forms.mdx) را نشان می‌دهد: کدام باز است، کدام‌ها انجام شده‌اند، خطا دارند یا [قفل‌اند](./multi-step-forms.mdx#locked-steps). کلیک روی یک مرحله آن را باز می‌کند.
+
+:::info
+این فیلد به **react-forminate 1.5.0** یا جدیدتر، یک فیلد `multiStep` در همان فرم و [فایل استایل خودش](#import-the-styles) نیاز دارد.
+:::
+
+<Code25
+    description="A stepper above a multi-step order form in React-Forminate: it shows the state of each step and opens earlier steps on a click."
+    features={[
+      "stepper field",
+      "State of each step",
+      "Click to go back",
+      "Finds the multiStep field by itself"
+    ]}
+    keywords={[
+      "react stepper",
+      "form stepper",
+      "multi-step form progress",
+      "wizard steps",
+      "react-forminate"
+    ]}
+/>
+
+## وارد کردن استایل‌ها {#import-the-styles}
+
+ظاهر نوار مراحل در فایل دومی است تا فرم‌هایی که آن را ندارند بارگذاری‌اش نکنند. آن را یک بار کنار استایل‌های پیش‌فرض import کنید:
+
+```tsx
+import "react-forminate/styles.css";
+import "react-forminate/extras.css";
+```
+
+:::warning
+**بدون `extras.css` نوار مراحل یک فهرست ساده است.** کار می‌کند، اما مرحله‌های فعلی، انجام‌شده، دارای خطا و قفل‌شده همه یک شکل‌اند و فقط صفحه‌خوان‌ها از تفاوت آن‌ها باخبر می‌شوند. این فایل را import کنید یا [به حالت‌ها خودتان استایل بدهید](#styling).
+:::
+
+برای Tailwind CSS v4 از `extras-layered.css` استفاده کنید؛ [Tailwind CSS](#tailwind-css) را ببینید.
+
+## اتصال به مرحله‌ها {#connect-it-to-the-steps}
+
+یک `stepper` در همان فرمی بگذارید که فیلد `multiStep` شما در آن است. خودش مرحله‌ها را پیدا می‌کند و نامشان را از `label` هر مرحله می‌گیرد:
+
+```tsx
+fields: [
+  { fieldId: "nav", type: "stepper" },
+  {
+    fieldId: "wizard",
+    type: "multiStep",
+    progressText: "", // Optional: hides "Step 1 of 3"
+    fields: steps
+  }
+]
+```
+
+| ویژگی         | نوع        | توضیحات | پیش‌فرض |
+|---------------|------------|-------------|---------|
+| `type`        | `"stepper"` | | **الزامی** |
+| `fieldId`     | `string`   | شناسهٔ یکتای فیلد | **الزامی** |
+| `variant`     | `"numbers"` \| `"dots"` \| `"bar"` \| `"tabs"` | [ظاهر](#variants) | `"numbers"` |
+| `orientation` | `"horizontal"` \| `"vertical"` | جهت. `bar` همیشه افقی است | `"horizontal"` |
+| `allow`       | `"none"` \| `"visited"` \| `"any"` | [کلیک کدام مرحله‌ها را باز می‌کند](#which-steps-a-click-opens) | `"visited"` |
+| `for`         | `string`   | مقدار `fieldId` فیلد `multiStep` | تنها `multiStep` فرم |
+| `disabled`    | `boolean`، شرط یا تابع | تا وقتی برقرار است، هیچ مرحله‌ای از نوار مراحل باز نمی‌شود | `false` |
+| `ariaLabel`   | `string`   | [نام برای صفحه‌خوان‌ها](#texts) | مقدار `label`، وگرنه `"Steps"` |
+| `doneText`, `errorText`, `lockedText` | `string` | [آنچه صفحه‌خوان به نام مرحله اضافه می‌کند](#texts) | `"completed"`, `"has errors"`, `"locked"` |
+
+- نوار مراحل مقداری ندارد و هرگز در `values` نمی‌آید.
+- [مرحله‌های پنهان](./multi-step-forms.mdx#conditional-steps) نمایش داده نمی‌شوند. اگر مرحله‌ای ظاهر یا پنهان شود، نوار مراحل هم با آن تغییر می‌کند.
+- اگر فرم فیلد `multiStep` نداشته باشد یا `for` اشتباه باشد، چیزی نمایش داده نمی‌شود.
+
+## ظاهرها {#variants}
+
+هر چهار ظاهر روی همان مرحله‌ها. یک فرم می‌تواند بیش از یک نوار مراحل داشته باشد:
+
+<Code26
+    description="The four stepper variants of React-Forminate in one form: numbers, dots, bar and tabs."
+    features={[
+      "numbers, dots, bar and tabs",
+      "Several steppers in one form",
+      "allow: any opens later steps"
+    ]}
+    keywords={[
+      "react stepper variants",
+      "progress bar steps",
+      "step tabs",
+      "react-forminate"
+    ]}
+/>
+
+| `variant` | مناسب برای |
+|-----------|----------|
+| `numbers` | بیشتر فرم‌ها: یک دایرهٔ شماره‌دار برای هر مرحله |
+| `dots`    | فضای کم، یا مرحله‌هایی که ترتیبشان گویاست |
+| `bar`     | دیدن پیشرفت در یک نگاه؛ همیشه افقی |
+| `tabs`    | مرحله‌های زیاد یا برچسب‌های بلند، و مرحله‌هایی که کاربر به هر ترتیبی باز می‌کند |
+
+**در جای باریک**، مثلاً روی گوشی، نوار مراحل افقی فقط برچسب مرحلهٔ فعلی را نشان می‌دهد. `tabs` همهٔ برچسب‌ها را نشان می‌دهد و در عوض افقی اسکرول می‌شود. معیار، عرض خود نوار مراحل است، نه عرض صفحه. برای مرحله‌های زیاد یا برچسب‌های بلند، `tabs` یا نوار عمودی را انتخاب کنید.
+
+## جا و جهت {#position-and-direction}
+
+نوار مراحل فیلدی مانند بقیهٔ فیلدهاست، پس جای آن در `fields` همان جای آن در صفحه است: آن را پیش از فیلد `multiStep` یا پس از آن بگذارید.
+
+برای نوار عمودی **کنار** مرحله‌ها، هر دو را در یک `container` بگذارید که اعضایش در یک ردیف قرار می‌گیرند. اگر جا کافی نباشد، مثلاً روی گوشی، نوار مراحل به بالای مرحله‌ها می‌رود:
+
+<Code27
+    description="A vertical stepper beside the steps of a job application form in React-Forminate. On a narrow screen it moves above them."
+    features={[
+      "orientation: vertical",
+      "Beside the steps",
+      "Stacks on a phone"
+    ]}
+    keywords={[
+      "vertical stepper react",
+      "sidebar steps form",
+      "responsive stepper",
+      "react-forminate"
+    ]}
+/>
+
+```tsx
+{
+  fieldId: "row",
+  type: "container",
+  as: "div",
+  styles: { display: "flex", flexWrap: "wrap", gap: "1rem 2rem" },
+  itemsParentAttributes: {
+    nav: { style: { flex: "1 1 10rem" } },    // The keys are the fieldIds
+    wizard: { style: { flex: "3 1 16rem" } }
+  },
+  fields: [
+    { fieldId: "nav", type: "stepper", orientation: "vertical" },
+    { fieldId: "wizard", type: "multiStep", fields: steps }
+  ]
+}
+```
+
+در صفحهٔ راست‌به‌چپ، نوار مراحل خودبه‌خود برعکس می‌شود.
+
+## کلیک کدام مرحله‌ها را باز می‌کند {#which-steps-a-click-opens}
+
+| `allow`     | کلیک باز می‌کند |
+|-------------|---------------|
+| `"none"`    | هیچ‌کدام: نوار مراحل فقط پیشرفت را نشان می‌دهد |
+| `"visited"` | مرحله‌های قبلی، و مرحله‌های بعدی که کاربر قبلاً دیده است |
+| `"any"`     | همهٔ مرحله‌ها، تا مرحله‌ای که [قفل](./multi-step-forms.mdx#locked-steps) است |
+
+- **رفتن به عقب**، مانند «Back»، مرحله را بی‌درنگ باز می‌کند و چیزی را بررسی نمی‌کند.
+- **رفتن به جلو**، مانند «Next»، مرحلهٔ فعلی و همهٔ مرحله‌های میان راه را بررسی می‌کند. اگر یکی از آن‌ها خطا داشته باشد، به‌جای مقصد همان مرحله باز می‌شود و فوکوس به فیلد دارای خطا می‌رود.
+- مرحلهٔ قفل‌شده باز نمی‌شود. مرحله‌های پشت آن هم، تا وقتی کاربر یکی از آن‌ها را ندیده باشد، باز نمی‌شوند.
+
+## متن‌ها {#texts}
+
+نام مرحله‌ها همان `label` آن‌هاست. بقیهٔ متن‌ها فقط برای صفحه‌خوان‌ها هستند و به‌طور پیش‌فرض انگلیسی‌اند، پس آن‌ها را هم ترجمه کنید:
+
+```tsx
+{
+  fieldId: "nav",
+  type: "stepper",
+  ariaLabel: "مرحله‌های ثبت‌نام",
+  doneText: "کامل‌شده",
+  errorText: "دارای خطا",
+  lockedText: "قفل‌شده"
+}
+```
+
+`lockedText` نوار مراحل فقط وضعیت یک مرحله را می‌گوید. `lockedText` فیلد `multiStep` متن دیگری است: [جملهٔ کنار دکمهٔ «Next»](./multi-step-forms.mdx#locked-steps) که همه آن را می‌بینند.
+
+## استایل‌دهی {#styling}
+
+### متغیرهای CSS {#css-variables}
+
+با `extras.css`، این متغیرها را روی `:root` یا هر عنصری دور فرم مقداردهی کنید:
+
+| متغیر | کاربرد | پیش‌فرض |
+|----------|----------|---------|
+| `--form-stepper-color` | مرحلهٔ فعلی و مرحله‌های انجام‌شده | `--rf-primary` |
+| `--form-stepper-on-color` | علامت تیک روی آن رنگ | `--rf-on-primary` |
+| `--form-stepper-error` | مرحله‌های دارای خطا. علامت «!» روی آن سفید است | `--rf-error` |
+| `--form-stepper-line` | خط‌ها و مرحله‌های پیش رو | ۴۰٪ رنگ متن |
+| `--form-stepper-size` | اندازهٔ دایره‌ها | `2rem`، برای `dots` برابر `1.25rem` |
+
+اگر از [توکن‌های طراحی](../customization/custom-themes-styling.mdx#-design-tokens) استفاده می‌کنید، نوار مراحل از قبل رنگ‌های شما را دارد.
+
+### بخش‌ها و حالت‌ها {#parts-and-states}
+
+| بخش | عنصر |
+|------|---------|
+| `stepper` | عنصر `nav` دور همه‌چیز |
+| `stepperList` | فهرست |
+| `stepperItem` | یک مرحله |
+| `stepperButton` | دکمهٔ آن، یا با `allow: "none"` یک `span` |
+| `stepperMarker` | شماره |
+| `stepperLabel` | برچسب |
+
+این دکمه‌ها همیشه `<button>` ساده‌اند: کامپوننت `button` در تم شما جای آن‌ها را نمی‌گیرد.
+
+هر مرحله حالت خود را در این ویژگی‌ها دارد تا CSS شما بتواند مرحله‌ها را از هم جدا کند:
+
+| ویژگی | مقدار |
+|-----------|-------|
+| `data-state` | `upcoming`، `visited`، `done` (بررسی را گذرانده) یا `error` |
+| `data-current` | فقط روی مرحلهٔ فعلی |
+| `data-locked` | فقط روی مرحله‌های قفل‌شده |
+
+### Tailwind CSS {#tailwind-css}
+
+برای تنظیم ظاهر پیش‌فرض با Tailwind CSS v4، هر دو فایل استایل را در یک layer بارگذاری کنید:
+
+```css title="app.css"
+@layer theme, base, react-forminate, components, utilities;
+@import "tailwindcss";
+@import "react-forminate/layered.css";
+@import "react-forminate/extras-layered.css";
+```
+
+با [تم `unstyled`](../customization/custom-themes-styling.mdx#-a-theme-with-your-own-classes) کلاس‌های پیش‌فرض کنار گذاشته می‌شوند؛ پس `extras.css` اثری ندارد و تمام ظاهر با شماست. از راه این ویژگی‌ها به حالت‌ها استایل بدهید:
+
+```tsx
+const theme: FormTheme = {
+  unstyled: true,
+  classNames: {
+    stepperList: "mb-6 flex gap-6 overflow-x-auto",
+    stepperItem:
+      "group data-[current]:font-semibold data-[state=done]:text-green-700 data-[state=error]:text-red-700 data-[locked]:opacity-60",
+    stepperButton: "flex items-center gap-2",
+    stepperMarker:
+      "grid size-7 place-items-center rounded-full border group-data-[current]:border-2",
+    stepperLabel: "whitespace-nowrap group-data-[state=error]:underline"
+  }
+};
+```
+
+:::tip
+حالت‌ها را فقط با رنگ از هم جدا نکنید. ظاهر پیش‌فرض از تیک، علامت تعجب و قفل هم استفاده می‌کند.
+:::
+
+## دسترس‌پذیری {#accessibility}
+
+- نوار مراحل یک `nav` نام‌دار با یک فهرست مرتب است. مرحلهٔ فعلی `aria-current="step"` دارد.
+- "completed"، "has errors" و "locked" بخشی از نام مرحله‌اند، مثلاً "Address, has errors".
+- مرحله‌هایی که باز نمی‌شوند با `aria-disabled` در ترتیب Tab می‌مانند تا کاربر صفحه‌خوان هم از وجودشان باخبر شود.
+- پس از کلیک، فوکوس به [خط پیشرفت، یا اگر آن را پنهان کرده باشید به خود مرحله](./multi-step-forms.mdx#accessibility) می‌رود.
+- `tabs` فقط یک ظاهر است. مرحله‌ها دکمه‌هایی در یک فهرست‌اند، نه tabهای ARIA؛ پس کاربر با کلید Tab بین آن‌ها حرکت می‌کند.
+
+## اسکیما از سرور {#schemas-from-a-server}
+
+نوار مراحل دادهٔ ساده است، پس می‌تواند از یک API یا CMS بیاید. [`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) این‌ها را پیدا می‌کند: `stepper` بدون فیلد `multiStep`، ‏`for` اشتباه و مقدار ناشناخته در `variant`، `orientation` و `allow`. در فرم، مقدار ناشناخته برابر پیش‌فرض حساب می‌شود.
+
+## محدودیت‌ها {#limits}
+
+- **فقط با `multiStep` کار می‌کند**، نه با مرحله‌هایی که خودتان ساخته‌اید.
+- **کد شما نمی‌تواند مرحله‌ای را باز کند.** فقط می‌تواند [مرحلهٔ اول](./multi-step-forms.mdx#the-first-step) را تعیین کند.
+- **نوع خودتان:** اگر برنامهٔ شما نوع فیلدی به نام `stepper` ثبت کرده باشد، همان استفاده می‌شود.
+
+همهٔ ظاهرهای نوار مراحل را، همراه با یک مرحلهٔ قفل‌شده، در [مثال نوار مراحل](/examples/stepper) ببینید.

@@ -4,7 +4,7 @@ description: "Split a long React form into steps with the multiStep field: check
 sidebar_label: "Multi-Step Forms"
 sidebar_position: 4.5
 ---
-import { Code24 } from "@site/src/components/Codes"
+import { Code24, Code28 } from "@site/src/components/Codes"
 
 # Multi-Step Forms
 
@@ -76,12 +76,14 @@ const formData = {
 | `nextText`     | `string`   | Text of the "Next" button | `"Next"` |
 | `backText`     | `string`   | Text of the "Back" button | `"Back"` |
 | `progressText` | `string`   | [The line above the step](#button-and-progress-texts). An empty text hides it | `"Step {{current}} of {{total}}"` |
+| `initialStep`  | `string`   | `fieldId` of [the step to start with](#the-first-step), since 1.5.0 | The first step |
+| `lockedText`   | `string`   | [Shown next to "Next"](#locked-steps) while a locked step stops the user, since 1.5.0 | `"You can't continue yet: a step is locked."` |
 | `onStepChange` | `function` | [Called with the step on screen](#show-the-progress-outside-the-form) | |
 | `label`        | `string`   | Shown above the steps, and their name for screen readers | |
 
 The steps have no value of their own. All fields store their values flat in `values`, by their own `fieldId`, whatever step they are in.
 
-A `group` shows its `label` as a heading of the step. A `container` shows no label, but `progressText` can use it. Take a `container` with `columns` for a step with fields side by side.
+A `group` shows its `label` as a heading of the step. A `container` shows no label, but `progressText` and a [stepper](./stepper.mdx) can use it. Take a `container` with `columns` for a step with fields side by side.
 
 ## Next and Back
 
@@ -96,7 +98,9 @@ A `group` shows its `label` as a heading of the step. A `container` shows no lab
 
 **"Back"** checks nothing and keeps everything the user entered, including chosen files. If "Next" is still waiting for a slow rule, "Back" gives that up.
 
-`resetForm` and a [reset button](../built-in-fields/button-field.mdx#reset-button) return to the first step.
+`resetForm` and a [reset button](../built-in-fields/button-field.mdx#reset-button) return to the first step, or to [`initialStep`](#the-first-step).
+
+To show all steps and let users jump between them, add a [`stepper` field](./stepper.mdx).
 
 ## Conditional Steps
 
@@ -120,7 +124,79 @@ Give a step a [`visibility`](./conditional-fields.mdx), and it is skipped while 
 
 ### Disabled Steps
 
-`disabled` on a step makes its fields read-only and leaves them unvalidated, as on any `group`. **It does not block the step:** the user still gets to it and past it. To leave a step out, use `visibility`.
+`disabled` on a step makes its fields read-only and leaves them unvalidated, as on any `group`. **It is not a lock:** the user still gets to the step and past it. To leave a step out, use `visibility`. To stop the user in front of it, use `stepLocked`.
+
+## Locked Steps
+
+Since **1.5.0** a step can be locked until something has happened, such as an approval. While the condition of `stepLocked` holds, the user can't get to the step or past it, and can't submit the form. Enter `OPEN` in the demo to unlock the payment:
+
+<Code28
+    description="A multi-step booking form in React-Forminate whose payment step stays locked until an approval code has been entered."
+    features={[
+      "stepLocked with a condition",
+      "lockedText next to the Next button",
+      "Padlock in the stepper"
+    ]}
+    keywords={[
+      "react form lock step",
+      "stepLocked",
+      "wizard step guard",
+      "react-forminate"
+    ]}
+/>
+
+```tsx
+{
+  fieldId: "wizard",
+  type: "multiStep",
+  lockedText: "Payment opens after the approval.",
+  fields: [
+    // ...
+    {
+      fieldId: "payment",
+      type: "group",
+      label: "Payment",
+      stepLocked: { not: { dependsOn: "approved", condition: "equals", value: "yes" } },
+      fields: [/* ... */]
+    }
+  ]
+}
+```
+
+`stepLocked` belongs on a step, directly in the `fields` of the `multiStep`. It takes `true` or `false`, a [condition](./conditional-fields.mdx#combining-conditions) or a [function](./functional-props.mdx). If your app knows the answer rather than the form, put it in the schema: `stepLocked: !isApproved`.
+
+:::danger A lock is no protection
+It only guides the user. Everything in the browser can be changed, so **your server has to check** whether the step was allowed.
+:::
+
+### What a Lock Stops
+
+- **In front of the step:** "Next" is greyed out, with `lockedText` beside it. Pressing it still checks the current step, but doesn't go on. A [stepper](./stepper.mdx) doesn't open the locked step or the ones behind it.
+- **On the step**, if it gets locked while it is on screen: the user stays, can still edit it and go "Back", but can't continue or submit until the lock opens.
+- **A `button` field with `buttonType: "submit"`** is stopped too, wherever it is. Its `onClick` isn't called.
+- **Once the user has seen a later step, the lock stops nothing any more.** "Next" and "Back" then pass over the locked step.
+- A locked step still counts in `{{total}}`. If the last check finds an error in it, it opens so that the user can correct it.
+
+### Mistakes to Avoid
+
+- **Don't write the condition with `not_equals`.** It isn't true for a field without a value, so the step would be open from the start. Use `not` with `equals`, as above.
+- **Don't lock a step because it is finished.** If it is the last one, no later step follows, so the form can't be submitted. To make a finished step read-only, use `disabled`.
+- **Don't let a lock depend on a field in its own step.** After "Back", the user can't open the step again to correct the value. Use a field outside it.
+- **`disabled` is not a lock**, and neither is `visibility`: a hidden step is skipped, a locked one stops the user.
+
+A `stepLocked` that can't be evaluated, such as a malformed condition or a function that throws, counts as locked. [`validateSchema`](#schemas-from-a-server) finds the first and the third mistake if the condition is an object.
+
+## The First Step
+
+`initialStep` names the step that is shown first, and again after a reset (since **1.5.0**). Use it to let users continue where they stopped:
+
+```tsx
+{ fieldId: "wizard", type: "multiStep", initialStep: "company", fields: steps }
+```
+
+- The steps before it are open: "Back" and a [stepper](./stepper.mdx) get to them. They are checked at the end, and a step with an error opens then.
+- If the step is hidden, the nearest one before it is shown. If it is locked or doesn't exist, the first open step is.
+- It is read once. Changing it later doesn't move the user.
 
 ## The Final Submit
 
@@ -137,6 +213,7 @@ The last step shows the form's own submit button in place of "Next", with your [
 
 - **The whole form is checked once more**, because a later answer can make an earlier one wrong. If a step before has an error, that step opens and its field gets the focus. `onSubmit(values, false)` is called as always, so check `isValid`.
 - **`options.submit.disabled`** blocks only this last step.
+- **While a [locked step](#locked-steps) stops the user**, the form isn't submitted and `onSubmit` isn't called.
 - If the user changes a value while a slow rule is running, the form is [checked again](./custom-submit.mdx#changes-during-the-check). If the new value adds a further step, that step opens and nothing is submitted. If the user went back and changed something, the submit is given up.
 - Hide the button with `submit: { visible: false }` only if you have another way to submit. The last step then has only "Back".
 
@@ -159,13 +236,13 @@ Don't put a `button` field with `buttonType: "submit"` in a step. It does the sa
 }
 ```
 
-`progressText` can contain `{{current}}`, `{{total}}` and `{{label}}`, the `label` of the step if it is text. Any other placeholder is shown as it is. The texts are in English by default, so set all three for another language.
+`progressText` can contain `{{current}}`, `{{total}}` and `{{label}}`, the `label` of the step if it is text. Any other placeholder is shown as it is. The texts are in English by default, so set all three for another language, and `lockedText` if you lock steps.
 
 The numbers always use Western digits (1, 2, 3). For other digits, [show the progress yourself](#show-the-progress-outside-the-form).
 
 ## Show the Progress Outside the Form
 
-`onStepChange` is called with `{ stepId, current, total }` when the first step is shown, and whenever one of these changes. `stepId` is the `fieldId` of the step. Use it for a header or a progress bar anywhere on your page:
+`onStepChange` is called with `{ stepId, current, total }` when the first step is shown, and whenever one of these changes. `stepId` is the `fieldId` of the step. Use it for a header or a progress bar anywhere on your page. For the steps inside the form, the ready-made [stepper](./stepper.mdx) is enough:
 
 ```tsx
 import { useMemo, useState } from "react";
@@ -215,11 +292,12 @@ See it work in the [multi-step example](/examples/multi-step).
 - **Errors.** After a failed check, the focus goes to the first field with an error. You don't need [`scrollOnErrorValidation`](../form-schema/global-options.mdx#scrollonerrorvalidation) for that.
 - **Name.** The steps are a `role="group"`. Give the field a `label` or an `ariaLabel` to name it.
 - **Your own header.** If you hide the progress line, add `role="status"` to the text that replaces it, as above, so that a change is announced.
+- **Locks.** `lockedText` is announced when it appears, and it describes the "Next" button, which stays in the tab order.
 - **Double clicks.** The second click of a double click on "Next" is ignored, so nobody skips a step or submits by accident.
 
 ## Styling
 
-The theme has two parts for the steps: `stepProgress` for the line above and `stepNav` for the row of buttons. "Next" takes the classes of `submit` and "Back" those of `button`:
+The theme has three parts for the steps: `stepProgress` for the line above, `stepNav` for the row of buttons and `stepLocked` for the `lockedText` in that row. "Next" takes the classes of `submit` and "Back" those of `button`:
 
 ```tsx
 const theme = {
@@ -251,7 +329,7 @@ const formData = useMemo(
 );
 ```
 
-[`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) finds a `multiStep` without steps, a step that is no `group` or `container`, and a second `multiStep`.
+[`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) finds a `multiStep` without steps, a step that is no `group` or `container`, and a second `multiStep`. It also checks locks and `initialStep`, and warns about a lock that starts open by mistake, that has no effect, or that depends on a field in its own step.
 
 ## Steps of Your Own
 
@@ -260,7 +338,7 @@ If the built-in steps don't fit your design, build them yourself and check a par
 ## Limits
 
 - **One `multiStep` per form.** Steps inside a step don't work.
-- **Users move one step at a time**, with "Next" and "Back". They can't jump to a step, and your code can't open one.
+- **Your code can't open a step.** It can only choose [the first one](#the-first-step). Users can jump to a step with a [stepper](./stepper.mdx).
 - **Western digits** in `progressText`.
 - **Your own provider:** if you use `customProvider` and it wraps `validateForm`, pass the second argument on. Without it, "Next" checks the whole form and gets stuck on the fields of later steps.
 - **Your own type:** if your app has registered a field type named `multiStep`, yours is used.
