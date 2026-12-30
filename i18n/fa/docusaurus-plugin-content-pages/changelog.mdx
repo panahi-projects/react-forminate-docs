@@ -19,8 +19,7 @@ npm install react-forminate@latest
 
 ## 1.5.0 {#v1-5-0}
 
-{/* TODO(release 1.5.0): replace the placeholder date 2099-01-01 with the one in the library's CHANGELOG.md, here and in the English page */}
-<ReleaseInfo version="1.5.0" date="2099-01-01" />
+<ReleaseInfo version="1.5.0" date="2026-12-30" />
 
 نوار مراحل برای فرم‌های چندمرحله‌ای، و مرحله‌هایی که تا رخ دادن اتفاقی قفل می‌مانند. لازم نیست اسکیماهایتان را تغییر دهید.
 
@@ -37,13 +36,12 @@ npm install react-forminate@latest
 
 ### تغییر کرد {#v1-5-0-changed}
 
-- حجم فرم‌های بدون مرحله کمی کمتر (حدود ۰٫۱۵ کیلوبایت) و حجم فرم‌های دارای `multiStep` حدود ۰٫۷ کیلوبایت بیشتر شده است، با نوار مراحل یا بدون آن.
+- فرم‌های دارای `multiStep` حدود ۰٫۷ کیلوبایت بیشتر بارگذاری می‌کنند، با نوار مراحل یا بدون آن. حجم بقیهٔ فرم‌ها تقریباً مانند نسخهٔ 1.4.0 است.
 - نام فایل‌های پوشهٔ `dist` پکیج دیگر hash ندارد.
 
 ### رفع شد {#v1-5-0-fixed}
 
-{/* TODO(release 1.5.0): confirm the wording once the fix is merged */}
-- **فرمی که پیش از بارگذاری فیلد `multiStep` خود ارسال می‌شد** از روی مرحله‌ها رد می‌شد ([#81](https://github.com/panahi-projects/react-forminate/issues/81)).
+- **فرمی که پیش از بارگذاری فیلد `multiStep` خود ارسال می‌شد** از روی مرحله‌ها رد می‌شد ([#81](https://github.com/panahi-projects/react-forminate/issues/81)). حالا ارسالی که هنگام بارگذاری انجام شود، حتی با فیلد `button`، تا بارگذاری کامل فیلدها منتظر می‌ماند و سپس یک بار اجرا می‌شود؛ در فرم چندمرحله‌ای مانند «Next» عمل می‌کند.
 
 :::warning[پیش از ارتقا به 1.5.0]
 

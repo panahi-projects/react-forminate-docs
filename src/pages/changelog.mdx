@@ -19,8 +19,7 @@ npm install react-forminate@latest
 
 ## 1.5.0 {#v1-5-0}
 
-{/* TODO(release 1.5.0): replace the placeholder date 2099-01-01 with the one in the library's CHANGELOG.md, here and in the Persian page */}
-<ReleaseInfo version="1.5.0" date="2099-01-01" />
+<ReleaseInfo version="1.5.0" date="2026-12-30" />
 
 A stepper for multi-step forms, and steps that stay locked until something has happened. Your schemas need no changes.
 
@@ -37,13 +36,12 @@ A stepper for multi-step forms, and steps that stay locked until something has h
 
 ### Changed {#v1-5-0-changed}
 
-- Forms without steps are slightly smaller (about 0.15 KB), forms with a `multiStep` field about 0.7 KB larger, with or without a stepper.
+- Forms with a `multiStep` field load about 0.7 KB more, with or without a stepper. Other forms load about as much as with 1.4.0.
 - The files in the package's `dist` folder have no hash in their names any more.
 
 ### Fixed {#v1-5-0-fixed}
 
-{/* TODO(release 1.5.0): confirm the wording once the fix is merged */}
-- **A form that was submitted before its `multiStep` field had loaded** skipped the steps ([#81](https://github.com/panahi-projects/react-forminate/issues/81)).
+- **A form that was submitted before its `multiStep` field had loaded** skipped the steps ([#81](https://github.com/panahi-projects/react-forminate/issues/81)). A submit during loading, also by a `button` field, now waits until the fields have loaded and then runs once, as "Next" in a form with steps.
 
 :::warning[Before you upgrade to 1.5.0]
 
