@@ -16,7 +16,7 @@ Radio buttons allow users to select exactly one option from a set. They're ideal
 ```tsx
 interface RadioFieldType extends BaseField {
   type: "radio";
-  options: Array<string | { value: string | number, label: string | number }>;
+  options: Array<string | { value: string | number, label: string | number, disabled?: boolean }>;
   dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field, since 1.3.0
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes for each radio item
@@ -60,6 +60,8 @@ function BasicRadioExample() {
 ```
 
 The form stores the `value` as you wrote it: `{ value: 1 }` gives the number `1`.
+
+Add `disabled: true` to an option that can't be chosen: `{ value: "pro", label: "Pro (sold out)", disabled: true }`.
 
 ### Layout Options
 

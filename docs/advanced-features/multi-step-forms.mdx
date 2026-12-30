@@ -1,0 +1,266 @@
+---
+title: "Multi-Step Forms in React From a Schema"
+description: "Split a long React form into steps with the multiStep field: check each step before the next, skip steps by condition and send all values at the end."
+sidebar_label: "Multi-Step Forms"
+sidebar_position: 4.5
+---
+import { Code24 } from "@site/src/components/Codes"
+
+# Multi-Step Forms
+
+A long form is easier to fill in when it comes in steps. The `multiStep` field shows its `fields` one after the other, checks each step before it opens the next, and sends the values of all steps together at the end.
+
+:::info
+Multi-step forms need **react-forminate 1.4.0** or later. A form without steps doesn't download their code.
+:::
+
+<Code24
+    description="A multi-step sign-up form in React-Forminate: each step is checked before the next one opens, and the company step only shows up when it is needed."
+    features={[
+      "multiStep field",
+      "Validation per step",
+      "Conditional step",
+      "Progress text",
+      "One submit for all steps"
+    ]}
+    keywords={[
+      "react multi-step form",
+      "react form wizard",
+      "multiStep",
+      "form steps validation",
+      "conditional form step",
+      "react-forminate"
+    ]}
+/>
+
+## The Schema
+
+Put one `multiStep` field in your form. Each entry of its `fields` is a step, and each step is a [`group`](../built-in-fields/group.mdx) or a [`container`](../built-in-fields/container.mdx) with the fields to show:
+
+```tsx
+const formData = {
+  formId: "signup",
+  options: { submit: { text: "Create account" } },
+  fields: [
+    {
+      fieldId: "wizard",
+      type: "multiStep",
+      fields: [
+        {
+          fieldId: "account",
+          type: "group",
+          label: "Account",
+          fields: [
+            { fieldId: "email", type: "email", label: "Email", required: true }
+          ]
+        },
+        {
+          fieldId: "confirm",
+          type: "group",
+          label: "Confirm",
+          fields: [
+            { fieldId: "terms", type: "checkbox", label: "I accept the terms", required: true }
+          ]
+        }
+      ]
+    }
+  ]
+};
+```
+
+| Property       | Type       | Description | Default |
+|----------------|------------|-------------|---------|
+| `type`         | `"multiStep"` | | **required** |
+| `fieldId`      | `string`   | Unique identifier of the field | **required** |
+| `fields`       | `array`    | The steps, each a `group` or a `container` | **required** |
+| `nextText`     | `string`   | Text of the "Next" button | `"Next"` |
+| `backText`     | `string`   | Text of the "Back" button | `"Back"` |
+| `progressText` | `string`   | [The line above the step](#button-and-progress-texts). An empty text hides it | `"Step {{current}} of {{total}}"` |
+| `onStepChange` | `function` | [Called with the step on screen](#show-the-progress-outside-the-form) | |
+| `label`        | `string`   | Shown above the steps, and their name for screen readers | |
+
+The steps have no value of their own. All fields store their values flat in `values`, by their own `fieldId`, whatever step they are in.
+
+A `group` shows its `label` as a heading of the step. A `container` shows no label, but `progressText` can use it. Take a `container` with `columns` for a step with fields side by side.
+
+## Next and Back
+
+**"Next"** checks the fields of the current step only:
+
+- If they are valid, the next step opens.
+- If not, the step stays, and the page scrolls to its first field with an error and focuses it.
+- An asynchronous `custom` rule is waited for. If the user changes a value in the meantime, the step is checked again, so it only opens the next one if the values on screen are valid.
+- `onSubmit` is not called, and [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button) doesn't block it.
+
+**Enter** in a field does the same as "Next".
+
+**"Back"** checks nothing and keeps everything the user entered, including chosen files. If "Next" is still waiting for a slow rule, "Back" gives that up.
+
+`resetForm` and a [reset button](../built-in-fields/button-field.mdx#reset-button) return to the first step.
+
+## Conditional Steps
+
+Give a step a [`visibility`](./conditional-fields.mdx), and it is skipped while the condition doesn't hold. `{{total}}` counts only the steps that are left:
+
+```tsx
+{
+  fieldId: "company",
+  type: "group",
+  label: "Company",
+  visibility: { dependsOn: "kind", condition: "equals", value: "company" },
+  fields: [
+    { fieldId: "vat", type: "text", label: "VAT number", required: true }
+  ]
+}
+```
+
+- **Put the condition on the step**, not on each of its fields. A step whose fields are all hidden is still shown, but empty.
+- The fields of a skipped step are not validated. As with any hidden field, a value that was entered before **stays in `values`**, so remove it yourself if you don't want to send it.
+- If the current step gets hidden, the nearest one before it opens. If a step appears before the current one, the user stays where they are.
+
+### Disabled Steps
+
+`disabled` on a step makes its fields read-only and leaves them unvalidated, as on any `group`. **It does not block the step:** the user still gets to it and past it. To leave a step out, use `visibility`.
+
+## The Final Submit
+
+The last step shows the form's own submit button in place of "Next", with your [`options.submit`](./custom-submit.mdx#customizing-the-default-button). Only this step calls `onSubmit`, with the values of all steps:
+
+```tsx
+<DynamicForm
+  formData={formData}
+  onSubmit={(values, isValid) => {
+    if (isValid) save(values);
+  }}
+/>
+```
+
+- **The whole form is checked once more**, because a later answer can make an earlier one wrong. If a step before has an error, that step opens and its field gets the focus. `onSubmit(values, false)` is called as always, so check `isValid`.
+- **`options.submit.disabled`** blocks only this last step.
+- If the user changes a value while a slow rule is running, the form is [checked again](./custom-submit.mdx#changes-during-the-check). If the new value adds a further step, that step opens and nothing is submitted. If the user went back and changed something, the submit is given up.
+- Hide the button with `submit: { visible: false }` only if you have another way to submit. The last step then has only "Back".
+
+Fields **outside** the `multiStep` field stay visible on every step. "Next" doesn't check them, the submit does.
+
+:::tip
+Don't put a `button` field with `buttonType: "submit"` in a step. It does the same as "Next", which each step already has, and its `onClick` checks the whole form.
+:::
+
+## Button and Progress Texts
+
+```tsx
+{
+  fieldId: "wizard",
+  type: "multiStep",
+  nextText: "Continue",
+  backText: "Previous",
+  progressText: "{{label}} ({{current}}/{{total}})", // "Account (1/3)"
+  fields: [/* ... */]
+}
+```
+
+`progressText` can contain `{{current}}`, `{{total}}` and `{{label}}`, the `label` of the step if it is text. Any other placeholder is shown as it is. The texts are in English by default, so set all three for another language.
+
+The numbers always use Western digits (1, 2, 3). For other digits, [show the progress yourself](#show-the-progress-outside-the-form).
+
+## Show the Progress Outside the Form
+
+`onStepChange` is called with `{ stepId, current, total }` when the first step is shown, and whenever one of these changes. `stepId` is the `fieldId` of the step. Use it for a header or a progress bar anywhere on your page:
+
+```tsx
+import { useMemo, useState } from "react";
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+export const SignUp = () => {
+  const [step, setStep] = useState({ current: 1, total: 3 });
+
+  const formData = useMemo<FormDataCollectionType>(
+    () => ({
+      formId: "signup",
+      fields: [
+        {
+          fieldId: "wizard",
+          type: "multiStep",
+          progressText: "",      // The header replaces the built-in line
+          onStepChange: setStep,
+          fields: steps          // Your steps, defined outside the component
+        }
+      ]
+    }),
+    []
+  );
+
+  return (
+    <>
+      <header>
+        <h1>Create your account</h1>
+        <p role="status">Step {step.current} of {step.total}</p>
+        <progress value={step.current} max={step.total} aria-hidden="true" />
+      </header>
+      <DynamicForm formData={formData} onSubmit={save} />
+    </>
+  );
+};
+```
+
+- It only reports the step. It can't change it.
+- When "Next" finds an error, the step stays and it isn't called.
+- The numbers are yours to format, for example `step.current.toLocaleString("fa-IR")` for Persian digits.
+
+See it work in the [multi-step example](/examples/multi-step).
+
+## Accessibility
+
+- **Focus.** After "Next" or "Back", the focus moves to the progress line, so that screen readers read "Step 2 of 3" and Tab goes on into the step. Without that line, it moves to the step. When the form first loads, the focus isn't touched.
+- **Errors.** After a failed check, the focus goes to the first field with an error. You don't need [`scrollOnErrorValidation`](../form-schema/global-options.mdx#scrollonerrorvalidation) for that.
+- **Name.** The steps are a `role="group"`. Give the field a `label` or an `ariaLabel` to name it.
+- **Your own header.** If you hide the progress line, add `role="status"` to the text that replaces it, as above, so that a change is announced.
+- **Double clicks.** The second click of a double click on "Next" is ignored, so nobody skips a step or submits by accident.
+
+## Styling
+
+The theme has two parts for the steps: `stepProgress` for the line above and `stepNav` for the row of buttons. "Next" takes the classes of `submit` and "Back" those of `button`:
+
+```tsx
+const theme = {
+  classNames: {
+    stepProgress: "text-sm text-slate-500",
+    stepNav: "mt-6 flex items-center gap-4"
+  },
+  fields: {
+    multiStep: { button: "btn btn-ghost" } // Only "Back", not your button fields
+  }
+};
+```
+
+By default the buttons stand side by side. With your own classes for `stepNav`, or with `unstyled`, the row has no layout until you give it one. See [Styling & Themes](../customization/custom-themes-styling.mdx#parts-of-a-form).
+
+## Schemas From a Server
+
+Everything but `onStepChange` is plain data, so the steps can come from an API or a CMS. JSON can't hold a function, so add `onStepChange` in your code:
+
+```tsx
+const formData = useMemo(
+  () => ({
+    ...schema,
+    fields: schema.fields.map((field) =>
+      field.type === "multiStep" ? { ...field, onStepChange: setStep } : field
+    )
+  }),
+  [schema]
+);
+```
+
+[`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) finds a `multiStep` without steps, a step that is no `group` or `container`, and a second `multiStep`.
+
+## Steps of Your Own
+
+If the built-in steps don't fit your design, build them yourself and check a part of the form with [`validateForm(form, fieldIds)`](./form-hooks.mdx#validate-some-of-the-fields).
+
+## Limits
+
+- **One `multiStep` per form.** Steps inside a step don't work.
+- **Users move one step at a time**, with "Next" and "Back". They can't jump to a step, and your code can't open one.
+- **Western digits** in `progressText`.
+- **Your own provider:** if you use `customProvider` and it wraps `validateForm`, pass the second argument on. Without it, "Next" checks the whole form and gets stuck on the fields of later steps.
+- **Your own type:** if your app has registered a field type named `multiStep`, yours is used.

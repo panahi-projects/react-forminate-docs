@@ -81,6 +81,10 @@ options: {
 }
 ```
 
+The field also gets the focus. In a `radio` or `checkbox` group, that is its first option that isn't [disabled](../built-in-fields/checkbox-field.mdx#disabled-options). Since **1.4.0**, this happens once the whole check is complete, so with a slow asynchronous rule, an error left from the submit before no longer takes the focus too early.
+
+A [multi-step form](../advanced-features/multi-step-forms.mdx) goes to the first error by itself, also without this option.
+
 <Code21
     description="React-Forminate scrollOnErrorValidation option: submitting an invalid long form scrolls to the first field with an error."
     features={[

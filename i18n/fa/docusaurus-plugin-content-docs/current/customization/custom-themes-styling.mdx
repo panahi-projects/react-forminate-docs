@@ -199,11 +199,13 @@ const theme: FormTheme = {
 | GridView | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | فایل | `filePreview`, `fileRemove` |
 | فیلدهای دارای `dynamicOptions` (از نسخه 1.3.0) | `optionsStatus`, `optionsRetry` |
+| فرم‌های چندمرحله‌ای (از نسخه 1.4.0) | `stepProgress`, `stepNav` |
 
 - **`inputError`** تا زمانی که فیلد خطا دارد به `input` اضافه می‌شود.
 - **`errorPlaceholder`** تا وقتی خطایی وجود ندارد جای آن را پر می‌کند. ارتفاعی برابر با `error` به آن بدهید، وگرنه هنگام ظاهر شدن خطا فرم می‌پرد.
 - **`submit`** در صورت نبود، از کلاس‌های `button` استفاده می‌کند.
 - **`optionsStatus`** خطی زیر فیلد است که می‌گوید [گزینه‌ها در حال بارگذاری‌اند، وجود ندارند یا بارگذاری نشده‌اند](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states) و **`optionsRetry`** دکمهٔ "Try again" آن است. این دکمه همیشه یک `<button>` ساده است: نه از کلاس‌های `button` استفاده می‌کند و نه از کامپوننت `button` شما.
+- **`stepProgress`** خط بالای هر مرحله در یک [فرم چندمرحله‌ای](../advanced-features/multi-step-forms.mdx#styling) است و **`stepNav`** ردیف دکمه‌های آن. «Next» از کلاس‌های `submit` و «Back» از کلاس‌های `button` استفاده می‌کند.
 
 ### گزینه‌های تم {#theme-options}
 

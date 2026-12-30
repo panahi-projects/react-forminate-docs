@@ -81,6 +81,10 @@ options: {
 }
 ```
 
+فوکوس هم به همان فیلد می‌رود. در گروه `radio` یا `checkbox`، این اولین گزینه‌ای است که [غیرفعال](../built-in-fields/checkbox-field.mdx#disabled-options) نباشد. از نسخه **1.4.0** این کار پس از پایان کل بررسی انجام می‌شود؛ پس با یک قانون ناهمگام کند، خطایی که از ارسال قبلی مانده دیگر زودتر از موعد فوکوس را نمی‌گیرد.
+
+[فرم چندمرحله‌ای](../advanced-features/multi-step-forms.mdx) خودش، حتی بدون این گزینه، به اولین خطا می‌رود.
+
 <Code21
     description="React-Forminate scrollOnErrorValidation option: submitting an invalid long form scrolls to the first field with an error."
     features={[

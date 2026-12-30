@@ -8,12 +8,21 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 
 ### Examples page
 
-- **New page, "Examples"** (`/examples`), in English and Persian, in the navbar: 15 live forms, each next to the code that runs it, with the values it stores and what `onSubmit` receives. They cover text and choice fields, files, layout, validation, conditions, options from an API and their loading, empty and failed states, outside control, several forms, custom fields, design tokens and a Tailwind CSS theme. Every example has its own address, such as `/examples/validation`.
+- **New page, "Examples"** (`/examples`), in English and Persian, in the navbar: 16 live forms, each next to the code that runs it, with the values it stores and what `onSubmit` receives. They cover text and choice fields, files, layout, validation, conditions, options from an API and their loading, empty and failed states, outside control, several forms, custom fields, design tokens and a Tailwind CSS theme. Every example has its own address, such as `/examples/validation`.
 - `llms.txt` and the AI page link to it.
 
-### react-forminate 1.4.0-beta.1
+### react-forminate 1.4.0
 
-- **Changelog page:** an entry for the beta, in English and Persian. The site still documents and runs 1.3.1; the docs for multi-step forms come with 1.4.0.
+In English and Persian. The live demos run 1.4.0.
+
+- **New page, "Multi-Step Forms"**, with a live demo: the schema, the rules of "Next" and "Back", conditional and disabled steps, the final submit, the texts, `onStepChange` with a header outside the form, accessibility, styling and the limits.
+- **New example, "Multi-step form"** (`/examples/multi-step`).
+- **Hooks & Form Actions:** `validateForm` with a list of fields.
+- **Custom Submit, Button field, Global options:** what happens when a value changes while a slow rule runs, and when `scrollOnErrorValidation` scrolls.
+- **Checkbox, Radio:** `disabled` on a single option.
+- **Themes, Untrusted Schemas, TypeScript, Field types:** the parts `stepProgress` and `stepNav`, the new `validateSchema` checks and `MultiStepFieldType`.
+- **AI page and `llms.txt`:** now describe 1.4.0, with the same changes.
+- **Changelog page:** the entry for 1.4.0 replaces the one for its beta.
 
 ### Changelog page, version and dates
 

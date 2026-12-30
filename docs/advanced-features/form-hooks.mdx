@@ -75,7 +75,7 @@ const emailError = useFormError("email", "signupForm");
 |--------|-------------|
 | `setValue(fieldId, value)` | Updates a field. Visibility and dependent fields update right away; the field is re-validated if it was already blurred (or when `validateFieldsOnBlur` is `false`). |
 | `validateField(fieldId, value)` | Validates a single field. |
-| `validateForm(formSchema)` | Validates every visible field. Returns `Promise<boolean>`. |
+| `validateForm(formSchema, fieldIds?)` | Validates every visible field, or [only those in the list](#validate-some-of-the-fields). Returns `Promise<boolean>`. |
 | `resetForm()` | Resets values to their initial (`_defaultValue`) state and clears errors and touched state. |
 | `setTouched(fieldId, boolean)` | Marks a field as touched. |
 | `setBlurred(fieldId, boolean)` | Marks a field as blurred (used by on-blur validation). |
@@ -89,6 +89,23 @@ const { resetForm } = useFormActions("checkoutForm");
 
 <button type="button" onClick={() => resetForm()}>Start over</button>
 ```
+
+### Validate Some of the Fields
+Since **1.4.0**, `validateForm` takes a list of field ids as its second argument. It checks only these fields and leaves the errors of the others alone. Use it for a part of a form, such as steps of your own:
+```tsx
+const { validateForm } = useFormActions("signup");
+
+const next = async () => {
+  if (await validateForm(formData, ["email", "kind"])) openNextStep();
+};
+```
+
+- List the ids of input fields, not of a `group` or `container`. Nested fields are found.
+- Hidden and disabled fields are not validated, also when they are in the list.
+- It neither scrolls nor moves the focus.
+- If your app has its own `customProvider` that wraps `validateForm`, pass the second argument on.
+
+For ready-made steps with "Next" and "Back", use the [`multiStep` field](./multi-step-forms.mdx).
 
 ### Fill the Form Programmatically
 ```tsx

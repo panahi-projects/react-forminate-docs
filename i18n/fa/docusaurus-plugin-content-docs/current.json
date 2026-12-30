@@ -48,7 +48,7 @@
     "description": "The label for category Advanced Features in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Advanced Features.link.generated-index.description": {
-    "message": "فراتر از مبانی: فیلد سفارشی، ارسال سفارشی، اسکلتون، گزینه‌های پویا، فیلدهای شرطی، چیدمان شبکه‌ای و هوک‌های فرم.",
+    "message": "فراتر از مبانی: فیلد سفارشی، ارسال سفارشی، اسکلتون، گزینه‌های پویا، فیلدهای شرطی، فرم‌های چندمرحله‌ای، چیدمان شبکه‌ای و هوک‌های فرم.",
     "description": "The generated-index page description for category Advanced Features in sidebar tutorialSidebar"
   },
   "sidebar.tutorialSidebar.category.Customization": {

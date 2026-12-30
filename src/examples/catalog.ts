@@ -114,6 +114,17 @@ export const groups: { title: string; examples: Example[] }[] = [
           { label: "Custom submit", to: "/docs/advanced-features/custom-submit" },
         ],
       },
+      {
+        id: "multi-step",
+        title: "Multi-step form",
+        summary:
+          "One form in steps: each step is checked before the next one opens, one step only shows up for companies, and a header above follows along.",
+        file: "OpenShopForm.tsx",
+        forms: ["open-shop"],
+        docs: [
+          { label: "Multi-step forms", to: "/docs/advanced-features/multi-step-forms" },
+        ],
+      },
     ],
   },
   {

@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate برای عامل‌های هوش مصنوعی
 
-همه آنچه برای ساخت فرم با **react-forminate 1.3.1** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+همه آنچه برای ساخت فرم با **react-forminate 1.4.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
 
 این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
 
@@ -19,7 +19,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.3.1).
+You are building forms with the npm package "react-forminate" (React, version 1.4.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -67,6 +67,7 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 15. **فیلدهای خالی که `required` نیستند همه قانون‌های دیگر را رد می‌کنند.**
 16. **اسکیمایی را که کد خودتان ننوشته است** (از API، کاربر یا مدل زبانی) با `validateSchema` بررسی کنید و `allowedOrigins` را تنظیم کنید. بخش «اسکیما از منابع نامطمئن» را ببینید.
 17. **داده را در `onSubmit` بفرستید**، نه در `onClick` یک دکمهٔ ارسال: فقط `onSubmit` منتظر گزینه‌های وابسته می‌ماند.
+18. **برای فرم چندمرحله‌ای از یک فیلد `multiStep` استفاده کنید** (از نسخه 1.4.0). مرحله‌ها را با `visibility` یا چند فرم جدا نسازید.
 
 ## نصب {#install}
 
@@ -148,7 +149,7 @@ interface FormDataCollectionType {
 | گزینه | پیش‌فرض | توضیحات |
 |--------|---------|-------------|
 | `validateFieldsOnBlur` | `true` | `true`: فیلد هنگام از دست دادن فوکوس و سپس با هر تغییر اعتبارسنجی می‌شود. `false`: هنگام تایپ اعتبارسنجی می‌شود |
-| `scrollOnErrorValidation` | `false` | هنگام ارسال به اولین فیلد نامعتبر اسکرول می‌کند |
+| `scrollOnErrorValidation` | `false` | هنگام ارسال و پس از پایان کل بررسی، به اولین فیلد نامعتبر اسکرول می‌کند و فوکوس را به آن می‌برد. فرم `multiStep` این کار را خودش می‌کند |
 | `theme` | ندارد | یک `FormTheme` فقط برای همین فرم (بخش استایل‌دهی را ببینید) |
 | `disableDefaultStyling` | `false` | کلید قدیمی‌تر که کلاس‌های پیش‌فرض کنترل‌ها را حذف می‌کند. `theme.unstyled` را ترجیح دهید |
 | `layout` | block | `{ layoutType: "grid", layoutConfig }` (بخش چیدمان را ببینید) |
@@ -226,12 +227,13 @@ options: {
 | `file` | ورودی فایل | بسته به `storageFormat` (پیش‌فرض: `File`، یا با `multiple` آرایه `File[]`) |
 | `group` | `fieldset` با `legend` پیرامون `fields` | خودش مقداری ندارد |
 | `container` | جعبه چیدمان پیرامون `fields` | خودش مقداری ندارد |
+| `multiStep` | نمایش `fields` یکی‌یکی و به‌صورت مرحله، با «Next» و «Back» (از نسخه 1.4.0) | خودش مقداری ندارد |
 | `gridview` | شبکه‌ای از کارت‌ها از یک API، با صفحه‌بندی | مقدار مورد انتخاب‌شده |
 | `button` | `button` | بدون مقدار |
 | `content` | متن یا محتوای React | بدون مقدار |
 | `spacer` | فضای خالی | بدون مقدار |
 
-فیلدهای درون `group` و `container` مقادیر خود را به‌صورت تخت (flat) و با `fieldId` خودشان در `values` ذخیره می‌کنند.
+فیلدهای درون `group`، `container` و `multiStep` مقادیر خود را به‌صورت تخت (flat) و با `fieldId` خودشان در `values` ذخیره می‌کنند.
 
 ### گزینه‌ها {#options}
 
@@ -240,6 +242,7 @@ options: {
 ```ts
 options: ["Red", "Green"]                                    // value = label
 options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
+options: [{ value: "vip", label: "VIP (sold out)", disabled: true }]   // radio, and checkbox since 1.4.0
 ```
 
 گزینه‌ها می‌توانند از مقادیر دیگر محاسبه شوند (ویژگی‌های محاسباتی را ببینید) یا با `dynamicOptions` از یک API بارگذاری شوند (`select`، `multiSelect`، `radio`، `checkbox`، `gridview`).
@@ -373,6 +376,69 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 }
 ```
 
+### multiStep {#multistep}
+
+از نسخه 1.4.0. محتوای `fields` را به‌صورت مرحله و یکی‌یکی نشان می‌دهد. هر مرحله یک `group` یا `container` است. هر فرم می‌تواند یک `multiStep` داشته باشد.
+
+| Prop | پیش‌فرض | توضیحات |
+|------|---------|-------------|
+| `fields` | | مرحله‌ها |
+| `nextText`, `backText` | `"Next"`, `"Back"` | متن دکمه‌ها. مرحلهٔ آخر به‌جای «Next» دکمهٔ ارسال خود فرم (`options.submit`) را نشان می‌دهد |
+| `progressText` | `"Step {{current}} of {{total}}"` | خط بالای مرحله. می‌تواند `{{current}}`، `{{total}}` و `{{label}}` (برچسب مرحله) را در خود داشته باشد. `""` آن را پنهان می‌کند. عددها همیشه با رقم‌های لاتین‌اند |
+| `onStepChange` | ندارد | `({ stepId, current, total }) => void`: هنگام نمایش اولین مرحله و هر بار که یکی از این‌ها تغییر کند فراخوانی می‌شود. نمی‌تواند مرحله را عوض کند |
+
+```ts
+{
+  fieldId: "wizard",
+  type: "multiStep",
+  nextText: "Continue",
+  fields: [
+    {
+      fieldId: "account", type: "group", label: "Account",
+      fields: [
+        { fieldId: "email", type: "email", label: "Email", required: true, validation: [{ type: "email" }] },
+        { fieldId: "kind", type: "select", label: "Type", options: ["person", "company"] }
+      ]
+    },
+    {
+      fieldId: "company", type: "group", label: "Company",
+      visibility: { dependsOn: "kind", condition: "equals", value: "company" },   // skipped unless true
+      fields: [{ fieldId: "vat", type: "text", label: "VAT", required: true }]
+    },
+    {
+      fieldId: "confirm", type: "group", label: "Confirm",
+      fields: [{ fieldId: "terms", type: "checkbox", label: "I agree", required: true }]
+    }
+  ]
+}
+```
+
+- **«Next»** و Enter فقط مرحلهٔ فعلی را اعتبارسنجی می‌کنند، منتظر قانون‌های ناهمگام می‌مانند و در صورت خطا در همان مرحله می‌مانند و فوکوس را به اولین خطای آن می‌برند. `onSubmit` فراخوانی نمی‌شود. **«Back»** چیزی را اعتبارسنجی نمی‌کند و همهٔ مقدارها و فایل‌های انتخاب‌شده را نگه می‌دارد.
+- **`onSubmit` فقط از مرحلهٔ آخر فراخوانی می‌شود**، با مقدارهای همهٔ مرحله‌ها. در این لحظه کل فرم دوباره بررسی می‌شود: اگر مرحله‌ای قبلی خطا داشته باشد باز می‌شود و `onSubmit(values, false)` همچنان فراخوانی می‌شود.
+- **شرط را روی خود مرحله بگذارید**، نه روی همهٔ فیلدهایش؛ وگرنه مرحله خالی نمایش داده می‌شود. فیلدهای مرحله‌ای که از آن رد می‌شویم اعتبارسنجی نمی‌شوند، ولی مقدارهایی که قبلاً وارد شده‌اند در `values` می‌مانند.
+- **`disabled` روی یک مرحله جلوی آن را نمی‌گیرد**: فیلدهایش فقط‌خواندنی می‌شوند و اعتبارسنجی نمی‌شوند، و کاربر همچنان از آن می‌گذرد. برای کنار گذاشتن مرحله از `visibility` استفاده کنید.
+- `options.submit.disabled` فقط جلوی مرحلهٔ آخر را می‌گیرد. `resetForm` به مرحلهٔ اول برمی‌گردد.
+- فیلدهای بیرون از `multiStep` در همهٔ مرحله‌ها دیده می‌شوند و فقط هنگام ارسال بررسی می‌شوند.
+- در یک مرحله دکمه‌ای با `buttonType: "submit"` نگذارید: همان کار «Next» را می‌کند.
+- پریدن به یک مرحله ممکن نیست، نه برای کاربر و نه از کد.
+
+**نمایش پیشرفت بیرون از فرم.** تابع نمی‌تواند بخشی از JSON باشد، پس `onStepChange` را در کد خود اضافه کنید:
+
+```tsx
+const [step, setStep] = useState({ current: 1, total: 3 });
+const formData = useMemo<FormDataCollectionType>(() => ({
+  formId: "signup",
+  fields: [{ fieldId: "wizard", type: "multiStep", progressText: "", onStepChange: setStep, fields: steps }]
+}), []);
+
+return (
+  <>
+    <p role="status">Step {step.current} of {step.total}</p>
+    <DynamicForm formData={formData} onSubmit={(values, isValid) => isValid && save(values)} />
+  </>
+);
+```
+
 ### button {#button}
 
 | Prop | پیش‌فرض | توضیحات |
@@ -386,7 +452,7 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `icon`, `iconPosition` | `"left"` | یک آیکون، در `"left"` یا `"right"` متن |
 | `iconSize`, `iconColor`, `iconBackgroundColor` | ندارد | اندازه آیکون به px و رنگ‌های آن |
 
-دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. تا وقتی `options.submit.disabled` برقرار است، این دکمه غیرفعال است (از نسخه 1.3.1). دکمه `"reset"` فرم را بازنشانی می‌کند.
+دکمه‌ای با `buttonType: "submit"` فرم را مانند دکمه داخلی ارسال می‌کند، پس `onSubmit` فرم اجرا می‌شود. تا وقتی `options.submit.disabled` برقرار است، این دکمه غیرفعال است (از نسخه 1.3.1). بازنشانی، یا «Back» در فرم `multiStep`، هنگام اجرای یک قانون ناهمگام کند ارسال آن را لغو می‌کند: نه `onClick` فراخوانی می‌شود و نه `onSubmit` (از نسخه 1.4.0). دکمه `"reset"` فرم را بازنشانی می‌کند.
 
 ### content {#content}
 
@@ -584,6 +650,7 @@ validation: [{ type: "iban" }]
 - با `validateFieldsOnBlur: false`: با هر تغییر هنگام تایپ.
 - گروه‌های `checkbox` و `radio`: وقتی کاربر از گروه خارج شود، نه بین گزینه‌های آن.
 - هنگام ارسال: همه فیلدهای نمایان و فعال.
+- با «Next» در فرم `multiStep`: فیلدهای نمایان و فعال مرحلهٔ فعلی.
 - فیلدهای خالی که `required` نیستند همه قانون‌ها را با موفقیت می‌گذرانند. فیلدهای پنهان و غیرفعال اعتبارسنجی نمی‌شوند.
 
 ## گزینه‌ها از API {#options-from-an-api}
@@ -773,6 +840,8 @@ options: {
 
 **ارسال دوباره:** promise را از `onSubmit` برگردانید. تا تمام شدن آن، ارسال‌های بعدی نادیده گرفته می‌شوند؛ promiseی که هیچ‌وقت تمام نشود فرم را تا زمان بازنشانی قفل می‌کند.
 
+**تغییرها هنگام بررسی** (از نسخه 1.4.0): اگر مقداری هنگام اجرای یک قانون ناهمگام تغییر کند، فرم دوباره بررسی می‌شود. `onSubmit` و `onClick` فیلد دکمهٔ ارسال، مقدارهای روی صفحه را با `isValid` خودشان می‌گیرند. پس یک قانون کند ممکن است برای یک ارسال بیش از یک بار اجرا شود. `resetForm` هنگام بررسی جلوی ارسال خود فرم را نمی‌گیرد: مقدارهای پیش از بازنشانی ارسال می‌شوند.
+
 **هنگام ذخیره**، `submit.loadingText` را تنظیم کنید (از نسخه 1.3.0) و promise را از `onSubmit` برگردانید. دکمهٔ داخلی تا تمام شدن promise این متن را نشان می‌دهد و `aria-disabled` است:
 
 ```tsx
@@ -824,7 +893,7 @@ const [saving, setSaving] = useState(false);
 |--------|-------------|
 | `setValue(fieldId, value)` | مقداری را تنظیم می‌کند، گویی کاربر آن را تایپ کرده است |
 | `validateField(fieldId, value)` | یک فیلد را اعتبارسنجی می‌کند |
-| `validateForm(schema)` | همه فیلدها را اعتبارسنجی می‌کند؛ `Promise<boolean>` |
+| `validateForm(schema, fieldIds?)` | همه فیلدها، یا از نسخه 1.4.0 فقط فیلدهای فهرست (شناسهٔ فیلدهای ورودی، نه گروه‌ها) را اعتبارسنجی می‌کند و به خطای بقیه دست نمی‌زند؛ `Promise<boolean>` |
 | `resetForm()` | بازگشت به مقادیر اولیه، پاک شدن خطاها و بارگذاری دوباره گزینه‌های وابسته |
 | `setTouched(fieldId, bool)`, `setBlurred(fieldId, bool)` | وضعیت touched / blurred |
 | `getFieldSchema(fieldId)` | اسکیمای یک فیلد با ویژگی‌های محاسباتیِ محاسبه‌شده |
@@ -917,6 +986,7 @@ export const App = () => (
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | file | `filePreview`, `fileRemove` |
 | فیلدهای دارای `dynamicOptions` | `optionsStatus`, `optionsRetry` (یک `button` ساده، بدون کلاس‌های `button`) |
+| multiStep (از نسخه 1.4.0) | `stepProgress` (خط بالا)، `stepNav` (ردیف دکمه‌ها). «Next» از `submit` و «Back» از `button` استفاده می‌کند |
 
 اسکلتون‌هایی که هنگام بارگذاری جای فیلدها را می‌گیرند کلاس `.rf-skeleton` دارند (پیش از 1.3.0: `.react-loading-skeleton`).
 
@@ -1262,7 +1332,7 @@ const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
 );
 ```
 
-چیزهایی که به تابع نیاز دارند (قانون‌های `custom`، ویژگی‌های محاسباتی، `transformResponse`، callbackهای رویداد) را می‌توان پیش از رندر در کلاینت اضافه کرد.
+چیزهایی که به تابع نیاز دارند (قانون‌های `custom`، ویژگی‌های محاسباتی، `transformResponse`، `onStepChange`، callbackهای رویداد) را می‌توان پیش از رندر در کلاینت اضافه کرد.
 
 ### اسکیما از منابع نامطمئن {#schemas-from-untrusted-sources}
 
@@ -1276,12 +1346,13 @@ if (!errors.length)
   return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
 ```
 
-- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، شرط‌های معیوب، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز و endpointهایی را که به بیرون از سایت شما می‌روند پیدا می‌کند.
+- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، شرط‌های معیوب، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز، endpointهایی که به بیرون از سایت شما می‌روند، و `multiStep` بدون مرحله، با مرحله‌ای که `group` یا `container` نیست، یا `multiStep` دوم در فرم را پیدا می‌کند.
 - `customTypes` نام نوع فیلدها و قانون‌های اعتبارسنجی خودتان است که در محل بررسی ثبت نشده‌اند.
 - در Node و بدون DOM اجرا می‌شود (باید `react` نصب باشد) و تا وقتی آن را import نکنید، چیزی به باندل اضافه نمی‌کند.
 - فهرست خالی یعنی مشکلی پیدا نشده است، نه اینکه اسکیما امن است.
 - در اسکیما نادیده گرفته می‌شوند: `dangerouslySetInnerHTML`، `is`، `srcDoc`، `formAction` و موارد مشابه، handlerهایی که به‌صورت متن نوشته شده‌اند، ویژگی‌های ناشناخته روی تگ‌های چیدمان، و نام تگ‌ها در `options.theme.components` (آنجا کامپوننت بدهید، یا نام تگ را در `FormThemeProvider` بنویسید).
 - هر گزینهٔ فیلد `radio` این‌ها را می‌گیرد: `value`، `label`، `id`، `title`، `style`، `disabled`، `tabIndex`، `data-*` و `aria-*`؛ بقیه نادیده گرفته می‌شوند.
+- هر گزینهٔ فیلد `checkbox` این‌ها را می‌گیرد: `value`، `label` و `disabled`.
 - **محافظت نمی‌شود:** فرمی که چیزی می‌پرسد که نباید (فیلد `text` با برچسب «رمز عبور» یک فیلد `password` نیست)، رمز عبوری که یک شرط `visibility` با آن تعیین می‌کند درخواستی فرستاده شود یا نه (`allowedOrigins` را تنظیم کنید)، درخواست به origin خودتان، ریدایرکت از سوی سرور مجاز، `customProvider`ی که خودش درخواست می‌فرستد، `styles` و `className` که صفحه را بپوشانند یا تصویر بارگذاری کنند، الگوهای کند، ویژگی `form` که با آن یک فیلد می‌تواند جزئی از فرم دیگری در صفحه شود و یک دکمه آن را ارسال کند، و ویژگی‌هایی مانند `href` که کامپوننت‌های خودتان بدون بررسی به کار می‌برند. مقدارهای خراب دیگر هنوز ممکن است خطا پرتاب کنند: یک error boundary دور فرم بگذارید.
 
 ### پر کردن و بازنشانی فرم از بیرون {#fill-and-reset-a-form-from-outside}
@@ -1321,17 +1392,21 @@ const Toolbar = () => {
 - `{ type: "url" }` آدرس‌های نسبی را می‌پذیرد، مگر اینکه `requireAbsolute: true` یا `allowRelative: false` را تنظیم کنید.
 - `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند: مقدار فیلد همان `File` انتخاب‌شده است (پیش از 1.2.1 یک URL ساختگی بود). در عوض آپلود را در `onSubmit` خودتان انجام دهید.
 - `select` مقدار خود را به‌صورت متن ذخیره می‌کند، حتی برای گزینه‌هایی با مقدار عددی.
-- متن‌های داخلی ("Submit"، "Select an option"، "Clear all"، متن‌های `dynamicOptions`، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder`، `submit.text`، `submit.loadingText` و `options.dynamicOptionsStatus` را تنظیم کنید.
+- `select` و `multiSelect` به `disabled` روی یک گزینه توجه نمی‌کنند.
+- یک `multiStep` در هر فرم، بدون مرحله درون مرحله و بدون پریدن به یک مرحله.
+- اگر `customProvider` شما `validateForm` را در بر می‌گیرد، باید آرگومان دوم آن را هم بدهد. وگرنه «Next» در فرم `multiStep` کل فرم را بررسی می‌کند.
+- متن‌های داخلی ("Submit"، "Next"، "Back"، "Step 1 of 3"، "Select an option"، "Clear all"، متن‌های `dynamicOptions`، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder`، `submit.text`، `submit.loadingText`، `options.dynamicOptionsStatus` و در `multiStep` متن‌های `nextText`، `backText` و `progressText` را تنظیم کنید.
 - ویژگی‌های محاسباتی نمی‌توانند async باشند.
 
 ## پیوندها {#links}
 
 - مستندات: https://react-forminate.netlify.app/docs/intro
 - راهنمای استایل‌دهی: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
+- فرم‌های چندمرحله‌ای: https://react-forminate.netlify.app/docs/advanced-features/multi-step-forms
 - npm: https://www.npmjs.com/package/react-forminate
 - کد منبع و issueها: https://github.com/panahi-projects/react-forminate
 - مثال‌های زنده، هر کدام با کدش: https://react-forminate.netlify.app/fa/examples
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - تغییرات نسخه‌ها و نکته‌های پیش از ارتقا: https://react-forminate.netlify.app/fa/changelog (کامل، به انگلیسی: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-این صفحه react-forminate 1.3.1 را توصیف می‌کند.
+این صفحه react-forminate 1.4.0 را توصیف می‌کند.

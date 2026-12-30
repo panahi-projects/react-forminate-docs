@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate for AI agents
 
-Everything you need to build forms with **react-forminate 1.3.1** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
+Everything you need to build forms with **react-forminate 1.4.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
 
 It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and for people. The same text is available as plain Markdown at [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt), and an index of all pages at [llms.txt](https://react-forminate.netlify.app/llms.txt).
 
@@ -19,7 +19,7 @@ It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and f
 Paste this into your agent before you ask it to build a form:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.3.1).
+You are building forms with the npm package "react-forminate" (React, version 1.4.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -67,6 +67,7 @@ Read these first. Most mistakes come from one of them.
 15. **Empty fields that are not `required` skip all other rules.**
 16. **Check a schema that your own code didn't write** (from an API, a user or a language model) with `validateSchema`, and set `allowedOrigins`. See "Schemas from untrusted sources".
 17. **Send the data in `onSubmit`**, not in the `onClick` of a submit button: only `onSubmit` waits for dependent options.
+18. **For a form in steps, use one `multiStep` field** (since 1.4.0). Don't build steps with `visibility` or several forms.
 
 ## Install
 
@@ -148,7 +149,7 @@ All are optional and go in `formData.options`.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `validateFieldsOnBlur` | `true` | `true`: a field is validated when it loses focus, then on every change. `false`: validated while typing |
-| `scrollOnErrorValidation` | `false` | Scroll to the first invalid field on submit |
+| `scrollOnErrorValidation` | `false` | Scroll to the first invalid field on submit and focus it, once the whole check is complete. A `multiStep` form does this by itself |
 | `theme` | none | A `FormTheme` for this form only (see Styling) |
 | `disableDefaultStyling` | `false` | Older switch that removes the default classes of the controls. Prefer `theme.unstyled` |
 | `layout` | block | `{ layoutType: "grid", layoutConfig }` (see Layout) |
@@ -226,12 +227,13 @@ Any other valid HTML attribute in the schema, such as `autoComplete`, `inputMode
 | `file` | File input | depends on `storageFormat` (default: `File`, or `File[]` with `multiple`) |
 | `group` | `fieldset` with `legend` around `fields` | no value of its own |
 | `container` | Layout box around `fields` | no value of its own |
+| `multiStep` | Its `fields` one at a time, as steps, with "Next" and "Back" (since 1.4.0) | no value of its own |
 | `gridview` | Grid of cards from an API, with pagination | the chosen item's value |
 | `button` | `button` | no value |
 | `content` | Text or React content | no value |
 | `spacer` | Empty space | no value |
 
-Fields inside `group` and `container` store their values flat in `values`, by their own `fieldId`.
+Fields inside `group`, `container` and `multiStep` store their values flat in `values`, by their own `fieldId`.
 
 ### Options
 
@@ -240,6 +242,7 @@ Fields inside `group` and `container` store their values flat in `values`, by th
 ```ts
 options: ["Red", "Green"]                                    // value = label
 options: [{ value: "de", label: "Germany" }, { value: 1, label: "One" }]
+options: [{ value: "vip", label: "VIP (sold out)", disabled: true }]   // radio, and checkbox since 1.4.0
 ```
 
 Options can also be computed from other values (see Computed props), or loaded from an API with `dynamicOptions` (`select`, `multiSelect`, `radio`, `checkbox`, `gridview`).
@@ -373,6 +376,69 @@ A layout box. It has no label of its own.
 }
 ```
 
+### multiStep
+
+Since 1.4.0. Shows its `fields` as steps, one at a time. Each step is a `group` or a `container`. A form can have one `multiStep`.
+
+| Prop | Default | Description |
+|------|---------|-------------|
+| `fields` | | The steps |
+| `nextText`, `backText` | `"Next"`, `"Back"` | Button texts. The last step shows the form's own submit button (`options.submit`) in place of "Next" |
+| `progressText` | `"Step {{current}} of {{total}}"` | Line above the step. Can contain `{{current}}`, `{{total}}` and `{{label}}`, the step's label. `""` hides it. The numbers are always Western digits |
+| `onStepChange` | none | `({ stepId, current, total }) => void`: called when the first step is shown and whenever one of these changes. It can't change the step |
+
+```ts
+{
+  fieldId: "wizard",
+  type: "multiStep",
+  nextText: "Continue",
+  fields: [
+    {
+      fieldId: "account", type: "group", label: "Account",
+      fields: [
+        { fieldId: "email", type: "email", label: "Email", required: true, validation: [{ type: "email" }] },
+        { fieldId: "kind", type: "select", label: "Type", options: ["person", "company"] }
+      ]
+    },
+    {
+      fieldId: "company", type: "group", label: "Company",
+      visibility: { dependsOn: "kind", condition: "equals", value: "company" },   // skipped unless true
+      fields: [{ fieldId: "vat", type: "text", label: "VAT", required: true }]
+    },
+    {
+      fieldId: "confirm", type: "group", label: "Confirm",
+      fields: [{ fieldId: "terms", type: "checkbox", label: "I agree", required: true }]
+    }
+  ]
+}
+```
+
+- **"Next"** and Enter validate only the current step, wait for asynchronous rules, and stay on the step with the focus on its first error. `onSubmit` is not called. **"Back"** validates nothing and keeps all values and chosen files.
+- **`onSubmit` is called only from the last step**, with the values of all steps. The whole form is checked again then: if an earlier step has an error, it opens, and `onSubmit(values, false)` is still called.
+- **Put a condition on the step**, not on all of its fields, or the step is shown empty. Fields of a skipped step are not validated, but values entered before stay in `values`.
+- **`disabled` on a step doesn't block it**: its fields are read-only and not validated, and the user still passes through. Use `visibility` to leave a step out.
+- `options.submit.disabled` blocks only the last step. `resetForm` goes back to the first one.
+- Fields outside the `multiStep` stay visible on every step and are checked on submit only.
+- Don't put a `buttonType: "submit"` button in a step: it does the same as "Next".
+- There is no way to jump to a step, neither for the user nor from code.
+
+**Progress outside the form.** A function can't be part of JSON, so attach `onStepChange` in your code:
+
+```tsx
+const [step, setStep] = useState({ current: 1, total: 3 });
+const formData = useMemo<FormDataCollectionType>(() => ({
+  formId: "signup",
+  fields: [{ fieldId: "wizard", type: "multiStep", progressText: "", onStepChange: setStep, fields: steps }]
+}), []);
+
+return (
+  <>
+    <p role="status">Step {step.current} of {step.total}</p>
+    <DynamicForm formData={formData} onSubmit={(values, isValid) => isValid && save(values)} />
+  </>
+);
+```
+
 ### button
 
 | Prop | Default | Description |
@@ -386,7 +452,7 @@ A layout box. It has no label of its own.
 | `icon`, `iconPosition` | `"left"` | An icon, `"left"` or `"right"` of the text |
 | `iconSize`, `iconColor`, `iconBackgroundColor` | none | Size in px and colors of the icon |
 
-A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. It is disabled while `options.submit.disabled` holds (since 1.3.1). A `"reset"` button resets the form.
+A `buttonType: "submit"` button submits the form like the built-in one, so the form's `onSubmit` runs. It is disabled while `options.submit.disabled` holds (since 1.3.1). A reset, or "Back" in a `multiStep` form, during a slow asynchronous rule gives its submit up: neither `onClick` nor `onSubmit` is called (since 1.4.0). A `"reset"` button resets the form.
 
 ### content
 
@@ -584,6 +650,7 @@ validation: [{ type: "iban" }]
 - With `validateFieldsOnBlur: false`: on each change while typing.
 - `checkbox` and `radio` groups: when the user leaves the group, not between its options.
 - On submit: all visible, enabled fields.
+- On "Next" in a `multiStep` form: the visible, enabled fields of the current step.
 - Empty fields that are not `required` pass all rules. Hidden and disabled fields are not validated.
 
 ## Options from an API
@@ -773,6 +840,8 @@ options: {
 
 **Double submits:** return the promise from `onSubmit`. Further submits are ignored until it settles; a promise that never settles blocks the form until it is reset.
 
+**Changes during the check** (since 1.4.0): if a value changes while an asynchronous rule runs, the form is checked again. `onSubmit`, and the `onClick` of a submit button field, get the values on screen with their own `isValid`. A slow rule can therefore run more than once per submit. `resetForm` during the check doesn't stop the form's own submit: the values from before the reset are sent.
+
 **While saving**, set `submit.loadingText` (since 1.3.0) and return the promise from `onSubmit`. The built-in button shows the text and is `aria-disabled` until the promise settles:
 
 ```tsx
@@ -824,7 +893,7 @@ Inside the form (e.g. in a custom field) call the hooks without a `formId`. Anyw
 |--------|-------------|
 | `setValue(fieldId, value)` | Sets a value, as if the user typed it |
 | `validateField(fieldId, value)` | Validates one field |
-| `validateForm(schema)` | Validates all fields; `Promise<boolean>` |
+| `validateForm(schema, fieldIds?)` | Validates all fields, or since 1.4.0 only those in the list (ids of input fields, not of groups), leaving the errors of the others alone; `Promise<boolean>` |
 | `resetForm()` | Back to the initial values, errors cleared, dependent options loaded again |
 | `setTouched(fieldId, bool)`, `setBlurred(fieldId, bool)` | Touched / blurred state |
 | `getFieldSchema(fieldId)` | A field's schema with its computed props resolved |
@@ -917,6 +986,7 @@ export const App = () => (
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | file | `filePreview`, `fileRemove` |
 | Fields with `dynamicOptions` | `optionsStatus`, `optionsRetry` (a plain `button`, without the classes of `button`) |
+| multiStep (since 1.4.0) | `stepProgress` (the line above), `stepNav` (the row of buttons). "Next" uses `submit`, "Back" uses `button` |
 
 The skeletons that stand for fields while they load have the class `.rf-skeleton` (before 1.3.0: `.react-loading-skeleton`).
 
@@ -1262,7 +1332,7 @@ const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
 );
 ```
 
-Things that need functions (`custom` rules, computed props, `transformResponse`, event callbacks) can be added on the client before rendering.
+Things that need functions (`custom` rules, computed props, `transformResponse`, `onStepChange`, event callbacks) can be added on the client before rendering.
 
 ### Schemas from untrusted sources
 
@@ -1276,12 +1346,13 @@ if (!errors.length)
   return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
 ```
 
-- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, malformed conditions, references to missing fields, misspelled properties, tags that are not allowed and endpoints that leave your site.
+- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, malformed conditions, references to missing fields, misspelled properties, tags that are not allowed, endpoints that leave your site, and a `multiStep` without steps, with a step that is no `group` or `container`, or a second one in the form.
 - `customTypes` names your own field types and validation rules that are not registered where the check runs.
 - It runs in Node without a DOM (`react` must be installed) and adds nothing to the bundle unless you import it.
 - An empty list means that nothing was found, not that the schema is safe.
 - Ignored in a schema: `dangerouslySetInnerHTML`, `is`, `srcDoc`, `formAction` and its like, handlers written as text, unknown attributes on layout tags, and tag names in `options.theme.components` (use a component there, or a tag name in `FormThemeProvider`).
 - An option of a `radio` field takes `value`, `label`, `id`, `title`, `style`, `disabled`, `tabIndex`, `data-*` and `aria-*`; anything else is ignored.
+- An option of a `checkbox` field takes `value`, `label` and `disabled`.
 - **Not protected:** a form that asks for things it shouldn't (a `text` field labelled "Password" is not a `password` field), a password that a `visibility` condition probes to decide whether a request is made (set `allowedOrigins`), requests to your own origin, redirects by an allowed server, a `customProvider` with its own requests, `styles` and `className` that cover the page or load images, slow patterns, the `form` attribute, which lets a field join and a `button` submit another form of the page, and props such as `href` that your own components use unchecked. Other malformed values can still throw: keep an error boundary around the form.
 
 ### Fill and reset a form from outside
@@ -1321,17 +1392,21 @@ Work around these instead of expecting them to behave otherwise:
 - `{ type: "url" }` accepts relative URLs unless you set `requireAbsolute: true` or `allowRelative: false`.
 - `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and do nothing. `storageFormat: "remoteUrl"` doesn't upload either: the value is the chosen `File` (before 1.2.1, a made-up URL). Upload in your own `onSubmit` instead.
 - `select` stores its value as text, also for options with numeric values.
-- The built-in texts ("Submit", "Select an option", "Clear all", the texts for `dynamicOptions`, the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder`, `submit.text`, `submit.loadingText` and `options.dynamicOptionsStatus` for other languages.
+- `select` and `multiSelect` ignore `disabled` on an option.
+- One `multiStep` per form, no steps inside steps, and no jumping to a step.
+- A `customProvider` that wraps `validateForm` has to pass its second argument on. Otherwise "Next" in a `multiStep` form checks the whole form.
+- The built-in texts ("Submit", "Next", "Back", "Step 1 of 3", "Select an option", "Clear all", the texts for `dynamicOptions`, the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder`, `submit.text`, `submit.loadingText`, `options.dynamicOptionsStatus`, and the `nextText`, `backText` and `progressText` of a `multiStep` for other languages.
 - Computed props can't be async.
 
 ## Links
 
 - Documentation: https://react-forminate.netlify.app/docs/intro
 - Styling guide: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
+- Multi-step forms: https://react-forminate.netlify.app/docs/advanced-features/multi-step-forms
 - npm: https://www.npmjs.com/package/react-forminate
 - Source and issues: https://github.com/panahi-projects/react-forminate
 - Live examples, each with its code: https://react-forminate.netlify.app/examples
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - Changelog, with what to check before upgrading: https://react-forminate.netlify.app/changelog (complete: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-This page describes react-forminate 1.3.1.
+This page describes react-forminate 1.4.0.
