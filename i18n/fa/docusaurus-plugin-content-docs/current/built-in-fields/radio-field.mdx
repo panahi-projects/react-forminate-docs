@@ -16,7 +16,7 @@ sidebar_position: 4
 ```tsx
 interface RadioFieldType extends BaseField {
   type: "radio";
-  options: Array<string | { value: string | number, label: string | number }>;
+  options: Array<string | { value: string | number, label: string | number, disabled?: boolean }>;
   dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field, since 1.3.0
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes for each radio item
@@ -60,6 +60,8 @@ function BasicRadioExample() {
 ```
 
 فرم `value` را همان‌طور که نوشته‌اید ذخیره می‌کند: `{ value: 1 }` عدد `1` می‌دهد.
+
+به گزینه‌ای که نباید انتخاب شود `disabled: true` بدهید: `{ value: "pro", label: "Pro (sold out)", disabled: true }`.
 
 ### گزینه‌های چیدمان {#layout-options}
 

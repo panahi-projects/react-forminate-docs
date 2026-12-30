@@ -16,7 +16,7 @@ Checkbox fields allow users to select multiple options from a set (checkbox grou
 ```tsx
 interface CheckboxFieldType extends BaseField {
   type: "checkbox";
-  options?: Array<string | { value: string | number, label: string | number }>;
+  options?: Array<string | { value: string | number, label: string | number, disabled?: boolean }>;
   dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field, since 1.3.0
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes per checkbox
@@ -85,6 +85,21 @@ function CheckboxGroupExample() {
   _defaultValue: ["persian"]
 }
 ```
+
+#### Disabled Options
+Since **1.4.0**, `disabled: true` on an option keeps users from ticking or unticking it:
+```tsx
+{
+  fieldId: "delivery",
+  type: "checkbox",
+  label: "Delivery days",
+  options: [
+    { value: "sat", label: "Saturday" },
+    { value: "sun", label: "Sunday (fully booked)", disabled: true }
+  ]
+}
+```
+An option in `_defaultValue` that is disabled stays ticked and is submitted. To disable the whole field, set `disabled` on the field. The options of a [radio field](./radio-field.mdx) work the same way; `select` and `multiSelect` ignore `disabled` on an option.
 
 #### Single Checkbox (Agreement)
 ```tsx

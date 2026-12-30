@@ -16,7 +16,7 @@ sidebar_position: 5
 ```tsx
 interface CheckboxFieldType extends BaseField {
   type: "checkbox";
-  options?: Array<string | { value: string | number, label: string | number }>;
+  options?: Array<string | { value: string | number, label: string | number, disabled?: boolean }>;
   dynamicOptions?: DynamicOptionsConfig; // Same config as the Select field, since 1.3.0
   layout?: "inline" | "column"; // Display direction
   itemsClassName?: string;      // CSS classes per checkbox
@@ -85,6 +85,21 @@ function CheckboxGroupExample() {
   _defaultValue: ["persian"]
 }
 ```
+
+#### گزینه‌های غیرفعال {#disabled-options}
+از نسخه **1.4.0**، با `disabled: true` روی یک گزینه، کاربر نمی‌تواند تیک آن را بزند یا بردارد:
+```tsx
+{
+  fieldId: "delivery",
+  type: "checkbox",
+  label: "Delivery days",
+  options: [
+    { value: "sat", label: "Saturday" },
+    { value: "sun", label: "Sunday (fully booked)", disabled: true }
+  ]
+}
+```
+گزینهٔ غیرفعالی که در `_defaultValue` باشد تیک‌خورده می‌ماند و ارسال می‌شود. برای غیرفعال کردن کل فیلد، `disabled` را روی خود فیلد بگذارید. گزینه‌های [فیلد رادیو](./radio-field.mdx) هم همین‌طور کار می‌کنند؛ `select` و `multiSelect` به `disabled` روی یک گزینه توجه نمی‌کنند.
 
 #### چک‌باکس تکی (موافقت‌نامه) {#single-checkbox-agreement}
 ```tsx

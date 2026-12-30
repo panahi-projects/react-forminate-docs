@@ -73,7 +73,7 @@ const emailError = useFormError("email", "signupForm");
 |--------|-------------|
 | `setValue(fieldId, value)` | یک فیلد را به‌روزرسانی می‌کند. نمایش فیلدها و فیلدهای وابسته بلافاصله به‌روز می‌شوند؛ اگر فیلد قبلاً فوکوس را از دست داده باشد (یا وقتی `validateFieldsOnBlur` برابر `false` است)، دوباره اعتبارسنجی می‌شود. |
 | `validateField(fieldId, value)` | یک فیلد را اعتبارسنجی می‌کند. |
-| `validateForm(formSchema)` | همه فیلدهای قابل مشاهده را اعتبارسنجی می‌کند. `Promise<boolean>` برمی‌گرداند. |
+| `validateForm(formSchema, fieldIds?)` | همه فیلدهای قابل مشاهده، یا [فقط فیلدهای فهرست](#validate-some-of-the-fields)، را اعتبارسنجی می‌کند. `Promise<boolean>` برمی‌گرداند. |
 | `resetForm()` | مقدارها را به حالت اولیه (`_defaultValue`) برمی‌گرداند و خطاها و وضعیت touched را پاک می‌کند. |
 | `setTouched(fieldId, boolean)` | یک فیلد را به‌عنوان touched (دست‌خورده) علامت می‌زند. |
 | `setBlurred(fieldId, boolean)` | یک فیلد را به‌عنوان blurred (فوکوس از دست داده) علامت می‌زند (در اعتبارسنجی هنگام blur استفاده می‌شود). |
@@ -87,6 +87,23 @@ const { resetForm } = useFormActions("checkoutForm");
 
 <button type="button" onClick={() => resetForm()}>Start over</button>
 ```
+
+### اعتبارسنجی بعضی از فیلدها {#validate-some-of-the-fields}
+از نسخه **1.4.0**، آرگومان دوم `validateForm` فهرستی از شناسهٔ فیلدهاست. فقط همین فیلدها را بررسی می‌کند و به خطای بقیه دست نمی‌زند. از آن برای بخشی از فرم استفاده کنید، مثلاً مرحله‌هایی که خودتان می‌سازید:
+```tsx
+const { validateForm } = useFormActions("signup");
+
+const next = async () => {
+  if (await validateForm(formData, ["email", "kind"])) openNextStep();
+};
+```
+
+- شناسهٔ فیلدهای ورودی را بنویسید، نه شناسهٔ `group` یا `container`. فیلدهای تودرتو هم پیدا می‌شوند.
+- فیلدهای پنهان و غیرفعال، حتی اگر در فهرست باشند، اعتبارسنجی نمی‌شوند.
+- نه اسکرول می‌کند و نه فوکوس را جابه‌جا می‌کند.
+- اگر برنامهٔ شما `customProvider` خودش را دارد و `validateForm` را در بر می‌گیرد، آرگومان دوم را هم به آن بدهید.
+
+برای مرحله‌های آماده با «Next» و «Back» از [فیلد `multiStep`](./multi-step-forms.mdx) استفاده کنید.
 
 ### پر کردن فرم با کد {#fill-the-form-programmatically}
 ```tsx

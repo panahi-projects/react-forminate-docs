@@ -67,8 +67,8 @@ interface SchemaIssue {
 
 | شدت | نمونه‌ها |
 |----------|----------|
-| `error` | نبودن `formId`، `fieldId` یا `type`، ‏`fieldId` تکراری، نوع فیلد یا قانون اعتبارسنجی ناشناخته، `pattern` نامعتبر، شرط، `dependsOn` یا `equalTo` که به فیلدی ناموجود اشاره کند، [شرط معیوب](../advanced-features/conditional-fields.mdx#malformed-conditions)، گزینه‌هایی که فهرست نیستند، تگ غیرمجاز در `as`، یک object در جایی که متن نمایش داده می‌شود، نام تگ در `theme.components`، فیلدهایی که خودشان را در بر دارند |
-| `warning` | ویژگی‌ای که به نظر غلط املایی دارد، مانند `requierd`، ‏endpointی در `dynamicOptions` که به بیرون از سایت شما می‌رود، استفاده از فیلد `password` در endpoint، ویژگی‌هایی که نادیده گرفته می‌شوند، مانند `onfocus` یا `formAction`، ‏`style`ی که به‌صورت متن نوشته شده، `debounce`ی که عدد نیست، گزینه‌هایی که کاری نمی‌کنند، مانند `uploadUrl` |
+| `error` | نبودن `formId`، `fieldId` یا `type`، ‏`fieldId` تکراری، نوع فیلد یا قانون اعتبارسنجی ناشناخته، `pattern` نامعتبر، شرط، `dependsOn` یا `equalTo` که به فیلدی ناموجود اشاره کند، [شرط معیوب](../advanced-features/conditional-fields.mdx#malformed-conditions)، گزینه‌هایی که فهرست نیستند، تگ غیرمجاز در `as`، یک object در جایی که متن نمایش داده می‌شود، نام تگ در `theme.components`، فیلدهایی که خودشان را در بر دارند، [`multiStep`](../advanced-features/multi-step-forms.mdx) بدون مرحله، مرحله‌ای که `group` یا `container` نیست، `multiStep` دوم |
+| `warning` | ویژگی‌ای که به نظر غلط املایی دارد، مانند `requierd`، ‏endpointی در `dynamicOptions` که به بیرون از سایت شما می‌رود، استفاده از فیلد `password` در endpoint، ویژگی‌هایی که نادیده گرفته می‌شوند، مانند `onfocus` یا `formAction`، ‏`style`ی که به‌صورت متن نوشته شده، `debounce`ی که عدد نیست، گزینه‌هایی که کاری نمی‌کنند، مانند `uploadUrl`، دکمهٔ ارسال درون یک مرحله، جانگهدار ناشناخته در `progressText` |
 
 - **نوع‌های خودتان.** نوع فیلدها و قانون‌های اعتبارسنجی‌ای را که در محل بررسی ثبت نشده‌اند (مثلاً روی سرور) نام ببرید: `validateSchema(schema, { customTypes: ["rating"] })`.
 - **روی سرور.** به DOM نیاز ندارد، پس در Node ساده هم اجرا می‌شود؛ مثلاً پیش از ذخیره کردن اسکیما. فقط باید `react` آنجا نصب باشد.
@@ -119,6 +119,8 @@ const HelpLink = ({ children }) => <a href="/help">{children}</a>;
 - handlerهایی که به‌صورت متن نوشته شده‌اند، مانند `onfocus`. تابع‌ها در کد خودتان کار می‌کنند.
 
 هر گزینهٔ فیلد `radio` علاوه بر `value` و `label` این‌ها را می‌پذیرد: `id`، `title`، `style`، `disabled`، `tabIndex`، `data-*` و `aria-*`.
+
+گزینهٔ فیلد `checkbox` فقط از `value`، `label` و `disabled` استفاده می‌کند.
 
 در `options.theme.components` یک اسکیما فقط کامپوننت‌های React به حساب می‌آیند. برای استفاده از یک custom element مانند `my-input`، آن را در `FormThemeProvider` برنامهٔ خودتان تنظیم کنید.
 

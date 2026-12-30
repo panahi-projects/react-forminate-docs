@@ -21,3 +21,4 @@ export { Code20 } from "./Code20";
 export { Code21 } from "./Code21";
 export { Code22 } from "./Code22";
 export { Code23 } from "./Code23";
+export { Code24 } from "./Code24";

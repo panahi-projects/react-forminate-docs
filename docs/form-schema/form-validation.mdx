@@ -494,7 +494,7 @@ Implementation Example:
 
 When to Use Manual Validation:
 
-    - Custom submission workflows (e.g., multi-step forms)
+    - Custom submission workflows (e.g., [a part of the form at a time](../advanced-features/form-hooks.mdx#validate-some-of-the-fields))
     - Conditional validation (validate only when certain criteria are met)
     - Asynchronous validation (after API checks or complex calculations)
     - UI/UX requirements (delayed validation feedback)
@@ -507,6 +507,8 @@ Benefits:
     - Clean separation of validation and submission logic
 
 The example shows how to combine `useFormValues` and `useFormActions` to create a flexible validation flow while maintaining access to all form state.
+
+For a form in steps, you don't need any of this: the [`multiStep` field](../advanced-features/multi-step-forms.mdx) checks each step before it opens the next.
 
 ## Complete Example
 

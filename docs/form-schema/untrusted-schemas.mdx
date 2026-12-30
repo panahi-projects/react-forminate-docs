@@ -67,8 +67,8 @@ interface SchemaIssue {
 
 | Severity | Examples |
 |----------|----------|
-| `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a condition, `dependsOn` or `equalTo` that names a missing field, a [malformed condition](../advanced-features/conditional-fields.mdx#malformed-conditions), options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves |
-| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction`, a `style` written as text, a `debounce` that is not a number, options that do nothing, such as `uploadUrl` |
+| `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a condition, `dependsOn` or `equalTo` that names a missing field, a [malformed condition](../advanced-features/conditional-fields.mdx#malformed-conditions), options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves, a [`multiStep`](../advanced-features/multi-step-forms.mdx) without steps, a step that is no `group` or `container`, a second `multiStep` |
+| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction`, a `style` written as text, a `debounce` that is not a number, options that do nothing, such as `uploadUrl`, a submit button inside a step, an unknown placeholder in `progressText` |
 
 - **Your own types.** Name the field types and validation rules that are not registered where the check runs, for example on a server: `validateSchema(schema, { customTypes: ["rating"] })`.
 - **On a server.** It needs no DOM, so it also runs in plain Node, for example before you save a schema. `react` has to be installed there.
@@ -119,6 +119,8 @@ These elements, and the options of a `radio` field, take only known attributes. 
 - handlers written as text, such as `onfocus`. Functions in your own code work.
 
 An option of a `radio` field accepts `id`, `title`, `style`, `disabled`, `tabIndex`, `data-*` and `aria-*` besides `value` and `label`.
+
+An option of a `checkbox` field uses only `value`, `label` and `disabled`.
 
 In `options.theme.components` of a schema, only React components count. To use a custom element such as `my-input`, set it in your app's `FormThemeProvider`.
 

@@ -110,6 +110,16 @@ A promise that never settles blocks the form until it is reset, so give your req
 
 If you set a [`debounce`](./dynamic-options.mdx#debounce), a submit also waits for options that depend on a changed field.
 
+### Changes During the Check
+
+An asynchronous `custom` rule takes time, and the user can go on typing meanwhile. Since **1.4.0**, the form is checked again if a value changes during the check. `onSubmit` is still called once per submit, and it gets the values on screen with the `isValid` that belongs to them.
+
+- If the new values turn on [`options.submit.disabled`](#disabling-the-submit-button), nothing is submitted.
+- A slow rule can run more than once for one submit. From the third check on, it isn't asked again about a value it has just answered for. A field with such a rule that changes itself all the time is submitted with the values of the tenth check.
+- `resetForm` during the check doesn't stop the form's own submit: what was entered before the reset is submitted. The submit of a [`button` field](../built-in-fields/button-field.mdx#tips) is given up instead.
+
+If you call `validateForm` yourself, it checks the values of that moment, once.
+
 ### Replacing the Button
 `component` is rendered inside the `<form>` in place of the default button. A `type="submit"` button submits the form as usual: the form is validated and `onSubmit` is called.
 
@@ -149,6 +159,8 @@ A `button` field with `buttonType: "submit"` validates the form and receives the
 ```
 
 See the [Button field](../built-in-fields/button-field.mdx) for reset buttons, custom actions and a live demo.
+
+In a [multi-step form](./multi-step-forms.mdx#the-final-submit), the last step shows the form's own submit button, so you don't need one of your own.
 
 ## Submit Button Outside the Form
 
@@ -224,7 +236,7 @@ Provides access to form state and methods:
 |-----------------|------------|---------------------------------|
 | `values`        | `object`   | Current form values             |
 | `errors`        | `object`   | Form validation errors          |
-| `validateForm`  | `(formSchema) => Promise<boolean>` | Validates entire form |
+| `validateForm`  | `(formSchema, fieldIds?) => Promise<boolean>` | Validates the entire form, or [some fields](./form-hooks.mdx#validate-some-of-the-fields) |
 | `validateField` | `function` | Validates specific field        |
 | `setValue`      | `function` | Updates field value             |
 | `touched`       | `object`   | Tracked field touched states    |

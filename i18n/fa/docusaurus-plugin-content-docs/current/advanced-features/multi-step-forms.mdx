@@ -1,0 +1,266 @@
+---
+title: "فرم چندمرحله‌ای در React با اسکیما"
+description: "با فیلد multiStep فرم بلند React را به چند مرحله تقسیم کنید: هر مرحله پیش از مرحلهٔ بعد بررسی می‌شود، مرحله‌ها شرطی می‌شوند و همه‌چیز یک‌جا ارسال می‌شود."
+sidebar_label: "فرم‌های چندمرحله‌ای"
+sidebar_position: 4.5
+---
+import { Code24 } from "@site/src/components/Codes"
+
+# فرم‌های چندمرحله‌ای
+
+پر کردن یک فرم بلند وقتی به چند مرحله تقسیم شود آسان‌تر است. فیلد `multiStep` محتوای `fields` خود را یکی پس از دیگری نشان می‌دهد، هر مرحله را پیش از باز کردن مرحلهٔ بعد بررسی می‌کند و در پایان مقدارهای همهٔ مرحله‌ها را با هم می‌فرستد.
+
+:::info
+فرم‌های چندمرحله‌ای به **react-forminate 1.4.0** یا جدیدتر نیاز دارند. فرمی که مرحله ندارد کد آن را دانلود نمی‌کند.
+:::
+
+<Code24
+    description="A multi-step sign-up form in React-Forminate: each step is checked before the next one opens, and the company step only shows up when it is needed."
+    features={[
+      "multiStep field",
+      "Validation per step",
+      "Conditional step",
+      "Progress text",
+      "One submit for all steps"
+    ]}
+    keywords={[
+      "react multi-step form",
+      "react form wizard",
+      "multiStep",
+      "form steps validation",
+      "conditional form step",
+      "react-forminate"
+    ]}
+/>
+
+## اسکیما {#the-schema}
+
+یک فیلد `multiStep` در فرم خود بگذارید. هر عضو `fields` آن یک مرحله است و هر مرحله یک [`group`](../built-in-fields/group.mdx) یا [`container`](../built-in-fields/container.mdx) با فیلدهایی که باید نمایش داده شوند:
+
+```tsx
+const formData = {
+  formId: "signup",
+  options: { submit: { text: "Create account" } },
+  fields: [
+    {
+      fieldId: "wizard",
+      type: "multiStep",
+      fields: [
+        {
+          fieldId: "account",
+          type: "group",
+          label: "Account",
+          fields: [
+            { fieldId: "email", type: "email", label: "Email", required: true }
+          ]
+        },
+        {
+          fieldId: "confirm",
+          type: "group",
+          label: "Confirm",
+          fields: [
+            { fieldId: "terms", type: "checkbox", label: "I accept the terms", required: true }
+          ]
+        }
+      ]
+    }
+  ]
+};
+```
+
+| ویژگی          | نوع        | توضیحات | پیش‌فرض |
+|----------------|------------|-------------|---------|
+| `type`         | `"multiStep"` | | **الزامی** |
+| `fieldId`      | `string`   | شناسهٔ یکتای فیلد | **الزامی** |
+| `fields`       | `array`    | مرحله‌ها؛ هر کدام یک `group` یا `container` | **الزامی** |
+| `nextText`     | `string`   | متن دکمهٔ «Next» | `"Next"` |
+| `backText`     | `string`   | متن دکمهٔ «Back» | `"Back"` |
+| `progressText` | `string`   | [خط بالای مرحله](#button-and-progress-texts). متن خالی آن را پنهان می‌کند | `"Step {{current}} of {{total}}"` |
+| `onStepChange` | `function` | [با مرحله‌ای که روی صفحه است فراخوانی می‌شود](#show-the-progress-outside-the-form) | |
+| `label`        | `string`   | بالای مرحله‌ها نمایش داده می‌شود و نام آن‌ها برای صفحه‌خوان‌هاست | |
+
+خود مرحله‌ها مقداری ندارند. همهٔ فیلدها، در هر مرحله‌ای که باشند، مقدارشان را به‌صورت تخت و با `fieldId` خودشان در `values` ذخیره می‌کنند.
+
+`group` برچسب (`label`) خود را مانند عنوان مرحله نشان می‌دهد. `container` برچسبی نشان نمی‌دهد، اما `progressText` می‌تواند از آن استفاده کند. برای مرحله‌ای که فیلدهایش کنار هم باشند، یک `container` با `columns` به کار ببرید.
+
+## دکمه‌های Next و Back {#next-and-back}
+
+**«Next»** فقط فیلدهای مرحلهٔ فعلی را بررسی می‌کند:
+
+- اگر معتبر باشند، مرحلهٔ بعد باز می‌شود.
+- اگر نه، مرحله عوض نمی‌شود، صفحه تا اولین فیلد دارای خطا اسکرول می‌شود و فوکوس به آن می‌رود.
+- منتظر قانون `custom` ناهمگام می‌ماند. اگر کاربر در این فاصله مقداری را تغییر دهد، مرحله دوباره بررسی می‌شود؛ پس مرحلهٔ بعد فقط وقتی باز می‌شود که مقدارهای روی صفحه معتبر باشند.
+- `onSubmit` فراخوانی نمی‌شود و [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button) جلوی آن را نمی‌گیرد.
+
+کلید **Enter** در یک فیلد همان کار «Next» را می‌کند.
+
+**«Back»** چیزی را بررسی نمی‌کند و همهٔ آنچه کاربر وارد کرده، از جمله فایل‌های انتخاب‌شده، را نگه می‌دارد. اگر «Next» هنوز منتظر یک قانون کند باشد، «Back» آن را لغو می‌کند.
+
+`resetForm` و [دکمهٔ بازنشانی](../built-in-fields/button-field.mdx#reset-button) به مرحلهٔ اول برمی‌گردند.
+
+## مرحله‌های شرطی {#conditional-steps}
+
+به یک مرحله [`visibility`](./conditional-fields.mdx) بدهید تا وقتی شرط برقرار نیست از آن رد شود. `{{total}}` فقط مرحله‌های باقی‌مانده را می‌شمارد:
+
+```tsx
+{
+  fieldId: "company",
+  type: "group",
+  label: "Company",
+  visibility: { dependsOn: "kind", condition: "equals", value: "company" },
+  fields: [
+    { fieldId: "vat", type: "text", label: "VAT number", required: true }
+  ]
+}
+```
+
+- **شرط را روی خود مرحله بگذارید**، نه روی تک‌تک فیلدهای آن. مرحله‌ای که همهٔ فیلدهایش پنهان باشند باز هم نمایش داده می‌شود، ولی خالی.
+- فیلدهای مرحله‌ای که از آن رد می‌شویم اعتبارسنجی نمی‌شوند. مانند هر فیلد پنهان دیگر، مقداری که قبلاً وارد شده **در `values` می‌ماند**؛ اگر نمی‌خواهید ارسال شود خودتان آن را حذف کنید.
+- اگر مرحلهٔ فعلی پنهان شود، نزدیک‌ترین مرحلهٔ پیش از آن باز می‌شود. اگر مرحله‌ای پیش از مرحلهٔ فعلی ظاهر شود، کاربر همان‌جا که هست می‌ماند.
+
+### مرحله‌های غیرفعال {#disabled-steps}
+
+`disabled` روی یک مرحله، مانند هر `group` دیگر، فیلدهای آن را فقط‌خواندنی می‌کند و آن‌ها اعتبارسنجی نمی‌شوند. **اما جلوی مرحله را نمی‌گیرد:** کاربر همچنان به آن می‌رسد و از آن می‌گذرد. برای کنار گذاشتن یک مرحله از `visibility` استفاده کنید.
+
+## ارسال نهایی {#the-final-submit}
+
+مرحلهٔ آخر به‌جای «Next» دکمهٔ ارسال خود فرم را با [`options.submit`](./custom-submit.mdx#customizing-the-default-button) شما نشان می‌دهد. فقط همین مرحله `onSubmit` را فراخوانی می‌کند، با مقدارهای همهٔ مرحله‌ها:
+
+```tsx
+<DynamicForm
+  formData={formData}
+  onSubmit={(values, isValid) => {
+    if (isValid) save(values);
+  }}
+/>
+```
+
+- **کل فرم یک بار دیگر بررسی می‌شود**، چون پاسخی در مرحله‌های بعد می‌تواند پاسخی قبلی را نادرست کند. اگر مرحله‌ای قبلی خطا داشته باشد، همان مرحله باز می‌شود و فوکوس به فیلد دارای خطا می‌رود. `onSubmit(values, false)` مثل همیشه فراخوانی می‌شود، پس `isValid` را بررسی کنید.
+- **`options.submit.disabled`** فقط جلوی همین مرحلهٔ آخر را می‌گیرد.
+- اگر کاربر هنگام اجرای یک قانون کند مقداری را تغییر دهد، فرم [دوباره بررسی می‌شود](./custom-submit.mdx#changes-during-the-check). اگر مقدار تازه مرحلهٔ دیگری اضافه کند، آن مرحله باز می‌شود و چیزی ارسال نمی‌شود. اگر کاربر به عقب برگردد و چیزی را تغییر دهد، ارسال لغو می‌شود.
+- دکمه را با `submit: { visible: false }` فقط وقتی پنهان کنید که راه دیگری برای ارسال دارید. در این حالت مرحلهٔ آخر فقط «Back» دارد.
+
+فیلدهای **بیرون** از `multiStep` در همهٔ مرحله‌ها دیده می‌شوند. «Next» آن‌ها را بررسی نمی‌کند، ارسال نهایی می‌کند.
+
+:::tip
+در یک مرحله فیلد `button` با `buttonType: "submit"` نگذارید. این دکمه همان کار «Next» را می‌کند که هر مرحله از قبل دارد، و `onClick` آن کل فرم را بررسی می‌کند.
+:::
+
+## متن دکمه‌ها و پیشرفت {#button-and-progress-texts}
+
+```tsx
+{
+  fieldId: "wizard",
+  type: "multiStep",
+  nextText: "Continue",
+  backText: "Previous",
+  progressText: "{{label}} ({{current}}/{{total}})", // "Account (1/3)"
+  fields: [/* ... */]
+}
+```
+
+`progressText` می‌تواند `{{current}}`، `{{total}}` و `{{label}}` را در خود داشته باشد؛ آخری `label` مرحله است، اگر متن باشد. هر جانگهدار دیگری همان‌طور که نوشته شده نمایش داده می‌شود. این متن‌ها به‌طور پیش‌فرض انگلیسی‌اند، پس برای زبان دیگر هر سه را تنظیم کنید؛ مثلاً `nextText: "بعدی"`، `backText: "قبلی"` و `progressText: "مرحلهٔ {{current}} از {{total}}"`.
+
+عددها همیشه با رقم‌های لاتین (1, 2, 3) نوشته می‌شوند. برای رقم‌های فارسی، [پیشرفت را خودتان نمایش دهید](#show-the-progress-outside-the-form).
+
+## نمایش پیشرفت بیرون از فرم {#show-the-progress-outside-the-form}
+
+`onStepChange` هنگام نمایش اولین مرحله، و هر بار که یکی از مقدارهای `{ stepId, current, total }` تغییر کند، با آن‌ها فراخوانی می‌شود. `stepId` همان `fieldId` مرحله است. با آن می‌توانید در هر جای صفحه سربرگ یا نوار پیشرفت بسازید:
+
+```tsx
+import { useMemo, useState } from "react";
+import { DynamicForm, type FormDataCollectionType } from "react-forminate";
+
+export const SignUp = () => {
+  const [step, setStep] = useState({ current: 1, total: 3 });
+
+  const formData = useMemo<FormDataCollectionType>(
+    () => ({
+      formId: "signup",
+      fields: [
+        {
+          fieldId: "wizard",
+          type: "multiStep",
+          progressText: "",      // The header replaces the built-in line
+          onStepChange: setStep,
+          fields: steps          // Your steps, defined outside the component
+        }
+      ]
+    }),
+    []
+  );
+
+  return (
+    <>
+      <header>
+        <h1>Create your account</h1>
+        <p role="status">Step {step.current} of {step.total}</p>
+        <progress value={step.current} max={step.total} aria-hidden="true" />
+      </header>
+      <DynamicForm formData={formData} onSubmit={save} />
+    </>
+  );
+};
+```
+
+- فقط مرحله را گزارش می‌کند و نمی‌تواند آن را عوض کند.
+- وقتی «Next» خطایی پیدا کند مرحله عوض نمی‌شود و این تابع هم فراخوانی نمی‌شود.
+- قالب عددها در اختیار شماست؛ مثلاً `step.current.toLocaleString("fa-IR")` رقم‌های فارسی می‌دهد.
+
+نمونهٔ زندهٔ آن را در [مثال فرم چندمرحله‌ای](/examples/multi-step) ببینید.
+
+## دسترس‌پذیری {#accessibility}
+
+- **فوکوس.** پس از «Next» یا «Back» فوکوس به خط پیشرفت می‌رود تا صفحه‌خوان مثلاً «Step 2 of 3» را بخواند و کلید Tab وارد مرحله شود. بدون این خط، فوکوس به خود مرحله می‌رود. هنگام بارگذاری اولیهٔ فرم، فوکوس جابه‌جا نمی‌شود.
+- **خطاها.** پس از بررسی ناموفق، فوکوس به اولین فیلد دارای خطا می‌رود. برای این کار به [`scrollOnErrorValidation`](../form-schema/global-options.mdx#scrollonerrorvalidation) نیازی ندارید.
+- **نام.** مرحله‌ها یک `role="group"` هستند. با `label` یا `ariaLabel` فیلد به آن نام بدهید.
+- **سربرگ خودتان.** اگر خط پیشرفت را پنهان می‌کنید، مانند مثال بالا به متنی که جای آن را می‌گیرد `role="status"` بدهید تا تغییرش خوانده شود.
+- **دابل‌کلیک.** کلیک دومِ دابل‌کلیک روی «Next» نادیده گرفته می‌شود تا کسی ناخواسته از مرحله‌ای نپرد یا فرم را نفرستد.
+
+## استایل‌دهی {#styling}
+
+تم برای مرحله‌ها دو بخش دارد: `stepProgress` برای خط بالای مرحله و `stepNav` برای ردیف دکمه‌ها. «Next» کلاس‌های `submit` و «Back» کلاس‌های `button` را می‌گیرد:
+
+```tsx
+const theme = {
+  classNames: {
+    stepProgress: "text-sm text-slate-500",
+    stepNav: "mt-6 flex items-center gap-4"
+  },
+  fields: {
+    multiStep: { button: "btn btn-ghost" } // Only "Back", not your button fields
+  }
+};
+```
+
+دکمه‌ها به‌طور پیش‌فرض کنار هم قرار می‌گیرند. با کلاس‌های خودتان برای `stepNav`، یا با `unstyled`، این ردیف چیدمانی ندارد مگر اینکه خودتان به آن بدهید. [استایل‌دهی و تم‌ها](../customization/custom-themes-styling.mdx#parts-of-a-form) را ببینید.
+
+## اسکیما از سرور {#schemas-from-a-server}
+
+همه‌چیز جز `onStepChange` دادهٔ ساده است، پس مرحله‌ها می‌توانند از یک API یا CMS بیایند. JSON نمی‌تواند تابع داشته باشد، پس `onStepChange` را در کد خود اضافه کنید:
+
+```tsx
+const formData = useMemo(
+  () => ({
+    ...schema,
+    fields: schema.fields.map((field) =>
+      field.type === "multiStep" ? { ...field, onStepChange: setStep } : field
+    )
+  }),
+  [schema]
+);
+```
+
+[`validateSchema`](../form-schema/untrusted-schemas.mdx#validateschema) این‌ها را پیدا می‌کند: `multiStep` بدون مرحله، مرحله‌ای که `group` یا `container` نیست، و `multiStep` دوم.
+
+## ساختن مرحله‌های خودتان {#steps-of-your-own}
+
+اگر مرحله‌های آماده با طراحی شما جور نیستند، خودتان آن‌ها را بسازید و بخشی از فرم را با [`validateForm(form, fieldIds)`](./form-hooks.mdx#validate-some-of-the-fields) بررسی کنید.
+
+## محدودیت‌ها {#limits}
+
+- **یک `multiStep` در هر فرم.** مرحله درون مرحله کار نمی‌کند.
+- **کاربر هر بار یک مرحله جابه‌جا می‌شود**، با «Next» و «Back». نه کاربر می‌تواند به یک مرحله بپرد و نه کد شما می‌تواند مرحله‌ای را باز کند.
+- **رقم‌های لاتین** در `progressText`.
+- **Provider خودتان:** اگر از `customProvider` استفاده می‌کنید و `validateForm` را در بر می‌گیرد، آرگومان دوم را هم به آن بدهید. بدون آن، «Next» کل فرم را بررسی می‌کند و پشت فیلدهای مرحله‌های بعد گیر می‌کند.
+- **نوع خودتان:** اگر برنامهٔ شما نوع فیلدی به نام `multiStep` ثبت کرده باشد، همان استفاده می‌شود.
