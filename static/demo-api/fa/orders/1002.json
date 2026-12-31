@@ -1,0 +1,8 @@
+{
+  "customer": { "name": "امیر رضایی" },
+  "items": [
+    { "value": "mug", "label": "ماگ" },
+    { "value": "notebook", "label": "دفتر یادداشت" },
+    { "value": "pen", "label": "خودکار" }
+  ]
+}

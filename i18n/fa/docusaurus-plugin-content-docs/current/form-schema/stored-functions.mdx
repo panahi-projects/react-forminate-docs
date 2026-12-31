@@ -1,0 +1,202 @@
+---
+title: "ذخیرهٔ اسکیمای فرم با تابع‌هایش در JSON"
+description: "اسکیمای فرم React را با تابع‌هایش در پایگاه داده ذخیره و دوباره بارگذاری کنید: stringifySchema، ‏parseSchema، ‏$fn، ‏$host، محدودیت‌ها و آنچه امن نمی‌شود."
+sidebar_label: "تابع‌های ذخیره‌شده"
+sidebar_position: 3.5
+---
+import { Code29 } from "@site/src/components/Codes"
+
+# تابع‌های ذخیره‌شده
+
+JSON نمی‌تواند تابع داشته باشد، اما اسکیما اغلب به چند تابع نیاز دارد: یک [قانون `custom`](./form-validation.mdx#custom-validation)، یک [برچسب محاسباتی](../advanced-features/functional-props.mdx)، یک `transformResponse`. ‏`stringifySchema` اسکیما را **همراه با** تابع‌هایش به JSON تبدیل می‌کند و `parseSchema` دوباره از آن اسکیمایی برای `DynamicForm` می‌سازد.
+
+:::info
+همهٔ موارد این صفحه به **react-forminate 1.6.0** یا بالاتر نیاز دارند.
+:::
+
+<Code29
+    description="A React-Forminate form made from stored JSON with parseSchema: a custom rule and a computed text are functions stored as text, and another rule is a function of the app that the JSON names."
+    features={[
+      "Functions stored as text",
+      "Editable JSON with a live form",
+      "A function of the app by its name",
+      "validateSchema with parseSchema"
+    ]}
+    keywords={[
+      "react form from database",
+      "json schema with functions",
+      "parseSchema",
+      "stringifySchema",
+      "react-forminate"
+    ]}
+/>
+
+## ذخیره و بارگذاری {#save-and-load}
+
+```tsx
+import { useMemo } from "react";
+import { DynamicForm, parseSchema, stringifySchema } from "react-forminate";
+
+// Saving
+await save(stringifySchema(schema));
+
+// Showing
+const StoredForm = ({ json }: { json: string }) => {
+  const schema = useMemo(() => parseSchema(json), [json]);
+  return <DynamicForm formData={schema} />;
+};
+```
+
+- `parseSchema` متن JSON را می‌گیرد، یا شیئی را که خودتان از آن ساخته‌اید. در کامپوننت، آن را در `useMemo` بگذارید.
+- اسکیمایی را که از `parseSchema` گذشته است می‌توان دوباره با `stringifySchema` ذخیره کرد.
+- `parseSchema` حدود ۱۶ کیلوبایت (gzip) به برنامه‌ای که از آن استفاده کند اضافه می‌کند و به بقیه هیچ.
+
+## تابع به‌صورت متن: $fn {#functions-as-text-fn}
+
+تابع به شکل `{ "$fn": "…" }` ذخیره می‌شود. می‌توانید آن را دستی بنویسید، یا نوشتنش را به یک سرور یا مدل زبانی بسپارید:
+
+```json
+{
+  "fieldId": "name",
+  "type": "text",
+  "label": {
+    "fn": { "$fn": "({ values }) => `${values.title || 'Your'} name`" },
+    "dependsOn": ["title"]
+  },
+  "validation": [
+    { "custom": { "$fn": "(value) => value.length > 2" }, "message": "Too short" }
+  ]
+}
+```
+
+`"label": { "$fn": "…" }` هم کار می‌کند: `dependsOn` همان‌قدر [اختیاری](../advanced-features/functional-props.mdx#do-i-need-dependson) است که در کد شما.
+
+**این متن هرگز به‌صورت JavaScript اجرا نمی‌شود.** خبری از `eval` نیست: پکیج متن را می‌خواند و خودش نتیجه را حساب می‌کند. پس با Content Security Policy سخت‌گیرانه هم کار می‌کند و تابع به هیچ چیز جز آرگومان‌هایش دسترسی ندارد.
+
+### کجا کار می‌کند {#where-it-works}
+
+| محل | آنچه تابع می‌گیرد |
+|-------|------------------------|
+| هر [ویژگی محاسباتی](../advanced-features/functional-props.mdx)، مانند `label`، `visibility`، `options` یا `validation` | `({ values, fieldId, … })` |
+| `options.submit.disabled` | `({ values, … })` |
+| `custom` در یک قانون | `(value)`، و با [`dependsOn`](./form-validation.mdx#custom-rules-with-other-values) به شکل `(value, values)` |
+| `equalTo` و `notEqualTo` در یک قانون | `(values)` |
+| `dynamicOptions.transformResponse` | `(response)` |
+| `run` در [action یک رویداد](../advanced-features/event-requests.mdx#actions) | `({ fieldId, value, values, response, status })` |
+
+در جاهای دیگر، مانند `onClick`، `events` یا `as`، فقط [`$host`](#functions-of-your-app-host) کار می‌کند.
+
+### از چه چیزهایی می‌تواند استفاده کند {#what-it-can-use}
+
+- تابع‌های پیکانی و `function`، `const`، `let`، `var`، `if`، `switch`، `for`، `for…of`، `while`، ‏destructuring، ‏spread، ‏template string، ‏`typeof`، `in`، `?.`، `??` و عملگرهای عددی، مقایسه، شرط و انتساب
+- متدهای متن، عدد، فهرست و تاریخ که فقط محاسبه می‌کنند، `Math`، `new Date()`، `Object.keys`، `values`، `entries`، `fromEntries` و `assign`
+- عبارت‌های منظم، بدون look-behind و گروه‌های نام‌دار
+- آرگومان‌های خودش
+
+### چه چیزی ذخیره نمی‌شود {#what-cant-be-stored}
+
+- هر چیزی از بیرون تابع: importها، متغیرهای ماژول، `window`، `fetch`
+- `async`، `throw`، `try`، `class`، `this`، `instanceof`، `delete`، عملگرهای بیتی، `JSON`، `Intl`، `Map`، `Set` و JSX
+- event handlerهایی مانند `onClick`، عنصرها و کامپوننت‌های React
+- تابعی که مقدار یک فیلد `password` را می‌خواند، بخش [رمز عبور](#passwords) را ببینید
+- `pattern` دارای flag، مانند `/^a/i`. الگوی بدون flag به‌صورت متنش ذخیره می‌شود
+
+`stringifySchema` یک خطا پرتاب می‌کند که همهٔ موارد ذخیره‌نشدنی را با مسیر و دلیلشان نام می‌برد:
+
+```text
+react-forminate: the schema can't be stored.
+- fields[0].validation[0].custom: it uses "outside", which is outside of it
+- fields[1].onClick: a function can only be stored by its name here
+```
+
+دو راه دارید. اول اینکه مقدارهایی را که تابع لازم دارد در `args` ذخیره کنید. این مقدارها پس از آرگومان اول تابع می‌آیند:
+
+```ts
+{ custom: { $fn: "(value, args) => value >= args.min", args: { min: 18 } } }
+```
+
+دوم اینکه تابع را در برنامهٔ خودتان نگه دارید.
+
+## تابع‌های برنامهٔ شما: $host {#functions-of-your-app-host}
+
+`{ "$host": "name" }` به جای چیزی می‌نشیند که برنامهٔ شما می‌دهد: تابعی که به شبکه نیاز دارد، یک event handler یا یک کامپوننت.
+
+```tsx
+const host = { isNameFree, trackBlur, HelpLink };
+
+const json = stringifySchema(schema, { host }); // isNameFree becomes { "$host": "isNameFree" }
+const schema = parseSchema(json, { host });
+```
+
+- در همهٔ جاهای `$fn` کار می‌کند، و همچنین برای event handlerهایی مانند `onClick` و آن‌هایی که در `events` هستند، برای `as`، `errorComponent`، `content`، `options.submit.component` و جاهای دیگری که کامپوننت یا عنصر می‌گیرند.
+- `{ "$host": "isInRange", "args": { "max": 5 } }` تابع شما را با `args` به‌عنوان آرگومان دوم فراخوانی می‌کند.
+- این اسکیماست که تعیین می‌کند کدام نام کجا و با چه `args`ی استفاده شود. فقط چیزی را بدهید که هر فرمی اجازهٔ استفاده از آن را دارد، و `args` را در تابع خودتان بررسی کنید.
+
+## بررسی {#check-it}
+
+`validateSchema` نام‌های ناشناخته و نشانه‌هایی را که در جای نادرست‌اند پیدا می‌کند، و با گزینهٔ `parseSchema` متن‌هایی را هم که قابل استفاده نیستند:
+
+```ts
+const issues = validateSchema(JSON.parse(json), {
+  parseSchema,
+  hostNames: Object.keys(host),
+});
+```
+
+- **شیء را می‌گیرد، نه متن JSON را.** برای متن فقط گزارش می‌دهد که اسکیما باید یک شیء باشد.
+- بدون `parseSchema` متن تابع‌ها را بررسی نمی‌کند و این را در یک هشدار می‌گوید. به این ترتیب کد این کار وارد برنامه‌هایی نمی‌شود که تابع ذخیره‌شده ندارند.
+- خود `parseSchema` فقط برای متنی که JSON نیست خطا پرتاب می‌کند. بقیه را در کنسول گزارش می‌دهد، یا به برنامهٔ شما:
+
+```ts
+parseSchema(json, {
+  host,
+  onProblem: (path, problem) => report(path, problem), // "fields[0].label.$fn", "The function can't be used: …"
+});
+```
+
+### وقتی تابع شکست می‌خورد {#when-a-function-fails}
+
+| محل | چه می‌شود |
+|-------|--------------|
+| `custom`، `equalTo`، `notEqualTo`، ‏`validation` محاسباتی | فیلد نامعتبر است |
+| `equalTo` که `undefined` برگرداند | فیلد نامعتبر است |
+| بقیهٔ ویژگی‌های محاسباتی | مانند [تابع‌های خودتان](../advanced-features/functional-props.mdx): ویژگی تنظیم‌نشده به حساب می‌آید |
+
+`validation` محاسباتی باید فهرستی از قانون‌ها برگرداند، و اگر قانونی نیست `[]`.
+
+**بدون `parseSchema`**، ‏`{ "$fn" }` و `{ "$host" }` فقط شیء هستند. قانونی که یکی از آن‌ها را داشته باشد هیچ مقداری را نمی‌پذیرد. در ویژگی‌های فیلد نادیده گرفته می‌شوند، پس `visibility` محاسباتی فیلد را نمایان نگه می‌دارد. هر دو در کنسول هشدار می‌دهند.
+
+## امنیت و مرزهایش {#safety-and-its-limits}
+
+تابع ذخیره‌شده به صفحه، کد، کوکی‌ها و شبکه دسترسی ندارد و نمی‌تواند مقدارهایی را که می‌گیرد تغییر دهد. مصرفش هم محدود است:
+
+- **کار.** هر فراخوانی تعداد محدودی گام دارد، در حد چند صدم ثانیه. تابع‌های یک اسکیما محدودیت مشترک دومی دارند، تا حدود دو ثانیه در هر بار، و تابع‌های کل صفحه محدودیت سومی.
+- **حجم.** همهٔ تابع‌های یک اسکیما روی هم می‌توانند تا ۵۰۰٬۰۰۰ نویسه داشته باشند، و آنچه برمی‌گردانند حدود ۵۰ مگابایت جا بگیرد.
+- تابعی که از حد خودش بگذرد متوقف می‌شود و شکست می‌خورد. تابعی که فقط به این دلیل گام کم آورده که بقیه آن‌ها را مصرف کرده‌اند، لحظه‌ای بعد دوباره حساب می‌شود.
+
+### رمز عبور {#passwords}
+
+تابع ذخیره‌شده هرگز مقدار یک فیلد `password` را نمی‌گیرد. فقط قانون `custom` خود آن فیلد آن را می‌گیرد. برای مقایسه با رمز عبور از جانگهدار استفاده کنید:
+
+```json
+{ "equalTo": "{{password}}", "message": "Passwords don't match" }
+```
+
+### چه چیزی باز می‌ماند {#what-stays-open}
+
+:::warning
+تابع امن، اسکیما را امن نمی‌کند. برای اسکیمایی که به آن اعتماد ندارید [اسکیمای نامطمئن](./untrusted-schemas.mdx) را هم بخوانید.
+:::
+
+- آنچه تابع برمی‌گرداند مانند هر بخش دیگر اسکیما استفاده می‌شود. یک برچسب می‌تواند هر چیزی بگوید، و `options` می‌تواند نوشته‌های کاربر را به درخواست فیلد دیگری ببرد.
+- محدودیت‌ها جلوی قفل شدن صفحه را می‌گیرند، نه جلوی کند شدنش را. تابع‌های یک اسکیمای بدخواه می‌توانند با هر فشار کلید تا حدود دو ثانیه صفحه را نگه دارند، و چند اسکیما بیشتر.
+- هر چه در `host` است در دسترس اسکیماست.
+- قانون‌های مرورگر برای راهنمایی کاربرند. سرور شما باید مقدارها را دوباره بررسی کند.
+
+## Next.js و کد کامپایل‌شده {#nextjs-and-compiled-code}
+
+- **Next.js: فقط در client component.** این پکیج کد کلاینت است، پس server componentها، route handlerها و server actionها نمی‌توانند تابع‌هایش را فراخوانی کنند. JSON را به‌صورت متن به یک client component بدهید و `parseSchema` را همان‌جا فراخوانی کنید؛ [استفاده با Next.js](../deployment/using-with-nextjs.mdx#stored-functions) را ببینید. برای بررسی یا ذخیرهٔ اسکیما بیرون از مرورگر از اسکریپت یا سروری استفاده کنید که Next.js آن را build نمی‌کند.
+- **`stringifySchema` چیزی را ذخیره می‌کند که bundler شما از تابع ساخته است.** حذف نوع‌ها و minify مشکلی ایجاد نمی‌کنند. اما کامپایلری که مرورگرهای قدیمی را هدف می‌گیرد ممکن است فراخوانی تابع‌های کمکی را اضافه کند، و ابزار coverage هم همین‌طور. این‌ها بیرون از تابع‌اند، پس خطا می‌گیرید. از buildی برای مرورگرهای امروزی ذخیره کنید، یا متن را خودتان بنویسید.
+- **TypeScript.** به شیء ذخیره‌شده نوع `FormDataCollectionType` ندهید: `{ $fn }` تابع نیست. `parseSchema` هر شیئی را می‌گیرد و همین نوع را برمی‌گرداند.
+
+فرم کاملی که قانون، برچسب و درخواستش در JSON است در [مثال‌ها](/examples/stored-form) آمده است.

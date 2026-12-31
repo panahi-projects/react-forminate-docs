@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate for AI agents
 
-Everything you need to build forms with **react-forminate 1.5.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
+Everything you need to build forms with **react-forminate 1.6.0** on one page: the schema, every field type, validation, conditional fields, options from an API, styling, hooks and custom fields, with complete examples and the mistakes to avoid.
 
 It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and for people. The same text is available as plain Markdown at [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt), and an index of all pages at [llms.txt](https://react-forminate.netlify.app/llms.txt).
 
@@ -19,7 +19,7 @@ It is written for AI coding agents (Claude, ChatGPT, Copilot, Cursor, …) and f
 Paste this into your agent before you ask it to build a form:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.5.0).
+You are building forms with the npm package "react-forminate" (React, version 1.6.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -32,7 +32,10 @@ Rules:
   with its own theme (FormThemeProvider with unstyled: true). With a "stepper"
   field, import "react-forminate/extras.css" too.
 - In Next.js, a schema that contains functions must live in a "use client" component.
-- If you write a schema as JSON, check it with validateSchema(schema) and fix every issue.
+- If you write a schema as JSON, write a function as { "$fn": "(value) => value > 3" }
+  and give the JSON to parseSchema. No fetch, async or outside variables in it: for a
+  request, use an action in "events", and for the rest { "$host": "name" }.
+- Check such JSON with validateSchema(JSON.parse(json), { parseSchema }) and fix every issue.
 - Follow the "Rules of thumb" and "Known limits" sections of the reference.
 ```
 
@@ -63,13 +66,15 @@ Read these first. Most mistakes come from one of them.
 10. **Computed props are synchronous.** Async work belongs in `dynamicOptions`, in a `custom` validation rule (it may return a Promise) or in your own code.
 11. **Define a theme, `mergeClassNames` and the components you pass to a theme outside your React component**, so they are not created again on every render.
 12. **Styles:** import `react-forminate/styles.css` once (or `react-forminate/layered.css` for Tailwind). With a `stepper` field, also import `react-forminate/extras.css` (or `react-forminate/extras-layered.css`): without it, nobody sees which step is current, done or locked. With a theme that has `unstyled: true`, import nothing.
-13. **Next.js:** functions can't go from a server component to a client component. Put a schema with functions in a `"use client"` file. A schema without functions is plain JSON and may come from the server.
+13. **Next.js:** functions can't go from a server component to a client component. Put a schema with functions in a `"use client"` file. JSON may come from the server, also with stored functions (since 1.6.0): call `parseSchema` in the client component.
 14. **The first failing validation rule wins.** Order the rules from general to specific.
 15. **Empty fields that are not `required` skip all other rules.**
 16. **Check a schema that your own code didn't write** (from an API, a user or a language model) with `validateSchema`, and set `allowedOrigins`. See "Schemas from untrusted sources".
 17. **Send the data in `onSubmit`**, not in the `onClick` of a submit button: only `onSubmit` waits for dependent options.
 18. **For a form in steps, use one `multiStep` field** (since 1.4.0). Don't build steps with `visibility` or several forms. To show the steps, add a `stepper` field (since 1.5.0) instead of building one.
 19. **`visibility` skips a step, `stepLocked` stops the user in front of it, `disabled` does neither** (since 1.5.0). A lock is no protection: the server must check it too.
+20. **One rule object checks one kind** (`{ type: "password" }` and `{ notEqualTo: … }` are two rules). Compare with other fields through `"{{fieldId}}"` in a limit, `when`, or `dependsOn` on a `custom` rule (since 1.6.0).
+21. **To look something up on a change, blur or click, use an action in `events`** (since 1.6.0) and list the address in the `allowedEndpoints` prop. Without the prop, nothing is sent. Sending the form still belongs in `onSubmit`.
 
 ## Install
 
@@ -143,6 +148,8 @@ interface FormDataCollectionType {
 | `formId` | `string` | The form's id for the hooks. Wins over `formData.formId` |
 | `customProvider` | `React.FC` | Your own provider in place of the built-in `FormProvider` (advanced) |
 | `allowedOrigins` | `string[]` | Since 1.2.0. `dynamicOptions` may only request the page's own origin and these. Unset: any site. A schema can't set it. Inside a `FormProvider`, set it on the outermost `FormProvider` instead |
+| `allowedEndpoints` | `string[]` | Since 1.6.0. The addresses that requests in `events` may go to: `"/api/forms/"` with everything below it, `"/api/lookup"` only itself. Unset: events send nothing. A prop only, on the outermost `FormProvider` if there is one |
+| `onRequest` | `(url, init) => RequestInit or false or void` | Since 1.6.0. Called before each request of the schema, also those of `dynamicOptions`. Returns what to add, e.g. `{ headers }`, or `false` to refuse. May be async |
 
 ### Form options
 
@@ -188,7 +195,7 @@ Every field type accepts these.
 | `description` | `string` or computed | Help text under the control |
 | `required` | `boolean`, condition or computed | Adds a required check and a `*` to the label |
 | `requiredMessage` | `string` or computed | Message when a required field is empty. Default: "This field is required." |
-| `validation` | `ValidationRule[]` or computed | See Validation |
+| `validation` | `FieldValidationRule[]` or computed | See Validation |
 | `visibility` | `boolean`, condition or computed | See Conditional fields. Default: visible |
 | `disabled` | `boolean`, condition or computed | Disables the control and skips its validation. On a `group` or `container` it covers all fields inside |
 | `_defaultValue` | any | Initial value |
@@ -208,7 +215,7 @@ Every field type accepts these.
 | `offsetColumnStart`, `offsetColumnEnd` | `number` or `string` | Empty columns before or after the field |
 | `offsetColumnStartStyles`, `offsetColumnEndStyles` | `CSSProperties` | Styles of the empty areas |
 | `offsetStartChildren`, `offsetEndChildren` | `ReactNode` | Content of the empty areas |
-| `events` | object | Event callbacks (see Events) |
+| `events` | object | Event callbacks, or actions as data (see Events) |
 | `aria-*`, `role` | | Passed to the control, also as `ariaLabel` and so on. They win over the values the library sets |
 | `meta`, `extraProps` | object | Free data for your own code and custom fields |
 
@@ -672,6 +679,9 @@ validation: [
 | `{ pattern: "regex" }` | Regular expression, written as a string | "Pattern validation failed." |
 | `{ type: "password" }` | Strength. Defaults: `minLength: 8`, `requireUpperCase`, `requireLowerCase`, `requireNumber`, `requireSpecialChar` all `true`; `specialCharsPattern` | Lists what is missing |
 | `{ type: "equalTo", equalTo: "{{fieldId}}" }` | Same value as another field. `caseSensitive` (default `true`). `equalTo` can also be `(values) => value` | "Values do not match." |
+| `{ notEqualTo: "{{fieldId}}" }` | Since 1.6.0. Differs from another field, a fixed value or `(values) => value`. `5` and `"5"` are equal here | "Values must not match." |
+| `{ integer: true }` | Since 1.6.0. Whole number | "Value must be a whole number." |
+| `{ multipleOf: 0.5 }` | Since 1.6.0. Multiple of a number | "Value must be a multiple of N." |
 | `{ custom: (value) => boolean }` | Your check. May return a Promise | "Custom validation failed." |
 | `{ type: "string" }`, `"number"`, `"array"`, `"date"` | The value's type | |
 | `maxSizeMB`, `minFiles`, `fileTypes` on a `file` field | Files | Added for you |
@@ -698,7 +708,22 @@ validation: [{
 }]
 ```
 
-A `custom` function receives only the field's value. To compare with other fields, use `equalTo` with a function, a computed `validation`, or your own strategy:
+**Rules that use other fields** (since 1.6.0):
+
+```ts
+validation: [
+  { minDate: "{{startDate}}", message: "Must not be before the start date" },
+  { minLength: 5, when: { dependsOn: "country", condition: "equals", value: "DE" } },
+  { custom: (value, { budget }) => Number(value) <= budget, dependsOn: ["budget"], message: "Over your budget" }
+]
+```
+
+- `"{{fieldId}}"`, as the whole text, is the value of another field in `minLength`, `maxLength`, `min`, `max`, `multipleOf`, `minDate`, `maxDate`, `minItems` and `maxItems`. While that field is empty, there is no limit. The value of a hidden field counts: add a `when` if it shouldn't.
+- `when` on any built-in rule takes a condition (see Conditional fields). The rule applies while it holds, and if it is malformed. It can't make a field required: give `required` the condition.
+- `dependsOn` gives a `custom` function the values of the listed fields as its second argument. Without it, the function gets only the field's own value.
+- When a value changes, fields whose rules use it are checked again if they were checked before.
+
+For a check that many forms share, register your own strategy. It gets all values:
 
 ```ts
 import { validationEngine } from "react-forminate";
@@ -846,7 +871,59 @@ Callbacks go in `events`. They run in addition to the library's own handling:
 
 Available: `onCustomChange`, `onCustomBlur`, `onCustomFocus`, `onCustomKeyDown`, `onCustomKeyUp`, `onCustomClick`, `onCustomMouseEnter`, `onCustomMouseLeave`, `onCustomMouseDown`, `onCustomContextMenu`, `onCustomSearch` (multiSelect: `(options, selected, fieldId, searchText)`), `onCustomUpload`, `onCustomRemove` (file), `onCustomChangeItems`, `onCustomAddItems`, `onCustomRemoveItems`.
 
-To set another field when one changes, call `setValue` from `useFormActions` (see Hooks), or compute the other field's props.
+To set another field when one changes, call `setValue` from `useFormActions` (see Hooks), or compute the other field's props. Since 1.6.0, an action can do it too.
+
+### Actions and requests on events
+
+Since 1.6.0, an entry of `events` can be data instead of a function: one action object, or a list that is done in order. It works in JSON.
+
+```tsx
+const formData = {
+  formId: "return",
+  fields: [
+    { fieldId: "order", type: "text", label: "Order number" },
+    {
+      fieldId: "find", type: "button", text: "Find the order",
+      events: {
+        onCustomClick: {
+          request: { endpoint: "/api/orders/{{order}}", loadingText: "Looking for it…" },
+          onSuccess: {
+            set: { name: "{{$response.customer.name}}" },
+            setOptions: { item: "{{$response.items}}" },
+            message: "Found {{$response.items.length}} items.", tone: "success"
+          },
+          onError: {
+            if: { dependsOn: "$status", condition: "equals", value: 404 },
+            then: { message: "There is no such order.", tone: "error" },
+            else: { message: "Please try again later.", tone: "error" }
+          }
+        }
+      }
+    },
+    { fieldId: "name", type: "text", label: "Name" },
+    { fieldId: "item", type: "select", label: "Item", options: [] }
+  ]
+};
+
+<DynamicForm formData={formData} allowedEndpoints={["/api/orders/"]} />
+```
+
+| Action | What it does (in one object, in this order) |
+|--------|--------------|
+| `set` | `{ fieldId: value }`. Sets values and checks them; doesn't call the `onCustomChange` of that field |
+| `setOptions` | `{ fieldId: list }` of a `select`, `multiSelect`, `radio` or `checkbox` without `dynamicOptions`: texts or `{ value, label, disabled }` |
+| `message`, `tone` | Text below the field until its value changes. `tone`: `"info"`, `"success"`, `"error"`. It never stops a submit |
+| `run` | `({ fieldId, value, values, response, status, signal }) => actions`. May be async |
+| `if`, `then`, `else` | A condition. `dependsOn` can be `"$response.found"` or `"$status"`, without braces |
+| `request`, `onSuccess`, `onError` | `request` takes `endpoint`, `method` (`GET`), `query`, `body` (JSON), `headers`, `delay`, `timeout` (at most 30000 ms) and `loadingText` |
+
+- **`allowedEndpoints` is required**: without it, no event sends anything. With `allowedOrigins`, another site has to be in both.
+- Placeholders: `"{{fieldId}}"`, and after an answer `"{{$response.a.b}}"` and `"{{$status}}"`. A value that is only a placeholder keeps its type. They are URL-encoded in `endpoint`.
+- `onError` follows a network error, a status outside 200 to 299, a timeout, a redirect, a refused address and an answer that is no JSON. Without it, the field shows "The request failed. Please try again."
+- While the user types, set `delay`: each new event starts over. A newer event, a reset or a change of a sent value cancels the request.
+- `headers` in a schema: only `Accept`, `Accept-Language` and `Content-Type`. Add a token in the `onRequest` prop, after a look at `url`.
+- With `allowedEndpoints` or `onRequest`, and without `allowedOrigins`, `dynamicOptions` reach only your own site and the sites in `allowedEndpoints`.
+- At most 10 requests per event. Passwords are never sent. Your server has to check the user's rights.
 
 ## Submitting
 
@@ -1056,6 +1133,7 @@ export const App = () => (
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | file | `filePreview`, `fileRemove` |
 | Fields with `dynamicOptions` | `optionsStatus`, `optionsRetry` (a plain `button`, without the classes of `button`) |
+| Fields with actions in `events` (since 1.6.0) | `eventMessage`, with `data-tone`: `info`, `success`, `error` or `loading` |
 | multiStep (since 1.4.0) | `stepProgress` (the line above), `stepNav` (the row of buttons). "Next" uses `submit`, "Back" uses `button`. Since 1.5.0 `stepLocked` (the `lockedText`) |
 | stepper (since 1.5.0) | `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` |
 
@@ -1185,13 +1263,15 @@ import type {
   Condition,                // For visibility, disabled, required and submit.disabled
   FormOptions,
   FormTheme,
-  ValidationRule
+  FieldValidationRule,      // A rule in a schema; ValidationRule is what your own strategy gets
+  EventActions,             // Since 1.6.0: data in events
+  OnRequestType             // Since 1.6.0: the onRequest prop
 } from "react-forminate";
 ```
 
 Field types such as `TextFieldType`, `SelectFieldType`, `CheckboxFieldType`, `InputFileType`, `ContainerFieldType` and `GroupFieldType` are exported too. A schema typed as `FormDataCollectionType` gets checked and autocompleted.
 
-Since 1.3.0, computed `className`, `labelClassName`, `description` and `validation` need no cast. Code that reads a schema: check for `"dependsOn" in visibility` before you read it, and use `FormFieldType`, which is no longer assignable to `BaseField`.
+Since 1.3.0, computed `className`, `labelClassName`, `description` and `validation` need no cast. Code that reads a schema: check for `"dependsOn" in visibility` before you read it, and use `FormFieldType`, which is no longer assignable to `BaseField`. Since 1.6.0, a limit in `validation` can be a text, and a handler in `events` can be data: check `typeof handler === "function"` before you call it. Don't type stored JSON as `FormDataCollectionType`; `parseSchema` returns that type.
 
 ## Next.js and SSR
 
@@ -1200,6 +1280,7 @@ Since 1.3.0, computed `className`, `labelClassName`, `description` and `validati
 - `group`, `container`, `multiSelect`, `file`, `gridview`, `content`, `button` and `spacer` load in the browser. Until they are loaded (also during hydration), they show a skeleton.
 - Import the stylesheet in `app/layout.tsx` (App Router) or `pages/_app.tsx` (Pages Router).
 - Validate on the server too: requests can be sent without the form.
+- `parseSchema`, `stringifySchema` and `validateSchema` run only in client components, not in server components, route handlers or server actions.
 
 ```tsx title="app/contact/ContactForm.tsx"
 "use client";
@@ -1377,7 +1458,7 @@ fields: [
 
 ### A schema from your backend
 
-A schema without functions is plain JSON, so it can be stored in a database or CMS and sent by an API:
+A schema without functions is plain JSON, so it can be stored in a database or CMS and sent by an API. For one with functions, see "Functions in JSON" below:
 
 ```json
 {
@@ -1404,7 +1485,45 @@ const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
 );
 ```
 
-Things that need functions (`custom` rules, computed props, `transformResponse`, `onStepChange`, event callbacks) can be added on the client before rendering.
+### Functions in JSON
+
+Since 1.6.0. `stringifySchema` stores a schema with its functions, and `parseSchema` makes a schema for `DynamicForm` of the JSON. The text of a function is never run as JavaScript: the package computes the result itself, also under a strict Content Security Policy.
+
+```tsx
+import { parseSchema, stringifySchema, validateSchema } from "react-forminate";
+
+const host = { isNameFree, HelpLink };               // what the JSON may use of your app
+
+const json = stringifySchema(schema, { host });      // save; throws and names what can't be stored
+const issues = validateSchema(JSON.parse(json), { parseSchema, hostNames: Object.keys(host) });
+
+const StoredForm = ({ json }: { json: string }) => {
+  const formData = useMemo(() => parseSchema(json, { host }), [json]);
+  return <DynamicForm formData={formData} />;
+};
+```
+
+```json
+{
+  "fieldId": "name",
+  "type": "text",
+  "label": { "$fn": "({ values }) => (values.title || 'Your') + ' name'" },
+  "validation": [
+    { "custom": { "$fn": "(value, args) => value.length >= args.min", "args": { "min": 3 } }, "message": "Too short" },
+    { "custom": { "$host": "isNameFree" }, "message": "This name is taken" }
+  ]
+}
+```
+
+- **`$fn` works in** computed props, `custom`, `equalTo`, `notEqualTo`, `transformResponse`, `options.submit.disabled` and `run` of an event action. `args` comes after the first argument.
+- **It can use** its arguments, `const`, `let`, `if`, `switch`, loops, destructuring, spread, template strings, `?.`, `??`, the usual operators, the methods of texts, numbers, lists and dates, `Math`, `new Date()`, `Object.keys/values/entries/fromEntries/assign` and regular expressions.
+- **It can't use** anything from outside, `fetch`, `window`, `async`, `throw`, `try`, `class`, `this`, `instanceof`, `delete`, bitwise operators, `JSON`, `Intl`, `Map`, `Set`, JSX, look-behind or named groups. A `pattern` with flags can't be stored.
+- **`$host` names** something in your app: async functions, `onClick`, handlers in `events`, components for `as` or `errorComponent`. For a request, prefer an action in `events`.
+- A stored function never gets the value of a `password` field. Compare with `equalTo: "{{password}}"`.
+- A rule that fails, or whose function was never parsed, makes the field invalid. Each function has a limit for its work.
+- `validateSchema` takes the parsed object. Without `parseSchema` as an option it doesn't check the texts.
+- `parseSchema` throws only for a text that is no JSON; other problems go to the console or to `onProblem(path, problem)`.
+- `parseSchema` adds about 16 KB (gzip) to an app that uses it.
 
 ### Schemas from untrusted sources
 
@@ -1415,17 +1534,24 @@ const errors = validateSchema(schema).filter((issue) => issue.severity === "erro
 // [{ severity: "error", path: "fields[2].type", message: "Unknown field type …" }]
 
 if (!errors.length)
-  return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
+  return (
+    <DynamicForm
+      formData={schema}
+      allowedOrigins={["https://api.example.com"]}
+      allowedEndpoints={["https://api.example.com/forms/"]}   // since 1.6.0, for requests in events
+    />
+  );
 ```
 
-- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, malformed conditions, references to missing fields, misspelled properties, tags that are not allowed, endpoints that leave your site, and a `multiStep` without steps, with a step that is no `group` or `container`, or a second one in the form. Since 1.5.0 also an unknown `initialStep`, locks that are malformed, start open by mistake or depend on their own step, and a `stepper` without steps or with unknown values.
+- `validateSchema(schema, { customTypes })` returns `{ severity: "error" | "warning", path, message }[]` and never throws. It finds missing or duplicate ids, unknown types and rules, invalid patterns, malformed conditions, references to missing fields, misspelled properties, tags that are not allowed, endpoints that leave your site, and a `multiStep` without steps, with a step that is no `group` or `container`, or a second one in the form. Since 1.5.0 also an unknown `initialStep`, locks that are malformed, start open by mistake or depend on their own step, and a `stepper` without steps or with unknown values. Since 1.6.0 also unknown actions, requests that would be refused, limits that are neither a number nor a date, rules that don't fit the field type and rules with more than one kind.
+- More options since 1.6.0: `parseSchema` checks the texts of stored functions, `hostNames` the names in `$host`, and `allowedEndpoints` the addresses of requests in events.
 - `customTypes` names your own field types and validation rules that are not registered where the check runs.
 - It runs in Node without a DOM (`react` must be installed) and adds nothing to the bundle unless you import it.
 - An empty list means that nothing was found, not that the schema is safe.
 - Ignored in a schema: `dangerouslySetInnerHTML`, `is`, `srcDoc`, `formAction` and its like, handlers written as text, unknown attributes on layout tags, and tag names in `options.theme.components` (use a component there, or a tag name in `FormThemeProvider`).
 - An option of a `radio` field takes `value`, `label`, `id`, `title`, `style`, `disabled`, `tabIndex`, `data-*` and `aria-*`; anything else is ignored.
 - An option of a `checkbox` field takes `value`, `label` and `disabled`.
-- **Not protected:** a form that asks for things it shouldn't (a `text` field labelled "Password" is not a `password` field), a password that a `visibility` condition probes to decide whether a request is made (set `allowedOrigins`), requests to your own origin, redirects by an allowed server, a `customProvider` with its own requests, `styles` and `className` that cover the page or load images, slow patterns, the `form` attribute, which lets a field join and a `button` submit another form of the page, and props such as `href` that your own components use unchecked. Other malformed values can still throw: keep an error boundary around the form.
+- **Not protected:** a form that asks for things it shouldn't (a `text` field labelled "Password" is not a `password` field), a password that a `visibility` condition probes to decide whether a request is made (set `allowedOrigins`), requests of `dynamicOptions` to your own origin, what an event sends to an address in `allowedEndpoints` (also without a click), redirects by an allowed server when only `allowedOrigins` is set, stored functions that slow the page down, everything you hand in as `host`, a `customProvider` with its own requests, `styles` and `className` that cover the page or load images, slow patterns, the `form` attribute, which lets a field join and a `button` submit another form of the page, and props such as `href` that your own components use unchecked. Other malformed values can still throw: keep an error boundary around the form.
 
 ### Fill and reset a form from outside
 
@@ -1460,14 +1586,14 @@ Work around these instead of expecting them to behave otherwise:
 - `dynamicOptions.pagination.metadataPath` is not used.
 - Right after a parent field changes, a dependent `dynamicOptions` field still holds the old choice until its new options have loaded. A submit in that moment sends it, unless you set a `debounce`. Check dependent values on the server.
 - Requests have no time limit. With a `debounce`, a request that never ends blocks the submit.
-- The `url`, `password` and `file` rules are downloaded when they first run: in tests, wait for their first error (`findByText`).
+- All rules but `required`, `email`, `pattern` and `custom` are downloaded when they are first needed (since 1.6.0 also length, number, date, array and `equalTo`): in tests, wait for the error (`findByText`). Your own strategy has to `await` a built-in one that it calls.
 - `{ type: "url" }` accepts relative URLs unless you set `requireAbsolute: true` or `allowRelative: false`.
 - `file`: `uploadUrl`, `uploadHeaders`, `uploadMethod`, `presignedUrlFn`, `renameFile` and `storeLocally` are deprecated and do nothing. `storageFormat: "remoteUrl"` doesn't upload either: the value is the chosen `File` (before 1.2.1, a made-up URL). Upload in your own `onSubmit` instead.
 - `select` stores its value as text, also for options with numeric values.
 - `select` and `multiSelect` ignore `disabled` on an option.
 - One `multiStep` per form, no steps inside steps, and code can't open a step.
 - A `customProvider` that wraps `validateForm` has to pass its second argument on. Otherwise "Next" in a `multiStep` form checks the whole form.
-- The built-in texts ("Submit", "Next", "Back", "Step 1 of 3", "Select an option", "Clear all", the texts for `dynamicOptions`, the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder`, `submit.text`, `submit.loadingText`, `options.dynamicOptionsStatus`, the `nextText`, `backText`, `progressText` and `lockedText` of a `multiStep`, and the `ariaLabel`, `doneText`, `errorText` and `lockedText` of a `stepper` for other languages.
+- The built-in texts ("Submit", "Next", "Back", "Step 1 of 3", "Select an option", "Clear all", the texts for `dynamicOptions`, "The request failed. Please try again." of an event, the default validation messages) are in English. Set `requiredMessage`, rule `message`s, `placeholder`, `submit.text`, `submit.loadingText`, `options.dynamicOptionsStatus`, an `onError` with a `message` on each request, the `nextText`, `backText`, `progressText` and `lockedText` of a `multiStep`, and the `ariaLabel`, `doneText`, `errorText` and `lockedText` of a `stepper` for other languages.
 - Computed props can't be async.
 
 ## Links
@@ -1476,10 +1602,12 @@ Work around these instead of expecting them to behave otherwise:
 - Styling guide: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
 - Multi-step forms: https://react-forminate.netlify.app/docs/advanced-features/multi-step-forms
 - Stepper: https://react-forminate.netlify.app/docs/advanced-features/stepper
+- Stored functions: https://react-forminate.netlify.app/docs/form-schema/stored-functions
+- Requests on events: https://react-forminate.netlify.app/docs/advanced-features/event-requests
 - npm: https://www.npmjs.com/package/react-forminate
 - Source and issues: https://github.com/panahi-projects/react-forminate
 - Live examples, each with its code: https://react-forminate.netlify.app/examples
 - Examples (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - Changelog, with what to check before upgrading: https://react-forminate.netlify.app/changelog (complete: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-This page describes react-forminate 1.5.0.
+This page describes react-forminate 1.6.0.

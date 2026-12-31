@@ -81,6 +81,8 @@ The `eventHandlers` object contains:
 
 Custom event handlers defined in your field configuration
 
+Since **1.6.0** an event in the schema can hold [actions](./event-requests.mdx) instead of a function. Your component gets a function in both cases, so you can call `props.events.onCustomChange(…)` as before. In TypeScript, check first that it is one: `typeof handler === "function"`. The message of an action appears below your field by itself.
+
 ## Complete Example
 Here's a complete example of a custom color picker field:
 

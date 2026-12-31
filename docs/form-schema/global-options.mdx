@@ -211,11 +211,16 @@ interface DynamicFormProps {
   isLoading?: boolean;                              // Disables the submit button and shows "Submitting..." or submit.loadingText
   customProvider?: React.FC<FormProviderType>;      // Use your own provider instead of the default one
   allowedOrigins?: string[];                        // Since 1.2.0: sites dynamicOptions may request besides your own
+  allowedEndpoints?: string[];                      // Since 1.6.0: addresses that requests on events may go to
+  onRequest?: OnRequestType;                        // Since 1.6.0: adds headers to a request of the schema, or refuses it
 }
 ```
 
 #### allowedOrigins
 Limits the requests of `dynamicOptions` to your page's own origin and the ones you list. Set it when the schema comes from somewhere you don't trust. See [Untrusted Schemas](./untrusted-schemas.mdx).
+
+#### allowedEndpoints, onRequest
+Since **1.6.0**. The addresses that [requests on events](../advanced-features/event-requests.mdx#allow-the-addresses) may go to, and a function that is called before every request of the schema, for example to [add a token](../advanced-features/event-requests.mdx#tokens-and-other-headers-onrequest). Each of them also keeps `dynamicOptions` from other sites.
 
 #### isLoading
 Use it to show that your request is running. If your `onSubmit` returns a promise, a [`submit.loadingText`](../advanced-features/custom-submit.mdx#while-sending) does the same without extra state:

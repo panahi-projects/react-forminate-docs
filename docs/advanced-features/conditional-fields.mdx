@@ -83,7 +83,7 @@ visibility: {
 
 ## Combining Conditions
 
-Since **1.3.0** the same condition format works in `visibility`, [`disabled`](#condition-based-disabling), [`required`](#conditional-required-fields) and [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button), and conditions can be combined:
+Since **1.3.0** the same condition format works in `visibility`, [`disabled`](#condition-based-disabling), [`required`](#conditional-required-fields) and [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button), and conditions can be combined. Since **1.6.0** it also works in [`when`](../form-schema/form-validation.mdx#rules-with-a-condition-when) of a validation rule and in [`if`](./event-requests.mdx#actions) of an event:
 
 | Combination | True when |
 |-------------|-----------|
@@ -185,6 +185,8 @@ A condition can be written wrongly: `value` is missing, the list of an `and` is 
 | `required` | The field is required |
 | `disabled` | The field is not disabled, because a disabled field is not validated |
 | `options.submit.disabled` | The form can't be submitted |
+| `when` in a rule | The rule applies |
+| `if` in an event | Its actions end there |
 
 A mistake only counts when the result depends on it: an `or` with one condition that is true is true, whatever its other parts are. A mistake inside `not` stays a mistake; it doesn't become true.
 

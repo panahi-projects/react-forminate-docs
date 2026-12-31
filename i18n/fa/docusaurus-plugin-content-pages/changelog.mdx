@@ -17,6 +17,41 @@ import { LatestVersion, ReleaseInfo } from "@site/src/components/Release";
 npm install react-forminate@latest
 ```
 
+## 1.6.0 {#v1-6-0}
+
+{/* TODO(release 1.6.0): set the date of the library's changelog heading, and compare this entry with it */}
+<ReleaseInfo version="1.6.0" date="2099-01-01" />
+
+فرم‌هایی که از سرور می‌آیند: تابع‌هایی که همراه اسکیما ذخیره می‌شوند، درخواست هنگام رویدادهای یک فیلد، و قانون‌های اعتبارسنجی بیشتر. لازم نیست اسکیماهایتان را تغییر دهید.
+
+### اضافه شد {#v1-6-0-added}
+
+- **اسکیمای دارای تابع را می‌توان به‌صورت JSON ذخیره کرد** ([&lrm;#64](https://github.com/panahi-projects/react-forminate/issues/64)). `stringifySchema` تابع را به‌صورت متنش ذخیره می‌کند و `parseSchema` دوباره از آن فرم می‌سازد، بدون اینکه آن متن هرگز به‌صورت JavaScript اجرا شود. [تابع‌های ذخیره‌شده](/docs/form-schema/stored-functions) و [مثال زنده](/examples/stored-form) را ببینید.
+  - آنچه ذخیره‌شدنی نیست، مانند تابع‌های `async`، ‏event handlerها و کامپوننت‌ها، در برنامهٔ شما می‌ماند و با نامش ذخیره می‌شود.
+  - `parseSchema` حدود ۱۶ کیلوبایت به برنامه‌ای که از آن استفاده کند اضافه می‌کند و به بقیه هیچ.
+- **درخواست هنگام رویدادهای فیلد** ([&lrm;#69](https://github.com/panahi-projects/react-forminate/issues/69)). هر مورد در `events` می‌تواند داده باشد: درخواستی بفرستد و سپس مقدارها را تنظیم کند، گزینه‌ها را عوض کند یا پیامی نشان دهد. [درخواست هنگام رویدادها](/docs/advanced-features/event-requests) را ببینید.
+  - ویژگی `allowedEndpoints` آدرس‌ها را فهرست می‌کند. بدون آن رویدادها چیزی نمی‌فرستند.
+  - ویژگی `onRequest` به هر درخواست اسکیما، درخواست‌های `dynamicOptions` هم، هدرهایی مانند توکن اضافه می‌کند یا آن را رد می‌کند.
+- **قانون‌هایی که از فیلدهای دیگر استفاده می‌کنند**: حدی مانند `{ minDate: "{{startDate}}" }`، ‏`when` برای قانونی که فقط با یک شرط اعمال می‌شود، و `dependsOn` برای دادن مقدارهای دیگر به تابع `custom`. [قانون‌هایی که از فیلدهای دیگر استفاده می‌کنند](/docs/form-schema/form-validation#rules-that-use-other-fields) را ببینید.
+- **قانون‌های `notEqualTo`، `integer` و `multipleOf`.**
+- **`validateSchema`** همهٔ این‌ها را بررسی می‌کند. حدهایی را که نه عددند و نه تاریخ، قانون‌هایی را که با نوع فیلد جور نیستند و قانون‌هایی با بیش از یک نوع را هم گزارش می‌دهد.
+- **بخش استایل** `eventMessage`، و [نوع‌هایی](/docs/typescript-support/schema-type-definitions#rules-events-and-stored-functions) برای قانون‌ها، رویدادها و اسکیماهای ذخیره‌شده.
+
+### تغییر کرد {#v1-6-0-changed}
+
+- **کد قانون‌های طول، عدد، تاریخ، آرایه و `equalTo` هنگام نیاز بارگذاری می‌شود.** هر فرم حدود ۰٫۳ کیلوبایت کمتر بارگذاری می‌کند، و فرمی با چنین قانونی وقتی کاربر روی چیزی در آن فوکوس کند ۱٫۹ کیلوبایت بیشتر. پیام‌ها و ترتیب خطاها همان است. [قانون‌هایی که هنگام نیاز بارگذاری می‌شوند](/docs/form-schema/form-validation#rules-that-load-on-demand) را ببینید.
+- شیء یا متن در `events` با هر رویداد خطا ایجاد می‌کرد. حالا به‌عنوان action خوانده می‌شود.
+- در TypeScript، ‏`validation` یک فیلد فهرستی از `FieldValidationRule` است و handler در `events` تابع یا `EventActions`.
+
+:::warning[پیش از ارتقا به 1.6.0]
+
+- **تست‌ها:** خطای قانون‌های طول، عدد، تاریخ، آرایه یا `equalTo` ممکن است لحظه‌ای پس از رویداد ظاهر شود. منتظرش بمانید، مثلاً با `findByText`.
+- **استراتژی‌های اعتبارسنجی خودتان:** اگر یکی از آن‌ها قانونی داخلی را با `validationEngine.strategyFor(rule).validate(…)` فراخوانی می‌کند، نتیجه را `await` کنید.
+- **`dynamicOptions` از سایت دیگر:** اگر `allowedEndpoints` یا `onRequest` را تنظیم می‌کنید، آن سایت را در `allowedOrigins` فهرست کنید.
+- نام‌های `notEqualTo`، `integer`، `multipleOf`، `when` و `dependsOn` در یک قانون قبلاً اثری نداشتند. اگر اسکیمایی آن‌ها را دارد، حالا به حساب می‌آیند. قانونی که با یکی از این نام‌ها ثبت کرده‌اید همچنان استفاده می‌شود.
+
+:::
+
 ## 1.5.0 {#v1-5-0}
 
 <ReleaseInfo version="1.5.0" date="2026-12-30" />

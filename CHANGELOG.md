@@ -11,6 +11,18 @@ Library changes are listed in the library repo's `CHANGELOG.md`.
 - **New page, "Examples"** (`/examples`), in English and Persian, in the navbar: 16 live forms, each next to the code that runs it, with the values it stores and what `onSubmit` receives. They cover text and choice fields, files, layout, validation, conditions, options from an API and their loading, empty and failed states, outside control, several forms, custom fields, design tokens and a Tailwind CSS theme. Every example has its own address, such as `/examples/validation`.
 - `llms.txt` and the AI page link to it.
 
+### react-forminate 1.6.0
+
+In English and Persian. The live demos need 1.6.0.
+
+- **New page, "Stored Functions"**, with a live demo whose JSON can be edited: `stringifySchema`, `parseSchema`, `$fn`, `$host`, what can't be stored, checking with `validateSchema`, safety and its limits, Next.js.
+- **New page, "Requests on Events"**, with a live demo: `allowedEndpoints`, the actions, the request, placeholders, `onRequest`, what changes for `dynamicOptions`, safety rules and what stays open.
+- **Form Validation:** new section "Rules That Use Other Fields", with a live demo, and "Rules That Load on Demand".
+- **New example, "Form stored as JSON"** (`/examples/stored-form`), with orders in `static/demo-api`.
+- **Untrusted Schemas, Next.js, TypeScript, Global options, Dynamic options, Custom Submit, Custom field, Button field, Event handlers, Conditional fields, Functional props, Themes:** the new props, checks, types and the styling part `eventMessage`.
+- **AI page and `llms.txt`:** now describe 1.6.0, with the same changes.
+- **Changelog page:** an entry for 1.6.0, with a placeholder date.
+
 ### react-forminate 1.5.0
 
 In English and Persian. The live demos run 1.5.0.

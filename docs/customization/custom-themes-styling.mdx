@@ -201,6 +201,7 @@ const theme: FormTheme = {
 | GridView | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
 | File | `filePreview`, `fileRemove` |
 | Fields with `dynamicOptions` (since 1.3.0) | `optionsStatus`, `optionsRetry` |
+| Fields with [actions in `events`](../advanced-features/event-requests.mdx) (since 1.6.0) | `eventMessage` |
 | Multi-step forms (since 1.4.0) | `stepProgress`, `stepNav`, and since 1.5.0 `stepLocked` |
 | [Stepper](../advanced-features/stepper.mdx#parts-and-states) (since 1.5.0) | `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` |
 
@@ -208,6 +209,7 @@ const theme: FormTheme = {
 - **`errorPlaceholder`** fills the place of the error while there is none. Give it the same height as `error`, otherwise the form jumps when an error appears.
 - **`submit`** falls back to the classes of `button`.
 - **`optionsStatus`** is the line below a field that says that its [options are loading, missing or failed](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states), and **`optionsRetry`** its "Try again" button. This is always a plain `<button>`: it uses neither the classes of `button` nor your own `button` component.
+- **`eventMessage`** is the text that an [action of an event](../advanced-features/event-requests.mdx#actions) shows below its field. Its `data-tone` is `info`, `success`, `error` or `loading`, for example `data-[tone=success]:text-green-600` in Tailwind.
 - **`stepProgress`** is the line above a step of a [multi-step form](../advanced-features/multi-step-forms.mdx#styling), and **`stepNav`** the row with its buttons. "Next" uses the classes of `submit`, "Back" those of `button`. **`stepLocked`** is the text in that row while a [locked step](../advanced-features/multi-step-forms.mdx#locked-steps) stops the user.
 
 ### Theme Options

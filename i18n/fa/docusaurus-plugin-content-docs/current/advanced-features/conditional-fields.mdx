@@ -83,7 +83,7 @@ visibility: {
 
 ## ترکیب شرط‌ها {#combining-conditions}
 
-از نسخه **1.3.0** همین قالب شرط در `visibility`، [`disabled`](#condition-based-disabling)، [`required`](#conditional-required-fields) و [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button) کار می‌کند و شرط‌ها را می‌توان ترکیب کرد:
+از نسخه **1.3.0** همین قالب شرط در `visibility`، [`disabled`](#condition-based-disabling)، [`required`](#conditional-required-fields) و [`options.submit.disabled`](./custom-submit.mdx#disabling-the-submit-button) کار می‌کند و شرط‌ها را می‌توان ترکیب کرد. از نسخه **1.6.0** در [`when`](../form-schema/form-validation.mdx#rules-with-a-condition-when) یک قانون اعتبارسنجی و در [`if`](./event-requests.mdx#actions) یک رویداد هم کار می‌کند:
 
 | ترکیب | چه وقت درست است |
 |-------------|-----------|
@@ -185,6 +185,8 @@ visibility: {
 | `required` | فیلد الزامی است |
 | `disabled` | فیلد غیرفعال نیست، چون فیلد غیرفعال اعتبارسنجی نمی‌شود |
 | `options.submit.disabled` | فرم را نمی‌توان ارسال کرد |
+| `when` در یک قانون | قانون اعمال می‌شود |
+| `if` در یک رویداد | actionهای آن همان‌جا تمام می‌شوند |
 
 اشتباه فقط وقتی اثر دارد که نتیجه به آن وابسته باشد: `or`ی که یک شرط درست دارد درست است، بقیهٔ بخش‌هایش هر چه باشند. اشتباه درون `not` اشتباه می‌ماند و به درست تبدیل نمی‌شود.
 

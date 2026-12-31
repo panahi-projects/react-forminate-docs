@@ -83,6 +83,24 @@ export default async function Page() {
 }
 ```
 
+#### Stored Functions {#stored-functions}
+
+Since **1.6.0** the JSON can also hold [functions as text](../form-schema/stored-functions.mdx). `parseSchema` makes real functions of them, and those can't go from the server to the client. So pass the JSON on as a text and parse it **in the client component**:
+
+```tsx title="app/survey/SurveyForm.tsx"
+"use client";
+
+import { useMemo } from "react";
+import { DynamicForm, parseSchema } from "react-forminate";
+
+export const SurveyForm = ({ json }: { json: string }) => {
+  const schema = useMemo(() => parseSchema(json), [json]);
+  return <DynamicForm formData={schema} />;
+};
+```
+
+`parseSchema`, `stringifySchema` and `validateSchema` don't work in server components, route handlers and server actions, because the whole package is client code. To check schemas before you save them, use a script or a server that Next.js doesn't build.
+
 ### 💡 Good to Know
 
 - **Since 1.1.0** the package itself carries `"use client"`. Older versions failed to render on the server.

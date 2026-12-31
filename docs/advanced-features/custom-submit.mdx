@@ -63,6 +63,8 @@ options: {
 
 While it holds, the form can't be submitted with Enter or `requestSubmit()` either: nothing is validated and `onSubmit` is not called. This is also true when you hide the button or replace it. Your own `component` is not disabled for you.
 
+In a schema from a server, `disabled` can also be a [stored function](../form-schema/stored-functions.mdx), `{ "$fn": "…" }` (since **1.6.0**).
+
 Write `not` with `equals` here, not `not_equals`. A checkbox that nobody has touched has no value, and [a condition on a field without a value is false](./conditional-fields.mdx#fields-without-a-value), so with `not_equals` the button would start enabled.
 
 :::note
@@ -119,6 +121,10 @@ An asynchronous `custom` rule takes time, and the user can go on typing meanwhil
 - `resetForm` during the check doesn't stop the form's own submit: what was entered before the reset is submitted. The submit of a [`button` field](../built-in-fields/button-field.mdx#tips) is given up instead.
 
 If you call `validateForm` yourself, it checks the values of that moment, once.
+
+### Submits and Requests on Events
+
+Since **1.6.0**, a field can send a [request on an event](./event-requests.mdx), such as a click. That is no submit: the form isn't checked first, and `onSubmit` isn't called. The message of such a request never keeps the form from being submitted either. Keep sending the form's values in `onSubmit`, and use events to look something up.
 
 ### Replacing the Button
 `component` is rendered inside the `<form>` in place of the default button. A `type="submit"` button submits the form as usual: the form is validated and `onSubmit` is called.

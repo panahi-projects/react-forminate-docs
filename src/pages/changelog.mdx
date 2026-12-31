@@ -17,6 +17,41 @@ What is new in each stable release of **react-forminate** since 1.1.0, newest fi
 npm install react-forminate@latest
 ```
 
+## 1.6.0 {#v1-6-0}
+
+{/* TODO(release 1.6.0): set the date of the library's changelog heading, and compare this entry with it */}
+<ReleaseInfo version="1.6.0" date="2099-01-01" />
+
+Forms that come from a server: functions stored with the schema, requests when something happens in a field, and more validation rules. Your schemas need no changes.
+
+### Added {#v1-6-0-added}
+
+- **Schemas with functions can be stored as JSON** ([#64](https://github.com/panahi-projects/react-forminate/issues/64)). `stringifySchema` stores a function as its text, and `parseSchema` makes a form of it again without ever running that text as JavaScript. See [Stored Functions](/docs/form-schema/stored-functions) and the [live example](/examples/stored-form).
+  - What can't be stored, such as `async` functions, event handlers and components, stays in your app and is stored by its name.
+  - `parseSchema` adds about 16 KB to an app that uses it, and nothing to others.
+- **Requests on field events** ([#69](https://github.com/panahi-projects/react-forminate/issues/69)). An entry of `events` can be data: send a request, then set values, change options or show a message. See [Requests on Events](/docs/advanced-features/event-requests).
+  - The prop `allowedEndpoints` lists the addresses. Without it, events send nothing.
+  - The prop `onRequest` adds headers, such as a token, to every request of a schema, also those of `dynamicOptions`, or refuses it.
+- **Rules that use other fields**: a limit such as `{ minDate: "{{startDate}}" }`, `when` for a rule that applies only under a condition, and `dependsOn` to give a `custom` function other values. See [Rules That Use Other Fields](/docs/form-schema/form-validation#rules-that-use-other-fields).
+- **The rules `notEqualTo`, `integer` and `multipleOf`.**
+- **`validateSchema`** checks all of this. It also reports limits that are neither a number nor a date, rules that don't fit the field type, and rules with more than one kind.
+- **Styling part** `eventMessage`, and [types](/docs/typescript-support/schema-type-definitions#rules-events-and-stored-functions) for rules, events and stored schemas.
+
+### Changed {#v1-6-0-changed}
+
+- **The code of the length, number, date, array and `equalTo` rules is loaded on demand.** Every form loads about 0.3 KB less, and a form with such a rule 1.9 KB more once the user focuses something in it. Messages and the order of errors stay the same. See [Rules That Load on Demand](/docs/form-schema/form-validation#rules-that-load-on-demand).
+- An object or text in `events` caused an error at each event. It is now read as actions.
+- In TypeScript, the `validation` of a field is a list of `FieldValidationRule`, and a handler in `events` is a function or `EventActions`.
+
+:::warning[Before you upgrade to 1.6.0]
+
+- **Tests:** an error of a length, number, date, array or `equalTo` rule can appear a moment after the event. Wait for it, for example with `findByText`.
+- **Your own validation strategies:** if one calls a built-in rule through `validationEngine.strategyFor(rule).validate(…)`, `await` the result.
+- **`dynamicOptions` from another site:** if you set `allowedEndpoints` or `onRequest`, list that site in `allowedOrigins`.
+- The names `notEqualTo`, `integer`, `multipleOf`, `when` and `dependsOn` in a rule had no effect before. If a schema already holds them, they count now. A rule that you registered under one of these names is still used.
+
+:::
+
 ## 1.5.0 {#v1-5-0}
 
 <ReleaseInfo version="1.5.0" date="2026-12-30" />

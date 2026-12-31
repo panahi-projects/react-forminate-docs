@@ -83,6 +83,24 @@ export default async function Page() {
 }
 ```
 
+#### تابع‌های ذخیره‌شده {#stored-functions}
+
+از نسخه **1.6.0** ‏JSON می‌تواند [تابع را به‌صورت متن](../form-schema/stored-functions.mdx) هم داشته باشد. `parseSchema` از آن‌ها تابع واقعی می‌سازد، و تابع نمی‌تواند از سرور به کلاینت برود. پس JSON را به‌صورت متن بفرستید و **در client component** آن را parse کنید:
+
+```tsx title="app/survey/SurveyForm.tsx"
+"use client";
+
+import { useMemo } from "react";
+import { DynamicForm, parseSchema } from "react-forminate";
+
+export const SurveyForm = ({ json }: { json: string }) => {
+  const schema = useMemo(() => parseSchema(json), [json]);
+  return <DynamicForm formData={schema} />;
+};
+```
+
+`parseSchema`، `stringifySchema` و `validateSchema` در server componentها، route handlerها و server actionها کار نمی‌کنند، چون کل پکیج کد کلاینت است. برای بررسی اسکیما پیش از ذخیره، از اسکریپت یا سروری استفاده کنید که Next.js آن را build نمی‌کند.
+
 ### 💡 خوب است بدانید {#-good-to-know}
 
 - **از نسخه 1.1.0** خود پکیج `"use client"` را دارد. نسخه‌های قدیمی‌تر روی سرور رندر نمی‌شدند.

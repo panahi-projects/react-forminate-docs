@@ -109,6 +109,49 @@ Two types are wider than before. This only matters if your code **reads** a sche
 - `FormFieldType` can hold computed props, so it is no longer assignable to `BaseField`. Use `FormFieldType` in your own functions and hooks.
 :::
 
+## Rules, Events and Stored Functions
+
+Since **1.6.0**:
+
+| Type | What it is |
+|------|------------|
+| `FieldValidationRule` | A rule in a schema. Its limits can be `"{{fieldId}}"` |
+| `FieldReference` | The text `"{{fieldId}}"` |
+| `EventAction`, `EventActions` | What an [event](../advanced-features/event-requests.mdx) can hold: one action, and one or a list of them |
+| `EventRequest`, `EventRunContext` | The `request` of an action, and what the function in `run` gets |
+| `OnRequestType` | The `onRequest` prop |
+| `StoredFunction`, `HostReference` | `{ $fn, args }` and `{ $host, args }` in a [stored schema](../form-schema/stored-functions.mdx) |
+| `SchemaHost`, `ParseSchemaOptions`, `StringifySchemaOptions` | The options of `parseSchema` and `stringifySchema` |
+
+Don't type a stored schema as `FormDataCollectionType`, because `{ $fn }` isn't a function. Give it to `parseSchema`, which returns that type:
+
+```tsx
+import { parseSchema, type OnRequestType } from "react-forminate";
+
+const formData = parseSchema({
+  formId: "age",
+  fields: [
+    {
+      fieldId: "age",
+      type: "number",
+      validation: [{ custom: { $fn: "(value) => value >= 18" }, message: "18 or older" }]
+    }
+  ]
+});
+
+export const onRequest: OnRequestType = (url) =>
+  url.startsWith("https://api.example.com/")
+    ? { headers: { Authorization: "Bearer …" } }
+    : false;
+```
+
+:::note Updating to 1.6.0
+This only matters if your code **reads** a schema:
+
+- The `validation` of a field is a list of `FieldValidationRule`, so a limit such as `min` can be a text. `ValidationRule`, which your own strategies get, keeps its number and date limits.
+- A handler in `events` can be a function or `EventActions`. Check `typeof handler === "function"` before you call it.
+:::
+
 ## Typing a Theme
 
 ```tsx

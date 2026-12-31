@@ -109,6 +109,49 @@ export const isBusiness: Condition = {
 - `FormFieldType` می‌تواند ویژگی‌های محاسباتی داشته باشد، پس دیگر قابل انتساب به `BaseField` نیست. در تابع‌ها و هوک‌های خود از `FormFieldType` استفاده کنید.
 :::
 
+## قانون‌ها، رویدادها و تابع‌های ذخیره‌شده {#rules-events-and-stored-functions}
+
+از نسخه **1.6.0**:
+
+| نوع | چیست |
+|------|------------|
+| `FieldValidationRule` | قانونی در اسکیما. حدهایش می‌توانند `"{{fieldId}}"` باشند |
+| `FieldReference` | متن `"{{fieldId}}"` |
+| `EventAction`, `EventActions` | آنچه یک [رویداد](../advanced-features/event-requests.mdx) می‌تواند داشته باشد: یک action، و یک یا فهرستی از آن‌ها |
+| `EventRequest`, `EventRunContext` | ‏`request` یک action، و آنچه تابع `run` می‌گیرد |
+| `OnRequestType` | ویژگی `onRequest` |
+| `StoredFunction`, `HostReference` | `{ $fn, args }` و `{ $host, args }` در یک [اسکیمای ذخیره‌شده](../form-schema/stored-functions.mdx) |
+| `SchemaHost`, `ParseSchemaOptions`, `StringifySchemaOptions` | گزینه‌های `parseSchema` و `stringifySchema` |
+
+به اسکیمای ذخیره‌شده نوع `FormDataCollectionType` ندهید، چون `{ $fn }` تابع نیست. آن را به `parseSchema` بدهید که همین نوع را برمی‌گرداند:
+
+```tsx
+import { parseSchema, type OnRequestType } from "react-forminate";
+
+const formData = parseSchema({
+  formId: "age",
+  fields: [
+    {
+      fieldId: "age",
+      type: "number",
+      validation: [{ custom: { $fn: "(value) => value >= 18" }, message: "18 or older" }]
+    }
+  ]
+});
+
+export const onRequest: OnRequestType = (url) =>
+  url.startsWith("https://api.example.com/")
+    ? { headers: { Authorization: "Bearer …" } }
+    : false;
+```
+
+:::note به‌روزرسانی به 1.6.0
+این فقط وقتی مهم است که کد شما اسکیما را **می‌خواند**:
+
+- `validation` یک فیلد فهرستی از `FieldValidationRule` است، پس حدی مانند `min` می‌تواند متن باشد. `ValidationRule`، که استراتژی‌های خودتان می‌گیرند، حدهای عددی و تاریخی‌اش را نگه می‌دارد.
+- handler در `events` می‌تواند تابع یا `EventActions` باشد. پیش از فراخوانی `typeof handler === "function"` را بررسی کنید.
+:::
+
 ## تعیین نوع یک تم {#typing-a-theme}
 
 ```tsx

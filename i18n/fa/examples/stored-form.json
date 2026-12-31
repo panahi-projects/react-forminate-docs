@@ -1,0 +1,20 @@
+{
+  "Request the return": "ثبت درخواست مرجوعی",
+  "Order number": "شمارهٔ سفارش",
+  "Try 1001, 1002 or any other number.": "1001، 1002 یا هر شمارهٔ دیگری را امتحان کنید.",
+  "Find the order": "پیدا کردن سفارش",
+  "demo-api/en/orders/{{order}}.json": "demo-api/fa/orders/{{order}}.json",
+  "Looking for it…": "در حال جستجو…",
+  "Found the order.": "سفارش پیدا شد.",
+  "There is no order {{order}}.": "سفارشی با شمارهٔ {{order}} نداریم.",
+  "Please try again later.": "لطفاً بعداً دوباره تلاش کنید.",
+  "Name": "نام",
+  "Item to send back": "کالای مرجوعی",
+  "Find the order first": "اول سفارش را پیدا کنید",
+  "Bought on": "تاریخ خرید",
+  "Received on": "تاریخ دریافت",
+  "This is before you bought it.": "این تاریخ پیش از خرید است.",
+  "This day is still to come.": "این روز هنوز نرسیده است.",
+  "({ values }) => values.name ? 'What is wrong with it, ' + values.name + '?' : 'What is wrong with it?'": "({ values }) => values.name ? values.name + '، مشکل کالا چیست؟' : 'مشکل کالا چیست؟'",
+  "Please stay friendly.": "لطفاً مؤدبانه بنویسید."
+}

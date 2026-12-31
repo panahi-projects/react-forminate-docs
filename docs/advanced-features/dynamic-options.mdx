@@ -257,6 +257,8 @@ A schema decides where field values are sent. If it comes from a source you don'
 
 Requests to any other site, except your page's own origin, are not sent. Since **1.2.0** the value of a `password` field is never put into a request, neither in the `endpoint` nor in `params`. A schema can still react to a password, for example with `visibility`, so set `allowedOrigins` for forms you don't trust. See [Untrusted Schemas](../form-schema/untrusted-schemas.mdx).
 
+Since **1.6.0**, [`onRequest`](./event-requests.mdx#tokens-and-other-headers-onrequest) is called before every request, for example to add a token. If you use it, or `allowedEndpoints`, without `allowedOrigins`, the options can come only from your own site and the sites in `allowedEndpoints`, and redirects are refused.
+
 ## Complete Example
 ```tsx
 import { DynamicForm } from "react-forminate";

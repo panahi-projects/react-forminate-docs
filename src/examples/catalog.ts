@@ -174,6 +174,23 @@ export const groups: { title: string; examples: Example[] }[] = [
     ],
   },
   {
+    title: "Schemas from a server",
+    examples: [
+      {
+        id: "stored-form",
+        title: "Form stored as JSON",
+        summary:
+          "A return form that is only data: its rules and labels are functions stored as text, and a click asks the server for the order.",
+        file: "ReturnForm.tsx",
+        forms: ["return-request"],
+        docs: [
+          { label: "Stored functions", to: "/docs/form-schema/stored-functions" },
+          { label: "Requests on events", to: "/docs/advanced-features/event-requests" },
+        ],
+      },
+    ],
+  },
+  {
     title: "Control from your code",
     examples: [
       {
