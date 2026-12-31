@@ -7,9 +7,8 @@ const plane = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#7c9cff" d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg>'
 )}`;
 
-// "inline", because the reset of Tailwind CSS makes an svg a block
 const UploadIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" style={{ display: "inline" }}>
+  <svg viewBox="0 0 24 24" width="20" height="20">
     <path
       fill="currentColor"
       d="M11 16V8L8 11 6.5 9.5 12 4l5.5 5.5L16 11l-3-3v8zM4 20v-5h2v3h12v-3h2v5z"
@@ -76,9 +75,8 @@ const plane = \`data:image/svg+xml,\${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#7c9cff" d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg>'
 )}\`;
 
-// "inline", because the reset of Tailwind CSS makes an svg a block
 const UploadIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" style={{ display: "inline" }}>
+  <svg viewBox="0 0 24 24" width="20" height="20">
     <path
       fill="currentColor"
       d="M11 16V8L8 11 6.5 9.5 12 4l5.5 5.5L16 11l-3-3v8zM4 20v-5h2v3h12v-3h2v5z"

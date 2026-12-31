@@ -114,7 +114,7 @@ Since **1.6.0**, `src` shows an image, also from plain JSON:
 - **`src`** is an address with `http` or `https`, a relative one, or the image itself as `data:image/…`. It is used as you write it: it takes no `{{placeholder}}` and can't be computed, so no value of the form can leave through it. A relative address counts from the page; the `baseUrl` of the schema isn't put in front.
 - **`alt`** says what the image shows, for people who can't see it. Use `""` if it only decorates. `validateSchema` warns if it is missing.
 - **`width`** and **`height`** are pixels or percentages. To let a large image shrink on a phone, add `styles: { maxWidth: "100%", height: "auto" }`.
-- **Position.** `className` and `styles` apply to the image. `marginInlineStart: "auto"` moves it to the end of its place, also in right-to-left forms. `gridColumn` puts it beside other fields.
+- **Position.** `className` and `styles` apply to the image, which keeps its own size until one of them sets another. `marginInlineStart: "auto"` moves it to the end of its place, also in right-to-left forms. `gridColumn` puts it beside other fields.
 - **With `content` or `as`**, both stand in one element, the image first. `className` and `styles` then apply to that element.
 - **Sites.** With `allowedOrigins`, `allowedEndpoints` or `onRequest`, the form shows only images from [the sites that `dynamicOptions` may use](../advanced-features/event-requests.mdx#what-changes-for-dynamicoptions), and `data:` ones. For any other, the console says why it is missing. Without these props, any site works.
 

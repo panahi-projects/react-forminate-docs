@@ -148,10 +148,11 @@ In `options.theme.components` of a schema, only React components count. To use a
 - **Allowed addresses.** An event can send what the user typed to everything in `allowedEndpoints`. Your server has to check the rights of the user.
 - **Values that go on.** An event can `set` a value, also one from an answer, that the `dynamicOptions` of another field then send.
 - **Redirects.** With `allowedOrigins` alone, a server you allow can redirect a request to another site. With `allowedEndpoints` or `onRequest`, redirects are refused.
-- **Stored functions.** Their [limits](./stored-functions.mdx#safety-and-its-limits) keep the page from hanging, but not from being slow. Everything that you hand in as `host` can be used by the schema.
+- **Stored functions.** Their [limits](./stored-functions.mdx#safety-and-its-limits) keep the page from hanging, but not from being slow. Everything that you hand in as `host` can be used by the schema, and a function in it may run as soon as the form is shown, without a click.
 - **Passwords in messages.** A rule such as `{ "min": "{{password}}" }` shows the password in its message.
 - **Your own `customProvider`.** If it loads options with its own code, `allowedOrigins` doesn't cover that.
 - **Styles and images.** `styles` and `className` can cover parts of the page. Styles can load images from any site. Images in `content` fields and previews of `file` fields can too, as long as you set none of `allowedOrigins`, `allowedEndpoints` and `onRequest`.
+- **SVG images.** An SVG can take so much work to draw that the tab freezes. No list of sites stops a `data:` image: not in the `src` of a `content` field, in a `gridview` or as a background in `styles`.
 - **Slow patterns.** A valid `pattern` can still be slow enough to block the browser.
 - **Other forms on the page.** With the `form` attribute, a field can become part of another form of your page, and a `button` can submit that form, to its own address. A `label` can point to a control outside the form.
 - **Your own components.** A component in `as`, in a theme or from `registerField` can get any prop. Check a prop such as `href` before you use it.

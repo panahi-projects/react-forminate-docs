@@ -337,7 +337,7 @@ A `required` single checkbox must be checked, whatever its unchecked value is.
 | `maxSizeMB` | none | Largest file size. Adds a validation rule by itself |
 | `minFiles` | none | Fewest files. Adds a validation rule by itself |
 | `fileTypes` | none | Allowed MIME types. Adds a validation rule by itself |
-| `preview` | `true` | List the chosen files with a remove button; images are shown for `blobUrl` and `base64` |
+| `preview` | `true` | List the chosen files with a remove button; images are shown for `blobUrl` and `base64`. Since 1.6.0, if `allowedOrigins`, `allowedEndpoints` or `onRequest` is set, the site of a stored image, e.g. a CDN, has to be in `allowedOrigins` |
 | `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata` |
 | `icons` | none | Since 1.6.0. `{ upload, remove }`: `upload` stands before the input, `remove` replaces the text "Remove". Values as for `multiSelect` |
 | `onUpload`, `onRemove` | | `(files, fieldId)` after files were chosen, `(file, fieldId)` after one was removed. They get the values as stored |
@@ -807,7 +807,7 @@ validation: [{ type: "iban" }]
 - Without `transformResponse`, the response (after `resultPath`) must already be `{ value, label }[]` or `string[]`.
 - Every request carries `page` and `limit` query parameters (`?page=1&limit=10` by default).
 - A failed request (also a 4xx or 5xx status) is tried once more, then the options are empty, the field says so and the error is logged. A response that is not a list is an error too.
-- The value of a `password` field is never put into a request, neither in `endpoint` nor in `params`, since 1.6.0 also not that of another form with the same `FormProvider`.
+- The value of a `password` field is never put into a request, neither in `endpoint` nor in `params`, since 1.6.0 also not that of another form with the same `FormProvider`. The values in one request have at most 100,000 characters together, or it counts as failed.
 - With the `allowedOrigins` prop, a request to an origin that is not listed is not sent; it counts as failed.
 - If a `dependsOn` field changes while a request is running, the outdated answer is ignored (reliably since 1.3.1).
 - Requests are made in the browser, also with SSR.
@@ -1532,7 +1532,7 @@ const StoredForm = ({ json }: { json: string }) => {
 - **`$fn` works in** computed props, `custom`, `equalTo`, `notEqualTo`, `transformResponse`, `options.submit.disabled` and `run` of an event action. `args` comes after the first argument.
 - **It can use** its arguments, `const`, `let`, `if`, `switch`, loops, destructuring, spread, template strings, `?.`, `??`, the usual operators, the methods of texts, numbers, lists and dates, `Math`, `new Date()`, `Object.keys/values/entries/fromEntries/assign` and regular expressions.
 - **It can't use** anything from outside, `fetch`, `window`, `async`, `throw`, `try`, `class`, `this`, `instanceof`, `delete`, bitwise operators, `JSON`, `Intl`, `Map`, `Set`, JSX, look-behind or named groups. A `pattern` with flags can't be stored.
-- **`$host` names** something in your app: async functions, `onClick`, handlers in `events`, components for `as`, `icons` or `errorComponent`. For a request, prefer an action in `events`.
+- **`$host` names** something in your app: async functions, `onClick`, handlers in `events`, components for `as`, `icons` or `errorComponent`. For a request, prefer an action in `events`. A function in `host` may run as soon as the form is shown.
 - A stored function never gets the value of a `password` field. Compare with `equalTo: "{{password}}"`.
 - A rule that fails, or whose function was never parsed, makes the field invalid. Each function has a limit for its work.
 - `validateSchema` takes the parsed object. Without `parseSchema` as an option it doesn't check the texts.
@@ -1565,7 +1565,7 @@ if (!errors.length)
 - Ignored in a schema: `dangerouslySetInnerHTML`, `is`, `srcDoc`, `formAction` and its like, handlers written as text, unknown attributes on layout tags, and tag names in `options.theme.components` (use a component there, or a tag name in `FormThemeProvider`).
 - An option of a `radio` field takes `value`, `label`, `id`, `title`, `style`, `disabled`, `tabIndex`, `data-*` and `aria-*`; anything else is ignored.
 - An option of a `checkbox` field takes `value`, `label` and `disabled`.
-- **Not protected:** a form that asks for things it shouldn't (a `text` field labelled "Password" is not a `password` field), a password that a `visibility` condition probes to decide whether a request is made (set `allowedOrigins`), requests of `dynamicOptions` to your own origin, what an event sends to an address in `allowedEndpoints` (also without a click), redirects by an allowed server when only `allowedOrigins` is set, stored functions that slow the page down, everything you hand in as `host`, a `customProvider` with its own requests, `styles` and `className` that cover the page or load images, slow patterns, the `form` attribute, which lets a field join and a `button` submit another form of the page, and props such as `href` that your own components use unchecked. Other malformed values can still throw: keep an error boundary around the form.
+- **Not protected:** a form that asks for things it shouldn't (a `text` field labelled "Password" is not a `password` field), a password that a `visibility` condition probes to decide whether a request is made (set `allowedOrigins`), requests of `dynamicOptions` to your own origin, what an event sends to an address in `allowedEndpoints` (also without a click), redirects by an allowed server when only `allowedOrigins` is set, stored functions that slow the page down, everything you hand in as `host`, a `customProvider` with its own requests, `styles` and `className` that cover the page or load images, SVG images that freeze the tab (also as `data:`), slow patterns, the `form` attribute, which lets a field join and a `button` submit another form of the page, and props such as `href` that your own components use unchecked. Other malformed values can still throw: keep an error boundary around the form.
 
 ### Fill and reset a form from outside
 

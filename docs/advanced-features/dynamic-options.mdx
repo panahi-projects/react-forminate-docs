@@ -259,6 +259,8 @@ Requests to any other site, except your page's own origin, are not sent. Since *
 
 Since **1.6.0**, [`onRequest`](./event-requests.mdx#tokens-and-other-headers-onrequest) is called before every request with its full address, for example to add a token. If you use it, or `allowedEndpoints`, without `allowedOrigins`, the options can come only from your own site and the sites in `allowedEndpoints`, and redirects are refused. The password of another form with the same `FormProvider` isn't sent either.
 
+The values in one request have at most 100,000 characters together. Above that, nothing is sent and the options count as [failed](#loading-empty-and-failed-states).
+
 ## Complete Example
 ```tsx
 import { DynamicForm } from "react-forminate";

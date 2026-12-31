@@ -131,7 +131,7 @@ const schema = parseSchema(json, { host });
 
 - It works at all places of `$fn`, and for event handlers such as `onClick` and those in `events`, for `as`, `icon`, [`icons`](../built-in-fields/multiselect-field.mdx#icons), `errorComponent`, `content`, `options.submit.component` and other places that take a component or an element.
 - `{ "$host": "isInRange", "args": { "max": 5 } }` calls your function with `args` as its second argument.
-- The schema chooses which name it uses where, and with which `args`. Hand in only what any form may use, and check the `args` in your function.
+- The schema chooses which name it uses where, and with which `args`. Hand in only what any form may use, and check the `args` in your function. It may run as soon as the form is shown, without a click.
 
 ## Check It
 
