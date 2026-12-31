@@ -16,5 +16,8 @@
   "This is before you bought it.": "این تاریخ پیش از خرید است.",
   "This day is still to come.": "این روز هنوز نرسیده است.",
   "({ values }) => values.name ? 'What is wrong with it, ' + values.name + '?' : 'What is wrong with it?'": "({ values }) => values.name ? values.name + '، مشکل کالا چیست؟' : 'مشکل کالا چیست؟'",
-  "Please stay friendly.": "لطفاً مؤدبانه بنویسید."
+  "Please stay friendly.": "لطفاً مؤدبانه بنویسید.",
+  "Please enter the order number.": "لطفاً شمارهٔ سفارش را وارد کنید.",
+  "Please enter your name.": "لطفاً نام خود را وارد کنید.",
+  "Please choose an item.": "لطفاً یک کالا انتخاب کنید."
 }

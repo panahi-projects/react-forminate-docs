@@ -13,6 +13,7 @@ const stored = {
       description: "Try 1001, 1002 or any other number.",
       _defaultValue: "1001",
       required: true,
+      requiredMessage: "Please enter the order number.",
     },
     // A click asks the server and fills in the fields below
     {
@@ -40,7 +41,13 @@ const stored = {
         },
       },
     },
-    { fieldId: "name", type: "text", label: "Name", required: true },
+    {
+      fieldId: "name",
+      type: "text",
+      label: "Name",
+      required: true,
+      requiredMessage: "Please enter your name.",
+    },
     {
       fieldId: "item",
       type: "select",
@@ -48,6 +55,7 @@ const stored = {
       placeholder: "Find the order first",
       options: [],
       required: true,
+      requiredMessage: "Please choose an item.",
     },
     { fieldId: "bought", type: "date", label: "Bought on" },
     {
