@@ -147,15 +147,17 @@ onSuccess: {
 ```tsx
 <DynamicForm
   formData={schema}
-  allowedEndpoints={["https://api.example.com/forms/"]}
+  allowedEndpoints={["/api/forms/"]}
   onRequest={async (url, init) => {
     if (init.method === "DELETE") return false;
     // Look at the address before you add a token
-    if (url.startsWith("https://api.example.com/"))
+    if (new URL(url).origin === location.origin)
       return { headers: { Authorization: `Bearer ${await getToken()}` } };
   }}
 />
 ```
+
+**`url` همیشه آدرس کامل است**، همراه با سایت، حتی اگر در اسکیما `/api/orders` یا `//partner.example/items` باشد. پس origin آن را مقایسه کنید، نه ابتدای متنش را: `url.startsWith("/")` هرگز درست نیست. برای توکن یک سایت دیگر، با همان سایت مقایسه کنید، مثلاً `new URL(url).origin === "https://api.example.com"`.
 
 پس از بررسی آدرس اجرا می‌شود و هدرهایش بر هدرهای اسکیما مقدم‌اند. کوکی‌ها فقط به سایت خودتان می‌روند، مگر اینکه `credentials` دیگری برگردانید.
 
@@ -171,14 +173,16 @@ onSuccess: {
 
 اگر گزینه‌هایتان از سایت دیگری می‌آیند، آن را در [`allowedOrigins`](../form-schema/untrusted-schemas.mdx#limit-where-options-load-from) فهرست کنید.
 
+همین سایت‌ها برای [تصویرهای فیلد `content`](../built-in-fields/content-field.mdx#images) و [پیش‌نمایش‌های فیلد `file`](../built-in-fields/file-uploader.mdx#preview) هم به حساب می‌آیند.
+
 ## قواعد امنیتی {#safety-rules}
 
 - آدرس **پس از** پر شدن مقدارها بررسی می‌شود. هیچ نوشتهٔ کاربر یا پاسخ سروری نمی‌تواند سایت را عوض کند یا از پوشه بیرون برود.
 - ریدایرکت رد می‌شود، چون سرور مجاز می‌توانست همه چیز را به جای دیگری بفرستد.
-- مقدار فیلد `password` هرگز فرستاده نمی‌شود.
+- مقدار فیلد `password` هرگز فرستاده نمی‌شود، و پس از نمایش، مال فرم دیگری با همان `FormProvider` هم نه.
 - آنچه در پاسخ است فقط می‌تواند مقدار، گزینه یا متن ساده شود.
 - هر رویداد حداکثر 10 درخواست می‌فرستد. بدون ورودی کاربر حداکثر 20 بار actionهایش را شروع می‌کند، پس زنجیرهٔ بی‌پایان تمام می‌شود.
-- متنی که از جانگهدارها ساخته شود حداکثر 100,000 نویسه دارد و فهرست گزینه‌ها 5,000 مورد.
+- آدرسی که از جانگهدارها ساخته شود، همراه با `query`، حداکثر 100,000 نویسه دارد، و هر متن دیگری که از آن‌ها ساخته شود هم. فهرست گزینه‌ها حداکثر 5,000 مورد دارد.
 
 ### چه چیزی باز می‌ماند {#what-stays-open}
 

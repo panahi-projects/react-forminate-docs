@@ -100,6 +100,7 @@ const StoredForm = ({ json }: { json: string }) => {
 - event handlerهایی مانند `onClick`، عنصرها و کامپوننت‌های React
 - تابعی که مقدار یک فیلد `password` را می‌خواند، بخش [رمز عبور](#passwords) را ببینید
 - `pattern` دارای flag، مانند `/^a/i`. الگوی بدون flag به‌صورت متنش ذخیره می‌شود
+- [تصویری](../built-in-fields/content-field.mdx#images) با آدرس `blob:`، که با بسته شدن صفحه از بین می‌رود
 
 `stringifySchema` یک خطا پرتاب می‌کند که همهٔ موارد ذخیره‌نشدنی را با مسیر و دلیلشان نام می‌برد:
 
@@ -128,7 +129,7 @@ const json = stringifySchema(schema, { host }); // isNameFree becomes { "$host":
 const schema = parseSchema(json, { host });
 ```
 
-- در همهٔ جاهای `$fn` کار می‌کند، و همچنین برای event handlerهایی مانند `onClick` و آن‌هایی که در `events` هستند، برای `as`، `errorComponent`، `content`، `options.submit.component` و جاهای دیگری که کامپوننت یا عنصر می‌گیرند.
+- در همهٔ جاهای `$fn` کار می‌کند، و همچنین برای event handlerهایی مانند `onClick` و آن‌هایی که در `events` هستند، برای `as`، `icon`، [`icons`](../built-in-fields/multiselect-field.mdx#icons)، `errorComponent`، `content`، `options.submit.component` و جاهای دیگری که کامپوننت یا عنصر می‌گیرند.
 - `{ "$host": "isInRange", "args": { "max": 5 } }` تابع شما را با `args` به‌عنوان آرگومان دوم فراخوانی می‌کند.
 - این اسکیماست که تعیین می‌کند کدام نام کجا و با چه `args`ی استفاده شود. فقط چیزی را بدهید که هر فرمی اجازهٔ استفاده از آن را دارد، و `args` را در تابع خودتان بررسی کنید.
 

@@ -1,9 +1,10 @@
 ---
-title: "فیلد محتوا: نمایش JSX داخل فرم"
-description: "هر JSX را بین فیلدهای فرم نمایش دهید: متن قوانین، راهنما، تصویر یا خلاصهٔ زندهٔ مقادیر. فیلد محتوا مقداری ذخیره نمی‌کند و اعتبارسنجی ندارد."
+title: "فیلد محتوا: متن، تصویر و JSX داخل فرم"
+description: "متن، تصویر یا هر JSX را بین فیلدهای فرم نمایش دهید: قوانین، راهنما یا خلاصهٔ زندهٔ مقادیر. فیلد محتوا مقداری ذخیره نمی‌کند و اعتبارسنجی ندارد."
 sidebar_label: "محتوا"
 sidebar_position: 13
 ---
+import { Code32 } from "@site/src/components/Codes"
 
 # محتوا
 
@@ -19,6 +20,11 @@ interface ContentFieldType extends BaseField {
   as?: React.ElementType;   // Wrapper element or component (default: "div")
   content?: React.ReactNode // Static JSX
     | { fn: (context) => React.ReactNode, dependsOn?: string[] }; // Functional content
+  // An image, since 1.6.0
+  src?: string;             // Its address, or the image itself as data:image/…
+  alt?: string;             // What it shows; "" if it only decorates
+  width?: number | string;  // Pixels or a percentage
+  height?: number | string;
 }
 ```
 
@@ -72,6 +78,57 @@ const InfoBox = ({ children }) => <div className="info-box">{children}</div>;
   }
 }
 ```
+
+### تصویر {#images}
+
+از نسخه **1.6.0**، ‏`src` یک تصویر نشان می‌دهد، از JSON ساده هم:
+
+```json
+{
+  "fieldId": "plane",
+  "type": "content",
+  "src": "https://cdn.example.com/plane.svg",
+  "alt": "",
+  "width": 96,
+  "height": 96,
+  "gridColumn": 3,
+  "styles": { "marginInlineStart": "auto" }
+}
+```
+
+<Code32
+    description="تصویری کنار عنوان یک فرم React-Forminate، و آیکون‌های دلخواه در فیلدهای multiSelect و file."
+    features={[
+      "تصویر در فیلد محتوا، ذخیره‌شده به‌صورت متن",
+      "قرار گرفتن در انتهای جای خود",
+      "آیکون‌های دلخواه در فیلدهای multiSelect و file"
+    ]}
+    keywords={[
+      "react form image",
+      "react-forminate content field",
+      "custom icons multi select",
+      "file input icon"
+    ]}
+/>
+
+- **`src`** آدرسی با `http` یا `https`، آدرسی نسبی، یا خود تصویر به‌صورت `data:image/…` است. همان‌طور که نوشته‌اید استفاده می‌شود: `{{placeholder}}` نمی‌گیرد و محاسبه‌شدنی نیست، پس هیچ مقداری از فرم نمی‌تواند از این راه بیرون برود. آدرس نسبی از صفحه حساب می‌شود و `baseUrl` اسکیما جلوی آن نمی‌آید.
+- **`alt`** برای کسانی که تصویر را نمی‌بینند می‌گوید چه چیزی در آن است. اگر فقط تزئینی است `""` بگذارید. اگر نباشد `validateSchema` هشدار می‌دهد.
+- **`width`** و **`height`** پیکسل یا درصدند. برای اینکه تصویر بزرگ روی گوشی کوچک شود، `styles: { maxWidth: "100%", height: "auto" }` را اضافه کنید.
+- **جای تصویر.** `className` و `styles` روی تصویر اعمال می‌شوند. `marginInlineStart: "auto"` آن را به انتهای جای خودش می‌برد، در فرم‌های راست‌به‌چپ هم. `gridColumn` آن را کنار فیلدهای دیگر می‌گذارد.
+- **همراه با `content` یا `as`**، هر دو در یک عنصر قرار می‌گیرند و تصویر اول می‌آید. در این حالت `className` و `styles` روی آن عنصر اعمال می‌شوند.
+- **سایت‌ها.** با `allowedOrigins`، `allowedEndpoints` یا `onRequest`، فرم فقط تصویرهای [سایت‌هایی را که `dynamicOptions` می‌تواند استفاده کند](../advanced-features/event-requests.mdx#what-changes-for-dynamicoptions) و تصویرهای `data:` را نشان می‌دهد. برای بقیه، کنسول می‌گوید چرا تصویر نیست. بدون این propها هر سایتی کار می‌کند.
+
+#### تصویری از رایانهٔ سازندهٔ فرم {#an-image-from-the-authors-computer}
+
+اگر کاربران شما فرم می‌سازند، تصویر را به‌صورت متن در اسکیما ذخیره کنید:
+
+```ts
+const reader = new FileReader();
+reader.onload = () => setField({ ...field, src: reader.result as string });
+reader.readAsDataURL(file); // of an <input type="file">
+```
+
+چنین تصویری اسکیما را بزرگ‌تر می‌کند، و Content Security Policy سخت‌گیرانه باید `img-src data:` را مجاز کند. آدرس `blob:` را ذخیره نکنید: با بسته شدن صفحه از بین می‌رود، برای همین `stringifySchema` آن را نمی‌پذیرد.
 
 ### نمایش شرطی محتوا {#showing-content-conditionally}
 `visibility` همانند هر فیلد دیگری کار می‌کند:

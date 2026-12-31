@@ -29,3 +29,4 @@ export { Code28 } from "./Code28";
 export { Code29 } from "./Code29";
 export { Code30 } from "./Code30";
 export { Code31 } from "./Code31";
+export { Code32 } from "./Code32";

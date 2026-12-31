@@ -147,9 +147,9 @@ interface FormDataCollectionType {
 | `isLoading` | `boolean` | دکمهٔ ارسال داخلی را غیرفعال می‌کند و روی آن `submit.loadingText` یا "Submitting..." را نشان می‌دهد |
 | `formId` | `string` | شناسه فرم برای هوک‌ها. بر `formData.formId` اولویت دارد |
 | `customProvider` | `React.FC` | Provider خودتان به‌جای `FormProvider` داخلی (پیشرفته) |
-| `allowedOrigins` | `string[]` | از نسخه 1.2.0. ‏`dynamicOptions` فقط می‌تواند از origin خود صفحه و این originها درخواست کند. اگر تنظیم نشود: هر سایتی. اسکیما نمی‌تواند آن را تنظیم کند. درون یک `FormProvider`، آن را روی بیرونی‌ترین `FormProvider` بگذارید |
+| `allowedOrigins` | `string[]` | از نسخه 1.2.0. ‏`dynamicOptions` فقط می‌تواند از origin خود صفحه و این originها درخواست کند. اگر تنظیم نشود: هر سایتی. از نسخه 1.6.0 درخواست‌های `events`، تصویرهای `content` و پیش‌نمایش‌های `file` را هم محدود می‌کند. اسکیما نمی‌تواند آن را تنظیم کند. درون یک `FormProvider`، آن را روی بیرونی‌ترین `FormProvider` بگذارید |
 | `allowedEndpoints` | `string[]` | از نسخه 1.6.0. آدرس‌هایی که درخواست‌های `events` می‌توانند به آن‌ها بروند: `"/api/forms/"` با هر چه زیر آن است، `"/api/lookup"` فقط خودش. اگر تنظیم نشود، رویدادها چیزی نمی‌فرستند. فقط به‌صورت prop، و اگر `FormProvider` دارید روی بیرونی‌ترین آن‌ها |
-| `onRequest` | `(url, init) => RequestInit or false or void` | از نسخه 1.6.0. پیش از هر درخواست اسکیما فراخوانی می‌شود، درخواست‌های `dynamicOptions` هم. آنچه باید اضافه شود را برمی‌گرداند، مثلاً `{ headers }`، یا `false` برای رد کردن. می‌تواند async باشد |
+| `onRequest` | `(url, init) => RequestInit or false or void` | از نسخه 1.6.0. پیش از هر درخواست اسکیما فراخوانی می‌شود، درخواست‌های `dynamicOptions` هم. `url` همیشه آدرس کامل است. آنچه باید اضافه شود را برمی‌گرداند، مثلاً `{ headers }`، یا `false` برای رد کردن. می‌تواند async باشد |
 
 ### گزینه‌های فرم {#form-options}
 
@@ -240,7 +240,7 @@ options: {
 | `stepper` | مرحله‌های فیلد `multiStep` با وضعیتشان، قابل کلیک (از نسخه 1.5.0) | بدون مقدار |
 | `gridview` | شبکه‌ای از کارت‌ها از یک API، با صفحه‌بندی | مقدار مورد انتخاب‌شده |
 | `button` | `button` | بدون مقدار |
-| `content` | متن یا محتوای React | بدون مقدار |
+| `content` | متن، تصویر یا محتوای React | بدون مقدار |
 | `spacer` | فضای خالی | بدون مقدار |
 
 فیلدهای درون `group`، `container` و `multiStep` مقادیر خود را به‌صورت تخت (flat) و با `fieldId` خودشان در `values` ذخیره می‌کنند.
@@ -288,6 +288,7 @@ options: [{ value: "vip", label: "VIP (sold out)", disabled: true }]   // radio,
 | `placeholder` | "Select options" | متنی که وقتی چیزی انتخاب نشده نمایش داده می‌شود |
 | `showClearAll` | `false` | دکمه "Clear all" را نشان می‌دهد |
 | `debounceSearch` | ندارد | میلی‌ثانیه تأخیر پیش از فیلتر شدن فهرست |
+| `icons` | داخلی | از نسخه 1.6.0. `{ chevron, remove, check }`: هر کدام یک عنصر React، یک کامپوننت یا متن، و در JSON ذخیره‌شده `{ "$host": "name" }` |
 
 برای محدود کردن تعداد انتخاب‌ها از قانون‌های `{ minItems: 1 }` / `{ maxItems: 3 }` استفاده کنید.
 
@@ -338,6 +339,7 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `fileTypes` | ندارد | نوع‌های MIME مجاز. خودش یک قانون اعتبارسنجی اضافه می‌کند |
 | `preview` | `true` | فایل‌های انتخاب‌شده را با دکمه حذف فهرست می‌کند؛ تصویرها با `blobUrl` و `base64` نمایش داده می‌شوند |
 | `storageFormat` | `"file"` | آنچه ذخیره می‌شود: `file`، `fileList`، `base64`، `blobUrl`، `arrayBuffer`، `metadata` |
+| `icons` | ندارد | از نسخه 1.6.0. `{ upload, remove }`: ‏`upload` پیش از ورودی می‌آید و `remove` جای متن "Remove" را می‌گیرد. مقدارها مانند `multiSelect` |
 | `onUpload`, `onRemove` | | `(files, fieldId)` پس از انتخاب فایل‌ها و `(file, fieldId)` پس از حذف یک فایل. مقدارها را همان‌طور که ذخیره شده‌اند می‌گیرند |
 | `onError` | | `(error, file)` وقتی فایلی قابل خواندن نیست |
 
@@ -533,13 +535,24 @@ fields: [{
 
 ### content {#content}
 
-متن یا محتوای React میان فیلدها.
+متن، تصویر یا محتوای React میان فیلدها.
 
 ```ts
 { fieldId: "note", type: "content", as: "p", content: "All prices include VAT." }
 ```
 
 `content` می‌تواند محاسباتی باشد: `content: ({ values }) => "Total: " + values.qty * 10`. پیش‌فرض `as` برابر `"div"` است.
+
+تصویر، از نسخه 1.6.0:
+
+```ts
+{ fieldId: "logo", type: "content", src: "https://cdn.example.com/logo.svg", alt: "Example Ltd", width: 96, height: 96 }
+```
+
+- `src` آدرسی با `http(s)`، آدرسی نسبی یا `data:image/…` است. جانگهدار نمی‌گیرد و محاسبه‌شدنی نیست. آدرس `blob:` را هرگز ذخیره نکنید.
+- همیشه `alt` را بنویسید، و اگر تصویر فقط تزئینی است `""`. ‏`width` و `height` پیکسل یا درصدند.
+- `styles: { marginInlineStart: "auto" }` آن را به انتهای جای خودش می‌برد. همراه با `content` یا `as`، هر دو در یک عنصر قرار می‌گیرند و تصویر اول می‌آید.
+- با `allowedOrigins`، `allowedEndpoints` یا `onRequest`، فقط سایت‌هایی که `dynamicOptions` می‌تواند استفاده کند و `data:` کار می‌کنند.
 
 `as` در `content`، `container`، `group` و `spacer` از میان نام تگ‌ها فقط این‌ها را می‌پذیرد: `div`, `span`, `p`, `section`, `article`, `main`, `header`, `footer`, `aside`, `nav`, `fieldset`, `h1` تا `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `small`, `strong`, `em`, `label`, `figure`, `figcaption`، و `hr` در یک `content` یا `spacer` خالی. هر تگ دیگری به‌صورت `div` رندر می‌شود و در کنسول هشدار ثبت می‌شود. برای عنصر دیگری، مانند لینک، یک کامپوننت React بدهید.
 
@@ -683,7 +696,7 @@ validation: [
 | `{ integer: true }` | از نسخه 1.6.0. عدد صحیح | "Value must be a whole number." |
 | `{ multipleOf: 0.5 }` | از نسخه 1.6.0. مضرب یک عدد | "Value must be a multiple of N." |
 | `{ custom: (value) => boolean }` | بررسی خودتان. می‌تواند Promise برگرداند | "Custom validation failed." |
-| `{ type: "string" }`, `"number"`, `"array"`, `"date"` | نوع مقدار | |
+| `{ type: "number" }`, `"array"`, `"date"` | نوع مقدار | |
 | `maxSizeMB`، `minFiles`، `fileTypes` روی فیلد `file` | فایل‌ها | برای شما اضافه می‌شود |
 
 هر قانون یک `message` می‌پذیرد. قانون‌ها بر اساس `type` یا اولین کلیدی که دارند انتخاب می‌شوند (`minLength`/`maxLength` ← طول، `min`/`max` ← عدد و به همین ترتیب)، پس در هر قانون فقط یک نوع بررسی قرار دهید.
@@ -794,7 +807,7 @@ validation: [{ type: "iban" }]
 - بدون `transformResponse`، پاسخ (پس از `resultPath`) باید از قبل به شکل `{ value, label }[]` یا `string[]` باشد.
 - هر درخواست پارامترهای query به نام `page` و `limit` دارد (به‌طور پیش‌فرض `?page=1&limit=10`).
 - درخواست ناموفق (همچنین وضعیت 4xx یا 5xx) یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند، فیلد آن را اعلام می‌کند و خطا در log ثبت می‌شود. پاسخی که فهرست نباشد هم خطاست.
-- مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`.
+- مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`، و از نسخه 1.6.0 مال فرم دیگری با همان `FormProvider` هم نه.
 - با prop به نام `allowedOrigins`، درخواست به originی که در فهرست نیست فرستاده نمی‌شود و ناموفق حساب می‌شود.
 - اگر فیلدی در `dependsOn` در میانهٔ یک درخواست تغییر کند، پاسخ قدیمی نادیده گرفته می‌شود (به‌طور مطمئن از نسخه 1.3.1).
 - درخواست‌ها در مرورگر انجام می‌شوند، حتی با SSR.
@@ -921,9 +934,9 @@ const formData = {
 - جانگهدارها: `"{{fieldId}}"`، و پس از پاسخ `"{{$response.a.b}}"` و `"{{$status}}"`. مقداری که فقط یک جانگهدار است نوع خود را نگه می‌دارد. در `endpoint` به‌صورت URL-encode قرار می‌گیرند.
 - `onError` پس از خطای شبکه، وضعیت بیرون از 200 تا 299، پایان مهلت، ریدایرکت، آدرس ردشده و پاسخی که JSON نیست اجرا می‌شود. بدون آن، فیلد متن "The request failed. Please try again." را نشان می‌دهد.
 - برای زمان تایپ کاربر `delay` را تنظیم کنید: هر رویداد تازه آن را از نو شروع می‌کند. رویداد تازه‌تر، بازنشانی یا تغییر مقدار فرستاده‌شده درخواست را لغو می‌کند.
-- `headers` در اسکیما فقط `Accept`، `Accept-Language` و `Content-Type` است. توکن را در ویژگی `onRequest` و پس از بررسی `url` اضافه کنید.
+- `headers` در اسکیما فقط `Accept`، `Accept-Language` و `Content-Type` است. توکن را در ویژگی `onRequest` و پس از بررسی `url` اضافه کنید: `new URL(url).origin === location.origin`. ‏`url` هرگز با `/` شروع نمی‌شود.
 - با `allowedEndpoints` یا `onRequest` و بدون `allowedOrigins`، ‏`dynamicOptions` فقط به سایت خودتان و سایت‌های `allowedEndpoints` دسترسی دارد.
-- هر رویداد حداکثر 10 درخواست می‌فرستد. رمز عبور هرگز فرستاده نمی‌شود. سرور شما باید دسترسی کاربر را بررسی کند.
+- هر رویداد حداکثر 10 درخواست می‌فرستد، و آدرس همراه با `query` حداکثر 100,000 نویسه دارد. رمز عبور هرگز فرستاده نمی‌شود. سرور شما باید دسترسی کاربر را بررسی کند.
 
 ## ارسال {#submitting}
 
@@ -1131,7 +1144,7 @@ export const App = () => (
 | Group | `group`, `legend` |
 | multiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
-| file | `filePreview`, `fileRemove` |
+| file | `filePreview`, `fileRemove`، از نسخه 1.6.0 `uploadIcon` |
 | فیلدهای دارای `dynamicOptions` | `optionsStatus`, `optionsRetry` (یک `button` ساده، بدون کلاس‌های `button`) |
 | فیلدهای دارای action در `events` (از نسخه 1.6.0) | `eventMessage`، با `data-tone` برابر `info`، `success`، `error` یا `loading` |
 | multiStep (از نسخه 1.4.0) | `stepProgress` (خط بالا)، `stepNav` (ردیف دکمه‌ها). «Next» از `submit` و «Back» از `button` استفاده می‌کند. از نسخه 1.5.0 `stepLocked` (متن `lockedText`) |
@@ -1265,7 +1278,8 @@ import type {
   FormTheme,
   FieldValidationRule,      // A rule in a schema; ValidationRule is what your own strategy gets
   EventActions,             // Since 1.6.0: data in events
-  OnRequestType             // Since 1.6.0: the onRequest prop
+  OnRequestType,            // Since 1.6.0: the onRequest prop
+  FieldIcon                 // Since 1.6.0: an icon in icons
 } from "react-forminate";
 ```
 
@@ -1518,7 +1532,7 @@ const StoredForm = ({ json }: { json: string }) => {
 - **`$fn` کار می‌کند در** ویژگی‌های محاسباتی، `custom`، `equalTo`، `notEqualTo`، `transformResponse`، `options.submit.disabled` و `run` در action یک رویداد. `args` پس از آرگومان اول می‌آید.
 - **می‌تواند استفاده کند از** آرگومان‌هایش، `const`، `let`، `if`، `switch`، حلقه‌ها، destructuring، spread، template string، `?.`، `??`، عملگرهای معمول، متدهای متن، عدد، فهرست و تاریخ، `Math`، `new Date()`، `Object.keys/values/entries/fromEntries/assign` و عبارت منظم.
 - **نمی‌تواند استفاده کند از** هیچ چیز بیرون از خودش، `fetch`، `window`، `async`، `throw`، `try`، `class`، `this`، `instanceof`، `delete`، عملگرهای بیتی، `JSON`، `Intl`، `Map`، `Set`، JSX، look-behind و گروه‌های نام‌دار. `pattern` دارای flag ذخیره نمی‌شود.
-- **`$host` نام** چیزی در برنامهٔ شماست: تابع‌های async، ‏`onClick`، handlerهای `events`، کامپوننت برای `as` یا `errorComponent`. برای درخواست، بهتر است از action در `events` استفاده کنید.
+- **`$host` نام** چیزی در برنامهٔ شماست: تابع‌های async، ‏`onClick`، handlerهای `events`، کامپوننت برای `as`، `icons` یا `errorComponent`. برای درخواست، بهتر است از action در `events` استفاده کنید.
 - تابع ذخیره‌شده هرگز مقدار فیلد `password` را نمی‌گیرد. با `equalTo: "{{password}}"` مقایسه کنید.
 - قانونی که شکست بخورد، یا تابعش parse نشده باشد، فیلد را نامعتبر می‌کند. کار هر تابع محدودیت دارد.
 - `validateSchema` شیء parse‌شده را می‌گیرد. بدون گزینهٔ `parseSchema` متن تابع‌ها را بررسی نمی‌کند.

@@ -147,15 +147,17 @@ Without `onError`, the field shows "The request failed. Please try again." For a
 ```tsx
 <DynamicForm
   formData={schema}
-  allowedEndpoints={["https://api.example.com/forms/"]}
+  allowedEndpoints={["/api/forms/"]}
   onRequest={async (url, init) => {
     if (init.method === "DELETE") return false;
     // Look at the address before you add a token
-    if (url.startsWith("https://api.example.com/"))
+    if (new URL(url).origin === location.origin)
       return { headers: { Authorization: `Bearer ${await getToken()}` } };
   }}
 />
 ```
+
+**`url` is always the full address**, with the site, also if the schema holds `/api/orders` or `//partner.example/items`. So compare its origin, not the start of the text: `url.startsWith("/")` is never true. For a token of another site, compare with that site, e.g. `new URL(url).origin === "https://api.example.com"`.
 
 It runs after the address was checked, and its headers win over those of the schema. Cookies go only to your own site, unless you return other `credentials`.
 
@@ -171,14 +173,16 @@ It runs after the address was checked, and its headers win over those of the sch
 
 If your options come from another site, list it in [`allowedOrigins`](../form-schema/untrusted-schemas.mdx#limit-where-options-load-from).
 
+The same sites count for [images in `content` fields](../built-in-fields/content-field.mdx#images) and for the [previews of `file` fields](../built-in-fields/file-uploader.mdx#preview).
+
 ## Safety Rules
 
 - The address is checked **after** the values are filled in. Nothing that a user types or a server answers can change the site or leave the folder.
 - Redirects are refused, because an allowed server could pass everything on.
-- The value of a `password` field is never sent.
+- The value of a `password` field is never sent, also not that of another form with the same `FormProvider`, once it was shown.
 - What is in an answer can only become a value, an option or plain text.
 - An event sends at most 10 requests. It starts its actions at most 20 times without any input by the user, so an endless chain ends.
-- A text made of placeholders has at most 100,000 characters, and a list of options 5,000 items.
+- An address made of placeholders, together with its `query`, has at most 100,000 characters, and so has any other text made of them. A list of options has at most 5,000 items.
 
 ### What Stays Open
 

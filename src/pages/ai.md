@@ -147,9 +147,9 @@ interface FormDataCollectionType {
 | `isLoading` | `boolean` | Disables the built-in submit button and shows `submit.loadingText` on it, or "Submitting..." |
 | `formId` | `string` | The form's id for the hooks. Wins over `formData.formId` |
 | `customProvider` | `React.FC` | Your own provider in place of the built-in `FormProvider` (advanced) |
-| `allowedOrigins` | `string[]` | Since 1.2.0. `dynamicOptions` may only request the page's own origin and these. Unset: any site. A schema can't set it. Inside a `FormProvider`, set it on the outermost `FormProvider` instead |
+| `allowedOrigins` | `string[]` | Since 1.2.0. `dynamicOptions` may only request the page's own origin and these. Unset: any site. Since 1.6.0 it limits requests in `events`, images of `content` and previews of `file` too. A schema can't set it. Inside a `FormProvider`, set it on the outermost `FormProvider` instead |
 | `allowedEndpoints` | `string[]` | Since 1.6.0. The addresses that requests in `events` may go to: `"/api/forms/"` with everything below it, `"/api/lookup"` only itself. Unset: events send nothing. A prop only, on the outermost `FormProvider` if there is one |
-| `onRequest` | `(url, init) => RequestInit or false or void` | Since 1.6.0. Called before each request of the schema, also those of `dynamicOptions`. Returns what to add, e.g. `{ headers }`, or `false` to refuse. May be async |
+| `onRequest` | `(url, init) => RequestInit or false or void` | Since 1.6.0. Called before each request of the schema, also those of `dynamicOptions`. `url` is always the full address. Returns what to add, e.g. `{ headers }`, or `false` to refuse. May be async |
 
 ### Form options
 
@@ -240,7 +240,7 @@ Any other valid HTML attribute in the schema, such as `autoComplete`, `inputMode
 | `stepper` | The steps of the `multiStep` field, with their state, to click on (since 1.5.0) | no value |
 | `gridview` | Grid of cards from an API, with pagination | the chosen item's value |
 | `button` | `button` | no value |
-| `content` | Text or React content | no value |
+| `content` | Text, an image or React content | no value |
 | `spacer` | Empty space | no value |
 
 Fields inside `group`, `container` and `multiStep` store their values flat in `values`, by their own `fieldId`.
@@ -288,6 +288,7 @@ Everything of `select`, plus:
 | `placeholder` | "Select options" | Text while nothing is selected |
 | `showClearAll` | `false` | Shows a "Clear all" button |
 | `debounceSearch` | none | Milliseconds to wait before the list is filtered |
+| `icons` | built-in | Since 1.6.0. `{ chevron, remove, check }`: each a React element, a component or text, in stored JSON `{ "$host": "name" }` |
 
 Use `{ minItems: 1 }` / `{ maxItems: 3 }` rules to limit the number of choices.
 
@@ -338,6 +339,7 @@ A `required` single checkbox must be checked, whatever its unchecked value is.
 | `fileTypes` | none | Allowed MIME types. Adds a validation rule by itself |
 | `preview` | `true` | List the chosen files with a remove button; images are shown for `blobUrl` and `base64` |
 | `storageFormat` | `"file"` | What is stored: `file`, `fileList`, `base64`, `blobUrl`, `arrayBuffer`, `metadata` |
+| `icons` | none | Since 1.6.0. `{ upload, remove }`: `upload` stands before the input, `remove` replaces the text "Remove". Values as for `multiSelect` |
 | `onUpload`, `onRemove` | | `(files, fieldId)` after files were chosen, `(file, fieldId)` after one was removed. They get the values as stored |
 | `onError` | | `(error, file)` when a file can't be read |
 
@@ -533,13 +535,24 @@ A `buttonType: "submit"` button submits the form like the built-in one, so the f
 
 ### content
 
-Text or React content between the fields.
+Text, an image or React content between the fields.
 
 ```ts
 { fieldId: "note", type: "content", as: "p", content: "All prices include VAT." }
 ```
 
 `content` can be computed: `content: ({ values }) => "Total: " + values.qty * 10`. `as` defaults to `"div"`.
+
+An image, since 1.6.0:
+
+```ts
+{ fieldId: "logo", type: "content", src: "https://cdn.example.com/logo.svg", alt: "Example Ltd", width: 96, height: 96 }
+```
+
+- `src` is an `http(s)` address, a relative one or `data:image/…`. It takes no placeholders and can't be computed. Never store a `blob:` address.
+- Always set `alt`, `""` if the image only decorates. `width` and `height` are pixels or percentages.
+- `styles: { marginInlineStart: "auto" }` moves it to the end of its place. With `content` or `as`, both stand in one element, the image first.
+- With `allowedOrigins`, `allowedEndpoints` or `onRequest`, only the sites that `dynamicOptions` may use work, and `data:`.
 
 As a tag name, `as` on `content`, `container`, `group` and `spacer` accepts only `div`, `span`, `p`, `section`, `article`, `main`, `header`, `footer`, `aside`, `nav`, `fieldset`, `h1` to `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `small`, `strong`, `em`, `label`, `figure`, `figcaption`, and `hr` on an empty `content` or `spacer`. Any other tag renders as a `div`, with a console warning. For another element, such as a link, pass a React component.
 
@@ -683,7 +696,7 @@ validation: [
 | `{ integer: true }` | Since 1.6.0. Whole number | "Value must be a whole number." |
 | `{ multipleOf: 0.5 }` | Since 1.6.0. Multiple of a number | "Value must be a multiple of N." |
 | `{ custom: (value) => boolean }` | Your check. May return a Promise | "Custom validation failed." |
-| `{ type: "string" }`, `"number"`, `"array"`, `"date"` | The value's type | |
+| `{ type: "number" }`, `"array"`, `"date"` | The value's type | |
 | `maxSizeMB`, `minFiles`, `fileTypes` on a `file` field | Files | Added for you |
 
 Every rule takes a `message`. Rules are picked by `type`, or by the first key they contain (`minLength`/`maxLength` → length, `min`/`max` → number, and so on), so put one kind of check in each rule.
@@ -794,7 +807,7 @@ validation: [{ type: "iban" }]
 - Without `transformResponse`, the response (after `resultPath`) must already be `{ value, label }[]` or `string[]`.
 - Every request carries `page` and `limit` query parameters (`?page=1&limit=10` by default).
 - A failed request (also a 4xx or 5xx status) is tried once more, then the options are empty, the field says so and the error is logged. A response that is not a list is an error too.
-- The value of a `password` field is never put into a request, neither in `endpoint` nor in `params`.
+- The value of a `password` field is never put into a request, neither in `endpoint` nor in `params`, since 1.6.0 also not that of another form with the same `FormProvider`.
 - With the `allowedOrigins` prop, a request to an origin that is not listed is not sent; it counts as failed.
 - If a `dependsOn` field changes while a request is running, the outdated answer is ignored (reliably since 1.3.1).
 - Requests are made in the browser, also with SSR.
@@ -921,9 +934,9 @@ const formData = {
 - Placeholders: `"{{fieldId}}"`, and after an answer `"{{$response.a.b}}"` and `"{{$status}}"`. A value that is only a placeholder keeps its type. They are URL-encoded in `endpoint`.
 - `onError` follows a network error, a status outside 200 to 299, a timeout, a redirect, a refused address and an answer that is no JSON. Without it, the field shows "The request failed. Please try again."
 - While the user types, set `delay`: each new event starts over. A newer event, a reset or a change of a sent value cancels the request.
-- `headers` in a schema: only `Accept`, `Accept-Language` and `Content-Type`. Add a token in the `onRequest` prop, after a look at `url`.
+- `headers` in a schema: only `Accept`, `Accept-Language` and `Content-Type`. Add a token in the `onRequest` prop, after a look at `url`: `new URL(url).origin === location.origin`. `url` never starts with `/`.
 - With `allowedEndpoints` or `onRequest`, and without `allowedOrigins`, `dynamicOptions` reach only your own site and the sites in `allowedEndpoints`.
-- At most 10 requests per event. Passwords are never sent. Your server has to check the user's rights.
+- At most 10 requests per event, and 100,000 characters for an address with its `query`. Passwords are never sent. Your server has to check the user's rights.
 
 ## Submitting
 
@@ -1131,7 +1144,7 @@ export const App = () => (
 | Group | `group`, `legend` |
 | multiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
-| file | `filePreview`, `fileRemove` |
+| file | `filePreview`, `fileRemove`, since 1.6.0 `uploadIcon` |
 | Fields with `dynamicOptions` | `optionsStatus`, `optionsRetry` (a plain `button`, without the classes of `button`) |
 | Fields with actions in `events` (since 1.6.0) | `eventMessage`, with `data-tone`: `info`, `success`, `error` or `loading` |
 | multiStep (since 1.4.0) | `stepProgress` (the line above), `stepNav` (the row of buttons). "Next" uses `submit`, "Back" uses `button`. Since 1.5.0 `stepLocked` (the `lockedText`) |
@@ -1265,7 +1278,8 @@ import type {
   FormTheme,
   FieldValidationRule,      // A rule in a schema; ValidationRule is what your own strategy gets
   EventActions,             // Since 1.6.0: data in events
-  OnRequestType             // Since 1.6.0: the onRequest prop
+  OnRequestType,            // Since 1.6.0: the onRequest prop
+  FieldIcon                 // Since 1.6.0: an icon in icons
 } from "react-forminate";
 ```
 
@@ -1518,7 +1532,7 @@ const StoredForm = ({ json }: { json: string }) => {
 - **`$fn` works in** computed props, `custom`, `equalTo`, `notEqualTo`, `transformResponse`, `options.submit.disabled` and `run` of an event action. `args` comes after the first argument.
 - **It can use** its arguments, `const`, `let`, `if`, `switch`, loops, destructuring, spread, template strings, `?.`, `??`, the usual operators, the methods of texts, numbers, lists and dates, `Math`, `new Date()`, `Object.keys/values/entries/fromEntries/assign` and regular expressions.
 - **It can't use** anything from outside, `fetch`, `window`, `async`, `throw`, `try`, `class`, `this`, `instanceof`, `delete`, bitwise operators, `JSON`, `Intl`, `Map`, `Set`, JSX, look-behind or named groups. A `pattern` with flags can't be stored.
-- **`$host` names** something in your app: async functions, `onClick`, handlers in `events`, components for `as` or `errorComponent`. For a request, prefer an action in `events`.
+- **`$host` names** something in your app: async functions, `onClick`, handlers in `events`, components for `as`, `icons` or `errorComponent`. For a request, prefer an action in `events`.
 - A stored function never gets the value of a `password` field. Compare with `equalTo: "{{password}}"`.
 - A rule that fails, or whose function was never parsed, makes the field invalid. Each function has a limit for its work.
 - `validateSchema` takes the parsed object. Without `parseSchema` as an option it doesn't check the texts.

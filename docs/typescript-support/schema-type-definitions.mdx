@@ -120,6 +120,7 @@ Since **1.6.0**:
 | `EventAction`, `EventActions` | What an [event](../advanced-features/event-requests.mdx) can hold: one action, and one or a list of them |
 | `EventRequest`, `EventRunContext` | The `request` of an action, and what the function in `run` gets |
 | `OnRequestType` | The `onRequest` prop |
+| `FieldIcon` | An icon in `icons` of a [`multiSelect`](../built-in-fields/multiselect-field.mdx#icons) or [`file`](../built-in-fields/file-uploader.mdx#icons) field: a React element, a component or text |
 | `StoredFunction`, `HostReference` | `{ $fn, args }` and `{ $host, args }` in a [stored schema](../form-schema/stored-functions.mdx) |
 | `SchemaHost`, `ParseSchemaOptions`, `StringifySchemaOptions` | The options of `parseSchema` and `stringifySchema` |
 
@@ -140,7 +141,7 @@ const formData = parseSchema({
 });
 
 export const onRequest: OnRequestType = (url) =>
-  url.startsWith("https://api.example.com/")
+  new URL(url).origin === "https://api.example.com"
     ? { headers: { Authorization: "Bearer …" } }
     : false;
 ```

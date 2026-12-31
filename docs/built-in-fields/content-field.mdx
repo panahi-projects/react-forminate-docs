@@ -1,9 +1,10 @@
 ---
-title: "Content Field: Any JSX Inside a Form"
-description: "Render any JSX between your form fields: terms text, hints, images or a live summary of the values. The content field stores no value and skips validation."
+title: "Content Field: Text, Images and JSX in a Form"
+description: "Show text, an image or any JSX between your form fields: terms, artwork, hints or a live summary. The content field stores no value and is never validated."
 sidebar_label: "Content"
 sidebar_position: 13
 ---
+import { Code32 } from "@site/src/components/Codes"
 
 # Content
 
@@ -19,6 +20,11 @@ interface ContentFieldType extends BaseField {
   as?: React.ElementType;   // Wrapper element or component (default: "div")
   content?: React.ReactNode // Static JSX
     | { fn: (context) => React.ReactNode, dependsOn?: string[] }; // Functional content
+  // An image, since 1.6.0
+  src?: string;             // Its address, or the image itself as data:image/…
+  alt?: string;             // What it shows; "" if it only decorates
+  width?: number | string;  // Pixels or a percentage
+  height?: number | string;
 }
 ```
 
@@ -72,6 +78,57 @@ Like other [functional props](../advanced-features/functional-props.mdx), `conte
   }
 }
 ```
+
+### Images
+
+Since **1.6.0**, `src` shows an image, also from plain JSON:
+
+```json
+{
+  "fieldId": "plane",
+  "type": "content",
+  "src": "https://cdn.example.com/plane.svg",
+  "alt": "",
+  "width": 96,
+  "height": 96,
+  "gridColumn": 3,
+  "styles": { "marginInlineStart": "auto" }
+}
+```
+
+<Code32
+    description="Demonstrates an image beside the title of a React-Forminate form, and own icons in a multiSelect and a file field."
+    features={[
+      "Image in a content field, stored as text",
+      "Position at the end of its place",
+      "Own icons in multiSelect and file fields"
+    ]}
+    keywords={[
+      "react form image",
+      "react-forminate content field",
+      "custom icons multi select",
+      "file input icon"
+    ]}
+/>
+
+- **`src`** is an address with `http` or `https`, a relative one, or the image itself as `data:image/…`. It is used as you write it: it takes no `{{placeholder}}` and can't be computed, so no value of the form can leave through it. A relative address counts from the page; the `baseUrl` of the schema isn't put in front.
+- **`alt`** says what the image shows, for people who can't see it. Use `""` if it only decorates. `validateSchema` warns if it is missing.
+- **`width`** and **`height`** are pixels or percentages. To let a large image shrink on a phone, add `styles: { maxWidth: "100%", height: "auto" }`.
+- **Position.** `className` and `styles` apply to the image. `marginInlineStart: "auto"` moves it to the end of its place, also in right-to-left forms. `gridColumn` puts it beside other fields.
+- **With `content` or `as`**, both stand in one element, the image first. `className` and `styles` then apply to that element.
+- **Sites.** With `allowedOrigins`, `allowedEndpoints` or `onRequest`, the form shows only images from [the sites that `dynamicOptions` may use](../advanced-features/event-requests.mdx#what-changes-for-dynamicoptions), and `data:` ones. For any other, the console says why it is missing. Without these props, any site works.
+
+#### An Image From the Author's Computer
+
+If your users build forms, store the image in the schema as text:
+
+```ts
+const reader = new FileReader();
+reader.onload = () => setField({ ...field, src: reader.result as string });
+reader.readAsDataURL(file); // of an <input type="file">
+```
+
+Such an image makes the schema larger, and a strict Content Security Policy has to allow `img-src data:`. Don't store a `blob:` address: it is gone once the page is closed, so `stringifySchema` refuses it.
 
 ### Showing Content Conditionally
 `visibility` works the same as on any field:

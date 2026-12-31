@@ -26,6 +26,7 @@ sidebar_position: 7
 |----------|------|-------------|---------|
 | `storageFormat` | `string` | شیوهٔ ذخیرهٔ دادهٔ فایل | `"blobUrl"` (برای پیش‌نمایش) |
 | `preview` | `boolean` | فهرست فایل‌های انتخاب‌شده با دکمهٔ حذف | `true` (پیش‌فرض) |
+| `icons` | `{ upload, remove }` | [آیکون‌های](#icons) دلخواه، از نسخه 1.6.0 | `{ remove: "✕" }` |
 | `onUpload` | `(files, fieldId) => void` | پس از انتخاب فایل‌ها، با مقدارها همان‌طور که ذخیره شده‌اند | |
 | `onRemove` | `(file, fieldId) => void` | پس از حذف یک فایل | |
 | `onError` | `(error, file) => void` | وقتی فایلی قابل خواندن نیست | |
@@ -133,6 +134,23 @@ const uploadFiles = async (values) => {
 ### پیش‌نمایش {#preview}
 
 با `preview: true` فایل‌های انتخاب‌شده همراه با دکمهٔ حذف فهرست می‌شوند. اگر `storageFormat` برابر `blobUrl` یا `base64` باشد، تصویرها به‌صورت بندانگشتی و حداکثر 6rem نمایش داده می‌شوند. ظاهر فهرست را با بخش‌های `filePreview` و `fileRemove` در [تم](../customization/custom-themes-styling.mdx) تغییر دهید.
+
+از نسخه **1.6.0**، با `allowedOrigins`، `allowedEndpoints` یا `onRequest`، مقداری که آدرس است فقط وقتی به‌صورت تصویر نشان داده می‌شود که با `blob:` یا `data:` شروع شود، یا از [سایتی باشد که `dynamicOptions` می‌تواند استفاده کند](../advanced-features/event-requests.mdx#what-changes-for-dynamicoptions). هر آدرس دیگری، مثلاً در `_defaultValue`، به‌صورت متن نشان داده می‌شود.
+
+### آیکون‌ها {#icons}
+
+از نسخه **1.6.0**، ‏`icons` برای هر یک از این‌ها یک عنصر React، یک کامپوننت یا متن می‌گیرد:
+
+```tsx
+{ fieldId: "document", type: "file", label: "Document", icons: { upload: UploadIcon, remove: "✕" } }
+```
+
+| آیکون | کجا |
+|------|-------|
+| `upload` | پیش از ورودی، افزون بر آن |
+| `remove` | به جای متن "Remove" |
+
+ظاهرشان را با بخش‌های `uploadIcon` و `fileRemove` تنظیم کنید، مثلاً `classNames: { uploadIcon: "text-blue-600" }`. نام‌های مخصوص صفحه‌خوان‌ها، مانند "Remove report.pdf"، سر جایشان می‌مانند. ‏reset در Tailwind CSS هر `svg` را block می‌کند، پس آنجا به آیکون آپلود کلاس `inline` بدهید، وگرنه بالای ورودی می‌ایستد. در اسکیمای ذخیره‌شده، آیکون یک نام است، مانند [MultiSelect](./multiselect-field.mdx#icons).
 
 ### نمونه‌های اعتبارسنجی {#validation-examples}
 #### اعتبارسنجی سفارشی {#custom-validation}

@@ -217,10 +217,10 @@ interface DynamicFormProps {
 ```
 
 #### allowedOrigins
-Limits the requests of `dynamicOptions` to your page's own origin and the ones you list. Set it when the schema comes from somewhere you don't trust. See [Untrusted Schemas](./untrusted-schemas.mdx).
+Limits the requests of `dynamicOptions`, and since **1.6.0** also requests on events, images of `content` fields and previews of `file` fields, to your page's own origin and the ones you list. Set it when the schema comes from somewhere you don't trust. See [Untrusted Schemas](./untrusted-schemas.mdx).
 
 #### allowedEndpoints, onRequest
-Since **1.6.0**. The addresses that [requests on events](../advanced-features/event-requests.mdx#allow-the-addresses) may go to, and a function that is called before every request of the schema, for example to [add a token](../advanced-features/event-requests.mdx#tokens-and-other-headers-onrequest). Each of them also keeps `dynamicOptions` from other sites.
+Since **1.6.0**. The addresses that [requests on events](../advanced-features/event-requests.mdx#allow-the-addresses) may go to, and a function that is called before every request of the schema, for example to [add a token](../advanced-features/event-requests.mdx#tokens-and-other-headers-onrequest). Each of them also keeps `dynamicOptions` and images from other sites.
 
 #### isLoading
 Use it to show that your request is running. If your `onSubmit` returns a promise, a [`submit.loadingText`](../advanced-features/custom-submit.mdx#while-sending) does the same without extra state:

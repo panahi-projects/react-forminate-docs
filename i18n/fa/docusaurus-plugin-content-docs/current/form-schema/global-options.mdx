@@ -217,10 +217,10 @@ interface DynamicFormProps {
 ```
 
 #### allowedOrigins {#allowedorigins}
-درخواست‌های `dynamicOptions` را به origin صفحهٔ خودتان و originهایی که فهرست می‌کنید محدود می‌کند. وقتی اسکیما از جایی می‌آید که به آن اعتماد ندارید، آن را تنظیم کنید. [اسکیمای نامطمئن](./untrusted-schemas.mdx) را ببینید.
+درخواست‌های `dynamicOptions`، و از نسخه **1.6.0** درخواست‌های رویدادها، تصویرهای فیلد `content` و پیش‌نمایش‌های فیلد `file` را هم، به origin صفحهٔ خودتان و originهایی که فهرست می‌کنید محدود می‌کند. وقتی اسکیما از جایی می‌آید که به آن اعتماد ندارید، آن را تنظیم کنید. [اسکیمای نامطمئن](./untrusted-schemas.mdx) را ببینید.
 
 #### allowedEndpoints، onRequest {#allowedendpoints-onrequest}
-از نسخه **1.6.0**. آدرس‌هایی که [درخواست‌های رویدادها](../advanced-features/event-requests.mdx#allow-the-addresses) می‌توانند به آن‌ها بروند، و تابعی که پیش از هر درخواست اسکیما فراخوانی می‌شود، مثلاً برای [اضافه کردن توکن](../advanced-features/event-requests.mdx#tokens-and-other-headers-onrequest). هر یک از این دو `dynamicOptions` را هم از سایت‌های دیگر دور نگه می‌دارد.
+از نسخه **1.6.0**. آدرس‌هایی که [درخواست‌های رویدادها](../advanced-features/event-requests.mdx#allow-the-addresses) می‌توانند به آن‌ها بروند، و تابعی که پیش از هر درخواست اسکیما فراخوانی می‌شود، مثلاً برای [اضافه کردن توکن](../advanced-features/event-requests.mdx#tokens-and-other-headers-onrequest). هر یک از این دو `dynamicOptions` و تصویرها را هم از سایت‌های دیگر دور نگه می‌دارد.
 
 #### isLoading {#isloading}
 از آن برای نشان دادن اجرای درخواست استفاده کنید. اگر `onSubmit` شما یک promise برمی‌گرداند، [`submit.loadingText`](../advanced-features/custom-submit.mdx#while-sending) همین کار را بدون state اضافه انجام می‌دهد:

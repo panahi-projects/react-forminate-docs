@@ -22,6 +22,7 @@ interface MultiSelectFieldType extends BaseField {
   placeholder?: string;     // Text shown when nothing is selected (default: "Select options")
   debounceSearch?: number;  // Delay of the search in ms (default: none)
   showClearAll?: boolean;   // Show a "Clear all" button when something is selected
+  icons?: { chevron?: FieldIcon; remove?: FieldIcon; check?: FieldIcon }; // Since 1.6.0
 }
 ```
 
@@ -94,6 +95,36 @@ The `dynamicOptions` config works exactly like the [Select field](./select-field
   }
 }
 ```
+
+### Icons
+
+Since **1.6.0**, `icons` replaces the built-in signs. An icon is a React element, a component or text:
+
+```tsx
+{
+  fieldId: "tags",
+  type: "multiSelect",
+  options: ["One", "Two"],
+  icons: { chevron: <ChevronDown />, remove: <Cross />, check: "●" }
+}
+```
+
+| Icon | Stands in place of |
+|------|--------------------|
+| `chevron` | ▼, turned around while the list is open |
+| `remove` | × of a chosen option |
+| `check` | ✓ of a chosen option in the list |
+
+- Set size and color with CSS, through the parts `chevron` and `tagRemove` of a [theme](../customization/custom-themes-styling.mdx#parts-of-a-form).
+- The names for screen readers stay, such as "Remove React".
+- In a [stored schema](../form-schema/stored-functions.mdx#functions-of-your-app-host), an icon is a name, and your app hands in the icon. Without `parseSchema`, or with an unknown name, the built-in one is shown:
+
+```tsx
+// { "icons": { "chevron": { "$host": "down" } } }
+const schema = parseSchema(json, { host: { down: ChevronDown } });
+```
+
+There is a live demo on the [Content page](./content-field.mdx#images).
 
 ### Validation Examples
 

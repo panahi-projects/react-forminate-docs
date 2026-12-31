@@ -100,6 +100,7 @@ Everywhere else, such as in `onClick`, `events` or `as`, only [`$host`](#functio
 - Event handlers such as `onClick`, React elements and components
 - A function that reads the value of a `password` field, see [Passwords](#passwords)
 - A `pattern` with flags, such as `/^a/i`. One without flags is stored as its text
+- An [image](../built-in-fields/content-field.mdx#images) with a `blob:` address, which is gone once the page is closed
 
 `stringifySchema` throws one error that names everything it can't store, with its path and the reason:
 
@@ -128,7 +129,7 @@ const json = stringifySchema(schema, { host }); // isNameFree becomes { "$host":
 const schema = parseSchema(json, { host });
 ```
 
-- It works at all places of `$fn`, and for event handlers such as `onClick` and those in `events`, for `as`, `errorComponent`, `content`, `options.submit.component` and other places that take a component or an element.
+- It works at all places of `$fn`, and for event handlers such as `onClick` and those in `events`, for `as`, `icon`, [`icons`](../built-in-fields/multiselect-field.mdx#icons), `errorComponent`, `content`, `options.submit.component` and other places that take a component or an element.
 - `{ "$host": "isInRange", "args": { "max": 5 } }` calls your function with `args` as its second argument.
 - The schema chooses which name it uses where, and with which `args`. Hand in only what any form may use, and check the `args` in your function.
 
