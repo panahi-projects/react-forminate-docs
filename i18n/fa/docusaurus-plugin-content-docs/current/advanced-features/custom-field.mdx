@@ -81,6 +81,8 @@ registerField("customSearch", CustomSearchField);
 
 event handlerهای سفارشی که در پیکربندی فیلد تعریف شده‌اند
 
+از نسخه **1.6.0** رویداد در اسکیما می‌تواند به‌جای تابع، [action](./event-requests.mdx) داشته باشد. کامپوننت شما در هر دو حالت یک تابع می‌گیرد، پس می‌توانید مانند قبل `props.events.onCustomChange(…)` را فراخوانی کنید. در TypeScript اول بررسی کنید که تابع باشد: `typeof handler === "function"`. پیام یک action خودبه‌خود زیر فیلد شما نمایش داده می‌شود.
+
 ## مثال کامل {#complete-example}
 در ادامه، مثال کاملی از یک فیلد سفارشی انتخاب رنگ آمده است:
 

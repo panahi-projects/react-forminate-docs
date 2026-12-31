@@ -1,10 +1,10 @@
 ---
 title: "قوانین اعتبارسنجی فرم"
-description: "اعتبارسنجی فرم React از داخل اسکیما: فیلد اجباری، الگو، طول، عدد، تاریخ، ایمیل، URL، رمز عبور، equalTo و قوانین سفارشی، همراه با دموی زنده."
+description: "اعتبارسنجی فرم React از داخل اسکیما: فیلد اجباری، الگو، طول، عدد، تاریخ، ایمیل، URL، رمز عبور، فیلدهای دیگر و قوانین سفارشی، همراه با دموی زنده."
 sidebar_label: "اعتبارسنجی فرم"
 sidebar_position: 3
 ---
-import { Code3, Code4, Code5, Code6, Code7, Code8, Code9, Code10, Code11, Code12, Code13, Code14 } from "@site/src/components/Codes"
+import { Code3, Code4, Code5, Code6, Code7, Code8, Code9, Code10, Code11, Code12, Code13, Code14, Code31 } from "@site/src/components/Codes"
 
 # اعتبارسنجی فرم
 
@@ -220,7 +220,7 @@ validation: [
 
 ### اعتبارسنجی ایمیل، URL و رمز عبور {#email-url-and-password-validation}
 
-کد قانون‌های `url`، `password` و `file` اولین باری که اجرا شوند دانلود می‌شود. در تست‌هایتان منتظر اولین خطای آن‌ها بمانید، مثلاً با `findByText`.
+کد قانون‌های `url`، `password` و `file` [هنگام نیاز بارگذاری می‌شود](#rules-that-load-on-demand).
 
 #### ایمیل {#email}
 ```tsx
@@ -299,6 +299,102 @@ validation: [{
 }]
 ```
 
+برای عکس آن از [`notEqualTo`](#a-value-that-must-be-different) استفاده کنید.
+
+### قانون‌هایی که از فیلدهای دیگر استفاده می‌کنند {#rules-that-use-other-fields}
+
+از نسخه **1.6.0** یک قانون می‌تواند حدش را از فیلد دیگری بگیرد، فقط با یک شرط اعمال شود، یا مقدار فیلدهای دیگر را دریافت کند:
+
+<Code31
+      description="Demonstrates validation rules that depend on other fields in React-Forminate: an end date after the start date, a postal code checked only for some countries, steps of 50 and a custom rule with another value."
+      features={[
+        "minDate from another field",
+        "A rule with a condition (when)",
+        "multipleOf and integer",
+        "custom with dependsOn"
+      ]}
+      keywords={[
+        "react cross-field validation",
+        "end date after start date",
+        "conditional validation rule",
+        "multipleOf validation",
+        "React-Forminate validation"
+      ]}
+/>
+
+وقتی فیلدی تغییر کند، فیلدهایی که قانونشان از آن استفاده می‌کند دوباره بررسی می‌شوند، اگر پیش‌تر بررسی شده باشند.
+
+#### حد از فیلد دیگر {#limits-from-other-fields}
+
+`"{{fieldId}}"` در `minLength`، `maxLength`، `min`، `max`، `multipleOf`، `minDate`، `maxDate`، `minItems` و `maxItems` به جای مقدار فیلد دیگری می‌نشیند:
+
+```tsx
+validation: [{ minDate: "{{startDate}}", message: "Must not be before the start date" }]
+```
+
+- جانگهدار باید کل متن باشد.
+- تا وقتی فیلد دیگر خالی است، حدی وجود ندارد.
+- مقدار فیلد پنهان هم به حساب می‌آید. اگر نباید، یک `when` با همان شرطی که فیلد را نشان می‌دهد اضافه کنید.
+- بدون `message`، خطا مقدار فیلد دیگر را نشان می‌دهد. اگر آن فیلد رمز عبور است، همیشه یک پیام بنویسید.
+
+#### قانون با شرط (when) {#rules-with-a-condition-when}
+
+`when` یک [شرط](../advanced-features/conditional-fields.mdx#combining-conditions) می‌گیرد، با `and`، `or` و `not` هم. قانون فقط تا وقتی شرط برقرار است اعمال می‌شود:
+
+```tsx
+validation: [
+  {
+    minLength: 5,
+    message: "At least 5 characters",
+    when: { dependsOn: "country", condition: "equals", value: "DE" }
+  }
+]
+```
+
+- اگر شرط معیوب باشد، قانون اعمال می‌شود.
+- شرط روی فیلدی که [هنوز مقداری ندارد](../advanced-features/conditional-fields.mdx#fields-without-a-value) نادرست است، با `not_equals` هم. برای «مگر اینکه کشور DE باشد» بنویسید `{ not: { dependsOn: "country", condition: "equals", value: "DE" } }`.
+- فیلد خالی بررسی نمی‌شود، پس `when` نمی‌تواند فیلدی را الزامی کند. شرط را به [`required`](../advanced-features/conditional-fields.mdx#conditional-required-fields) بدهید.
+
+#### قانون سفارشی با مقدارهای دیگر {#custom-rules-with-other-values}
+
+با `dependsOn`، [تابع `custom`](#custom-validation) مقدار فیلدهای فهرست‌شده را به‌عنوان آرگومان دوم می‌گیرد:
+
+```tsx
+validation: [
+  {
+    custom: (value, { budget }) => Number(value) <= budget,
+    dependsOn: ["budget"],
+    message: "That is more than your budget"
+  }
+]
+```
+
+بدون آن، تابع فقط مقدار فیلد خودش را می‌گیرد.
+
+#### مقداری که باید متفاوت باشد {#a-value-that-must-be-different}
+
+`notEqualTo` عکس `equalTo` است. `"{{fieldId}}"`، یک مقدار ثابت یا یک تابع می‌گیرد، و `caseSensitive`:
+
+```tsx
+validation: [
+  { type: "password" },
+  { notEqualTo: "{{oldPassword}}", message: "Choose a new password" }
+]
+```
+
+برای `notEqualTo` عدد 5 و متن "5" برابرند. برای `equalTo` نه.
+
+#### عدد صحیح و گام {#whole-numbers-and-steps}
+
+```tsx
+validation: [
+  { integer: true, message: "Whole numbers only" },
+  { multipleOf: 0.5, message: "Use steps of 0.5" }
+]
+```
+
+مقدار خالی از هر دو می‌گذرد.
+
 ### اعتبارسنجی سفارشی {#custom-validation}
 منطق اعتبارسنجی پیچیده پیاده‌سازی کنید:
 
@@ -335,7 +431,9 @@ validation: [
 ``` */}
 
 ## استراتژی‌های اعتبارسنجی {#validation-strategies}
-**`React-Forminate`** برای اعتبارسنجی از الگوی strategy استفاده می‌کند. همهٔ استراتژی‌های داخلی:
+**`React-Forminate`** برای اعتبارسنجی از الگوی strategy استفاده می‌کند. **هر شیء قانون یک نوع بررسی انجام می‌دهد**، پس برای رمز عبوری که هم قوی باشد و هم با فیلد دیگری فرق کند دو شیء بنویسید. [`validateSchema`](./untrusted-schemas.mdx#validateschema) قانونی را که بیش از یک نوع دارد گزارش می‌دهد و می‌گوید کدام بررسی می‌شود.
+
+همهٔ استراتژی‌های داخلی:
 
 | استراتژی    | قابل اعمال روی | توضیحات                       |
 |-------------|----------------|-------------------------------|
@@ -353,8 +451,24 @@ validation: [
 | `url`       | فیلدهای متنی   | URL، IP یا IP:port            |
 | `password`  | فیلدهای رمز عبور | قوانین قدرت رمز عبور        |
 | `equalTo`   | همهٔ فیلدها    | باید با مقدار دیگری برابر باشد |
+| `notEqualTo` | همه جز فهرست‌ها | باید با مقدار دیگری فرق کند (از نسخه **1.6.0**) |
+| `integer`   | فیلدهای عددی   | فقط عدد صحیح (از نسخه **1.6.0**) |
+| `multipleOf` | فیلدهای عددی  | مضرب یک عدد (از نسخه **1.6.0**) |
 | `custom`    | همهٔ فیلدها    | تابع اعتبارسنجی سفارشی        |
 
+`when` در همهٔ آن‌ها کار می‌کند و `dependsOn` در `custom` (هر دو از نسخه **1.6.0**).
+
+### قانون‌هایی که هنگام نیاز بارگذاری می‌شوند {#rules-that-load-on-demand}
+
+برای کوچک ماندن فرم‌ها، کد قانون‌های `url`، `password` و `file` وقتی دانلود می‌شود که چنین قانونی اولین بار لازم شود. از نسخه **1.6.0** برای قانون‌های طول، عدد، تاریخ و آرایه، `equalTo`، `notEqualTo`، `when` و `dependsOn` هم همین‌طور است. بررسی منتظر کد می‌ماند، پس هیچ مقداری بدون بررسی نمی‌گذرد. اگر دانلود شکست بخورد، فیلد نامعتبر است و بررسی بعدی دوباره تلاش می‌کند.
+
+**در تست‌هایتان** خطا ممکن است لحظه‌ای پس از رویداد ظاهر شود. منتظرش بمانید، مثلاً با `findByText`، یا کد را در فایل راه‌اندازی تست بارگذاری کنید:
+
+```ts
+import { validationEngine } from "react-forminate";
+
+await validationEngine.validate("", [{ minLength: 0 }]);
+```
 
 ## اعتبارسنجی پیشرفته {#advanced-validation}
 ### اعتبارسنجی شرطی {#conditional-validation}
@@ -420,6 +534,11 @@ class UniqueUsernameStrategy {
 
 validationEngine.registerStrategy("uniqueUsername", new UniqueUsernameStrategy());
 ``` */}
+
+از نسخه **1.6.0**:
+
+- **اگر استراتژی شما یک قانون داخلی را فراخوانی می‌کند، آن را `await` کنید.** `validationEngine.strategyFor(rule).validate(…)` برای [قانون‌هایی که هنگام نیاز بارگذاری می‌شوند](#rules-that-load-on-demand) یک promise برمی‌گرداند، و `isValid` یک promise برابر `undefined` است.
+- قانونی که با یکی از نام‌های تازه، مانند `integer`، ثبت کرده‌اید همچنان استفاده می‌شود. `when` و `dependsOn` را همان‌طور که هستند می‌گیرد، و مقدارهای فرم را به‌عنوان آرگومان سوم `validate`.
 
 ## مدیریت خطا {#error-handling}
 ### دسترسی به خطاها {#accessing-errors}

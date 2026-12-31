@@ -199,8 +199,9 @@ const theme: FormTheme = {
 | Group | `group`, `legend` |
 | MultiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
 | GridView | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
-| فایل | `filePreview`, `fileRemove` |
+| فایل | `filePreview`, `fileRemove` و از نسخه 1.6.0 `uploadIcon` |
 | فیلدهای دارای `dynamicOptions` (از نسخه 1.3.0) | `optionsStatus`, `optionsRetry` |
+| فیلدهای دارای [action در `events`](../advanced-features/event-requests.mdx) (از نسخه 1.6.0) | `eventMessage` |
 | فرم‌های چندمرحله‌ای (از نسخه 1.4.0) | `stepProgress`, `stepNav` و از نسخه 1.5.0 `stepLocked` |
 | [نوار مراحل](../advanced-features/stepper.mdx#parts-and-states) (از نسخه 1.5.0) | `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` |
 
@@ -208,6 +209,8 @@ const theme: FormTheme = {
 - **`errorPlaceholder`** تا وقتی خطایی وجود ندارد جای آن را پر می‌کند. ارتفاعی برابر با `error` به آن بدهید، وگرنه هنگام ظاهر شدن خطا فرم می‌پرد.
 - **`submit`** در صورت نبود، از کلاس‌های `button` استفاده می‌کند.
 - **`optionsStatus`** خطی زیر فیلد است که می‌گوید [گزینه‌ها در حال بارگذاری‌اند، وجود ندارند یا بارگذاری نشده‌اند](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states) و **`optionsRetry`** دکمهٔ "Try again" آن است. این دکمه همیشه یک `<button>` ساده است: نه از کلاس‌های `button` استفاده می‌کند و نه از کامپوننت `button` شما.
+- **`eventMessage`** متنی است که [action یک رویداد](../advanced-features/event-requests.mdx#actions) زیر فیلدش نشان می‌دهد. `data-tone` آن `info`، `success`، `error` یا `loading` است، مثلاً `data-[tone=success]:text-green-600` در Tailwind.
+- **`uploadIcon`** دور [آیکون پیش از ورودی فایل](../built-in-fields/file-uploader.mdx#icons) است، اگر آیکونی باشد.
 - **`stepProgress`** خط بالای هر مرحله در یک [فرم چندمرحله‌ای](../advanced-features/multi-step-forms.mdx#styling) است و **`stepNav`** ردیف دکمه‌های آن. «Next» از کلاس‌های `submit` و «Back» از کلاس‌های `button` استفاده می‌کند. **`stepLocked`** متنی در همان ردیف است، تا وقتی یک [مرحلهٔ قفل‌شده](../advanced-features/multi-step-forms.mdx#locked-steps) جلوی کاربر را گرفته باشد.
 
 ### گزینه‌های تم {#theme-options}

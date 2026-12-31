@@ -22,6 +22,7 @@ interface MultiSelectFieldType extends BaseField {
   placeholder?: string;     // Text shown when nothing is selected (default: "Select options")
   debounceSearch?: number;  // Delay of the search in ms (default: none)
   showClearAll?: boolean;   // Show a "Clear all" button when something is selected
+  icons?: { chevron?: FieldIcon; remove?: FieldIcon; check?: FieldIcon }; // Since 1.6.0
 }
 ```
 
@@ -94,6 +95,36 @@ function SkillsExample() {
   }
 }
 ```
+
+### آیکون‌ها {#icons}
+
+از نسخه **1.6.0**، ‏`icons` نشانه‌های داخلی را عوض می‌کند. آیکون یک عنصر React، یک کامپوننت یا متن است:
+
+```tsx
+{
+  fieldId: "tags",
+  type: "multiSelect",
+  options: ["One", "Two"],
+  icons: { chevron: <ChevronDown />, remove: <Cross />, check: "●" }
+}
+```
+
+| آیکون | به جای |
+|------|--------------------|
+| `chevron` | ▼، که هنگام باز بودن فهرست برمی‌گردد |
+| `remove` | × کنار گزینهٔ انتخاب‌شده |
+| `check` | ✓ گزینهٔ انتخاب‌شده در فهرست |
+
+- اندازه و رنگ را با CSS و از راه بخش‌های `chevron` و `tagRemove` در [تم](../customization/custom-themes-styling.mdx#parts-of-a-form) تنظیم کنید.
+- نام‌های مخصوص صفحه‌خوان‌ها، مانند "Remove React"، سر جایشان می‌مانند.
+- در [اسکیمای ذخیره‌شده](../form-schema/stored-functions.mdx#functions-of-your-app-host)، آیکون یک نام است و برنامهٔ شما خود آیکون را می‌دهد. بدون `parseSchema` یا با نامی ناشناخته، نشانهٔ داخلی نشان داده می‌شود:
+
+```tsx
+// { "icons": { "chevron": { "$host": "down" } } }
+const schema = parseSchema(json, { host: { down: ChevronDown } });
+```
+
+نمونهٔ زنده در [صفحهٔ محتوا](./content-field.mdx#images) است.
 
 ### نمونه‌های اعتبارسنجی {#validation-examples}
 

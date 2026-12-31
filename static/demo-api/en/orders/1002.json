@@ -1,0 +1,8 @@
+{
+  "customer": { "name": "Bob Stone" },
+  "items": [
+    { "value": "mug", "label": "Mug" },
+    { "value": "notebook", "label": "Notebook" },
+    { "value": "pen", "label": "Pen" }
+  ]
+}

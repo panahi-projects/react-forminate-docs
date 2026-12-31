@@ -257,6 +257,10 @@ transformResponse: (res) => {
 
 درخواست به هر سایت دیگری، به‌جز origin صفحهٔ خودتان، فرستاده نمی‌شود. از نسخه **1.2.0** مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`. اسکیما همچنان می‌تواند به رمز عبور واکنش نشان دهد، مثلاً با `visibility`؛ پس برای فرم‌هایی که به آن‌ها اعتماد ندارید `allowedOrigins` را تنظیم کنید. [اسکیمای نامطمئن](../form-schema/untrusted-schemas.mdx) را ببینید.
 
+از نسخه **1.6.0**، [`onRequest`](./event-requests.mdx#tokens-and-other-headers-onrequest) پیش از هر درخواست با آدرس کامل آن فراخوانی می‌شود، مثلاً برای اضافه کردن توکن. اگر از آن یا از `allowedEndpoints` بدون `allowedOrigins` استفاده کنید، گزینه‌ها فقط می‌توانند از سایت خودتان و سایت‌های `allowedEndpoints` بیایند، و ریدایرکت رد می‌شود. رمز عبور فرم دیگری با همان `FormProvider` هم فرستاده نمی‌شود.
+
+مقدارهای یک درخواست روی هم حداکثر 100,000 نویسه دارند. بیشتر از آن، چیزی فرستاده نمی‌شود و گزینه‌ها [ناموفق](#loading-empty-and-failed-states) حساب می‌شوند.
+
 ## مثال کامل {#complete-example}
 ```tsx
 import { DynamicForm } from "react-forminate";

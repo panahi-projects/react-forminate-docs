@@ -1,10 +1,10 @@
 ---
 title: "Form Validation Rules"
-description: "Validate React forms from the schema: required fields, patterns, length, numbers, dates, email, URL, passwords, equalTo and custom rules, with live demos."
+description: "Validate React forms from the schema: required fields, patterns, length, numbers, dates, email, URL, passwords, other fields and custom rules, with demos."
 sidebar_label: "Form Validation"
 sidebar_position: 3
 ---
-import { Code3, Code4, Code5, Code6, Code7, Code8, Code9, Code10, Code11, Code12, Code13, Code14 } from "@site/src/components/Codes"
+import { Code3, Code4, Code5, Code6, Code7, Code8, Code9, Code10, Code11, Code12, Code13, Code14, Code31 } from "@site/src/components/Codes"
 
 # Form Validation
 
@@ -220,7 +220,7 @@ validation: [
 
 ### Email, URL and Password Validation
 
-The code of the `url`, `password` and `file` rules is downloaded the first time such a rule runs. In your tests, wait for their first error, for example with `findByText`.
+The code of the `url`, `password` and `file` rules is [loaded on demand](#rules-that-load-on-demand).
 
 #### Email
 ```tsx
@@ -299,6 +299,102 @@ validation: [{
 }]
 ```
 
+For the opposite, use [`notEqualTo`](#a-value-that-must-be-different).
+
+### Rules That Use Other Fields
+
+Since **1.6.0** a rule can take its limit from another field, apply only under a condition, or get the values of other fields:
+
+<Code31
+      description="Demonstrates validation rules that depend on other fields in React-Forminate: an end date after the start date, a postal code checked only for some countries, steps of 50 and a custom rule with another value."
+      features={[
+        "minDate from another field",
+        "A rule with a condition (when)",
+        "multipleOf and integer",
+        "custom with dependsOn"
+      ]}
+      keywords={[
+        "react cross-field validation",
+        "end date after start date",
+        "conditional validation rule",
+        "multipleOf validation",
+        "React-Forminate validation"
+      ]}
+/>
+
+When a field changes, the fields whose rules use it are checked again, if they were checked before.
+
+#### Limits From Other Fields
+
+`"{{fieldId}}"` stands for the value of another field in `minLength`, `maxLength`, `min`, `max`, `multipleOf`, `minDate`, `maxDate`, `minItems` and `maxItems`:
+
+```tsx
+validation: [{ minDate: "{{startDate}}", message: "Must not be before the start date" }]
+```
+
+- The placeholder has to be the whole text.
+- While the other field is empty, there is no limit.
+- The value of a hidden field still counts. If it shouldn't, add a `when` with the condition that shows the field.
+- Without a `message`, the error shows the value of the other field. Always write one if that is a password.
+
+#### Rules With a Condition (when)
+
+`when` takes a [condition](../advanced-features/conditional-fields.mdx#combining-conditions), also with `and`, `or` and `not`. The rule applies only while it holds:
+
+```tsx
+validation: [
+  {
+    minLength: 5,
+    message: "At least 5 characters",
+    when: { dependsOn: "country", condition: "equals", value: "DE" }
+  }
+]
+```
+
+- If the condition is malformed, the rule applies.
+- A condition on a field that [has no value yet](../advanced-features/conditional-fields.mdx#fields-without-a-value) is false, also with `not_equals`. For "unless the country is DE", write `{ not: { dependsOn: "country", condition: "equals", value: "DE" } }`.
+- An empty field is not checked, so `when` can't make a field required. Give [`required`](../advanced-features/conditional-fields.mdx#conditional-required-fields) the condition instead.
+
+#### Custom Rules With Other Values
+
+With `dependsOn`, a [`custom` function](#custom-validation) gets the values of the listed fields as its second argument:
+
+```tsx
+validation: [
+  {
+    custom: (value, { budget }) => Number(value) <= budget,
+    dependsOn: ["budget"],
+    message: "That is more than your budget"
+  }
+]
+```
+
+Without it, the function gets only the value of its own field.
+
+#### A Value That Must Be Different
+
+`notEqualTo` is the opposite of `equalTo`. It takes `"{{fieldId}}"`, a fixed value or a function, and `caseSensitive`:
+
+```tsx
+validation: [
+  { type: "password" },
+  { notEqualTo: "{{oldPassword}}", message: "Choose a new password" }
+]
+```
+
+For `notEqualTo`, the number 5 and the text "5" are equal. For `equalTo` they are not.
+
+#### Whole Numbers and Steps
+
+```tsx
+validation: [
+  { integer: true, message: "Whole numbers only" },
+  { multipleOf: 0.5, message: "Use steps of 0.5" }
+]
+```
+
+Empty values pass both.
+
 ### Custom Validation
 Implement complex validation logic:
 
@@ -335,7 +431,9 @@ validation: [
 ``` */}
 
 ## Validation Strategies
-**`React-Forminate`** uses a strategy pattern for validation. Here are all built-in strategies:
+**`React-Forminate`** uses a strategy pattern for validation. **One rule object checks one kind**, so write two objects for a strong password that also differs from another field. [`validateSchema`](./untrusted-schemas.mdx#validateschema) reports a rule with more than one kind, and says which one is checked.
+
+Here are all built-in strategies:
 
 | Strategy    | Applies To     | Description                   |
 |-------------|----------------|-------------------------------|
@@ -353,8 +451,24 @@ validation: [
 | `url`       | Text fields    | URL, IP or IP:port            |
 | `password`  | Password fields| Password strength rules       |
 | `equalTo`   | All fields     | Must equal another value      |
+| `notEqualTo` | All but lists | Must differ from another value (since **1.6.0**) |
+| `integer`   | Number fields  | Whole numbers only (since **1.6.0**) |
+| `multipleOf` | Number fields | A multiple of a number (since **1.6.0**) |
 | `custom`    | All fields     | Custom validation function    |
 
+`when` works in all of them, and `dependsOn` in `custom` (both since **1.6.0**).
+
+### Rules That Load on Demand
+
+To keep forms small, the code of the `url`, `password` and `file` rules is downloaded when such a rule is first needed. Since **1.6.0** the same goes for the length, number, date and array rules, `equalTo`, `notEqualTo`, `when` and `dependsOn`. A check waits for the code, so no value passes unchecked. If the download fails, the field is invalid and the next check tries again.
+
+**In your tests**, an error can appear a moment later than the event. Wait for it, for example with `findByText`, or load the code in your setup file:
+
+```ts
+import { validationEngine } from "react-forminate";
+
+await validationEngine.validate("", [{ minLength: 0 }]);
+```
 
 ## Advanced Validation
 ### Conditional Validation
@@ -420,6 +534,11 @@ class UniqueUsernameStrategy {
 
 validationEngine.registerStrategy("uniqueUsername", new UniqueUsernameStrategy());
 ``` */}
+
+Since **1.6.0**:
+
+- **If your strategy calls a built-in one, `await` it.** `validationEngine.strategyFor(rule).validate(…)` gives back a promise for the [rules that load on demand](#rules-that-load-on-demand), and `isValid` of a promise is `undefined`.
+- A rule that you registered under one of the new names, such as `integer`, is still used. It gets `when` and `dependsOn` as they are, and the values of the form as the third argument of `validate`.
 
 ## Error Handling
 ### Accessing Errors

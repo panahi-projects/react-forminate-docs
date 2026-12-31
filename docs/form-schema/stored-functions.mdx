@@ -1,0 +1,203 @@
+---
+title: "Store Form Schemas With Functions as JSON"
+description: "Save a React form schema with its functions in a database and load it again: stringifySchema, parseSchema, $fn, $host, the limits and what stays unsafe."
+sidebar_label: "Stored Functions"
+sidebar_position: 3.5
+---
+import { Code29 } from "@site/src/components/Codes"
+
+# Stored Functions
+
+JSON can't hold a function, but a schema often needs some: a [`custom` rule](./form-validation.mdx#custom-validation), a [computed label](../advanced-features/functional-props.mdx), a `transformResponse`. `stringifySchema` turns a schema into JSON **with** its functions, and `parseSchema` makes a schema for `DynamicForm` of it again.
+
+:::info
+Everything on this page needs **react-forminate 1.6.0** or later.
+:::
+
+<Code29
+    description="A React-Forminate form made from stored JSON with parseSchema: a custom rule and a computed text are functions stored as text, and another rule is a function of the app that the JSON names."
+    features={[
+      "Functions stored as text",
+      "Editable JSON with a live form",
+      "A function of the app by its name",
+      "validateSchema with parseSchema"
+    ]}
+    keywords={[
+      "react form from database",
+      "json schema with functions",
+      "parseSchema",
+      "stringifySchema",
+      "react-forminate"
+    ]}
+/>
+
+## Save and Load
+
+```tsx
+import { useMemo } from "react";
+import { DynamicForm, parseSchema, stringifySchema } from "react-forminate";
+
+// Saving
+await save(stringifySchema(schema));
+
+// Showing
+const StoredForm = ({ json }: { json: string }) => {
+  const schema = useMemo(() => parseSchema(json), [json]);
+  return <DynamicForm formData={schema} />;
+};
+```
+
+- `parseSchema` takes the JSON, or the object that you already made of it. In a component, wrap it in `useMemo`.
+- A schema that went through `parseSchema` can be stored again with `stringifySchema`.
+- `parseSchema` adds about 16 KB (gzip) to an app that uses it, and nothing to others.
+
+## Functions as Text: $fn
+
+A function is stored as `{ "$fn": "…" }`. You can write that by hand, or let a server or a language model write it:
+
+```json
+{
+  "fieldId": "name",
+  "type": "text",
+  "label": {
+    "fn": { "$fn": "({ values }) => `${values.title || 'Your'} name`" },
+    "dependsOn": ["title"]
+  },
+  "validation": [
+    { "custom": { "$fn": "(value) => value.length > 2" }, "message": "Too short" }
+  ]
+}
+```
+
+`"label": { "$fn": "…" }` works too: `dependsOn` is as [optional](../advanced-features/functional-props.mdx#do-i-need-dependson) as in your code.
+
+**The text is never run as JavaScript.** There is no `eval`: the package reads the text and computes the result itself. So it works under a strict Content Security Policy, and the function reaches nothing but its arguments.
+
+### Where It Works
+
+| Place | What the function gets |
+|-------|------------------------|
+| Every [computed property](../advanced-features/functional-props.mdx), such as `label`, `visibility`, `options` or `validation` | `({ values, fieldId, … })` |
+| `options.submit.disabled` | `({ values, … })` |
+| `custom` in a rule | `(value)`, and with [`dependsOn`](./form-validation.mdx#custom-rules-with-other-values) `(value, values)` |
+| `equalTo` and `notEqualTo` in a rule | `(values)` |
+| `dynamicOptions.transformResponse` | `(response)` |
+| `run` in an [action of an event](../advanced-features/event-requests.mdx#actions) | `({ fieldId, value, values, response, status })` |
+
+Everywhere else, such as in `onClick`, `events` or `as`, only [`$host`](#functions-of-your-app-host) works.
+
+### What It Can Use
+
+- Arrow functions and `function`, `const`, `let`, `var`, `if`, `switch`, `for`, `for…of`, `while`, destructuring, spread, template strings, `typeof`, `in`, `?.`, `??` and the operators for numbers, comparisons, conditions and assignments
+- The methods of texts, numbers, lists and dates that only compute, `Math`, `new Date()`, `Object.keys`, `values`, `entries`, `fromEntries` and `assign`
+- Regular expressions, without look-behind and named groups
+- Its arguments
+
+### What Can't Be Stored
+
+- Anything from outside of the function: imports, variables of the module, `window`, `fetch`
+- `async`, `throw`, `try`, `class`, `this`, `instanceof`, `delete`, bitwise operators, `JSON`, `Intl`, `Map`, `Set` and JSX
+- Event handlers such as `onClick`, React elements and components
+- A function that reads the value of a `password` field, see [Passwords](#passwords)
+- A `pattern` with flags, such as `/^a/i`. One without flags is stored as its text
+- An [image](../built-in-fields/content-field.mdx#images) with a `blob:` address, which is gone once the page is closed
+
+`stringifySchema` throws one error that names everything it can't store, with its path and the reason:
+
+```text
+react-forminate: the schema can't be stored.
+- fields[0].validation[0].custom: it uses "outside", which is outside of it
+- fields[1].onClick: a function can only be stored by its name here
+```
+
+There are two ways out. The first is to store the values that the function needs in `args`. They come after its first argument:
+
+```ts
+{ custom: { $fn: "(value, args) => value >= args.min", args: { min: 18 } } }
+```
+
+The second is to keep the function in your app.
+
+## Functions of Your App: $host
+
+`{ "$host": "name" }` stands for something that your app hands in: a function that needs the network, an event handler, a component.
+
+```tsx
+const host = { isNameFree, trackBlur, HelpLink };
+
+const json = stringifySchema(schema, { host }); // isNameFree becomes { "$host": "isNameFree" }
+const schema = parseSchema(json, { host });
+```
+
+- It works at all places of `$fn`, and for event handlers such as `onClick` and those in `events`, for `as`, `icon`, [`icons`](../built-in-fields/multiselect-field.mdx#icons), `errorComponent`, `content`, `options.submit.component` and other places that take a component or an element.
+- `{ "$host": "isInRange", "args": { "max": 5 } }` calls your function with `args` as its second argument.
+- The schema chooses which name it uses where, and with which `args`. Hand in only what any form may use, and check the `args` in your function. It may run as soon as the form is shown, without a click.
+
+## Check It
+
+`validateSchema` finds unknown names, markers in the wrong place, and with `parseSchema` as an option also texts that can't be used:
+
+```ts
+const issues = validateSchema(JSON.parse(json), {
+  parseSchema,
+  hostNames: Object.keys(host),
+});
+```
+
+- **It takes the object, not the JSON.** For a text, it reports only that the schema has to be an object.
+- Without `parseSchema`, it doesn't check the texts of the functions, and says so in one warning. That keeps the code for them out of apps that have no stored functions.
+- `parseSchema` itself throws only for a text that is no JSON. It reports everything else in the console, or to your app:
+
+```ts
+parseSchema(json, {
+  host,
+  onProblem: (path, problem) => report(path, problem), // "fields[0].label.$fn", "The function can't be used: …"
+});
+```
+
+### When a Function Fails
+
+| Place | What happens |
+|-------|--------------|
+| `custom`, `equalTo`, `notEqualTo`, a computed `validation` | The field is invalid |
+| `equalTo` that gives back `undefined` | The field is invalid |
+| Other computed properties | As with [your own functions](../advanced-features/functional-props.mdx): the property counts as not set |
+
+A computed `validation` has to give back a list of rules, `[]` for none.
+
+**Without `parseSchema`**, `{ "$fn" }` and `{ "$host" }` are only objects. A rule that holds one lets no value pass. In a property of a field they are ignored, so a computed `visibility` leaves the field visible. Both warn in the console.
+
+## Safety and Its Limits
+
+A stored function can't reach your page, your code, cookies or the network, and it can't change the values it gets. It is also limited in what it can use up:
+
+- **Work.** Each call has a limited number of steps, a few hundredths of a second. The functions of one schema share a second limit, up to about two seconds at a time, and those of the whole page a third one.
+- **Size.** All functions of a schema can have up to 500,000 characters together, and what they give back may take about 50 MB.
+- A function that goes beyond its own limit is stopped and fails. One that only lacked steps because others had used them up is computed again a moment later.
+
+### Passwords
+
+A stored function never gets the value of a `password` field. Only the `custom` rule of that field itself does. To compare with a password, use the placeholder:
+
+```json
+{ "equalTo": "{{password}}", "message": "Passwords don't match" }
+```
+
+### What Stays Open
+
+:::warning
+Safe functions don't make a safe schema. For a schema that you don't trust, read [Untrusted Schemas](./untrusted-schemas.mdx) as well.
+:::
+
+- What a function gives back is used like any other part of the schema. A label can say anything, and `options` can carry what the user typed into a request of another field.
+- The limits keep the page from hanging, not from being slow. The functions of a hostile schema can block it for up to about two seconds at each keystroke, and several such schemas for longer.
+- Everything in `host` can be used by the schema.
+- Rules in the browser are for the user. Your server has to check the values again.
+
+## Next.js and Compiled Code
+
+- **Next.js: only in client components.** The package is client code, so server components, route handlers and server actions can't call its functions. Pass the JSON to a client component as a text and call `parseSchema` there, see [Using With Next.js](../deployment/using-with-nextjs.mdx#stored-functions). To check or store schemas outside of the browser, use a script or a server that Next.js doesn't build.
+- **`stringifySchema` stores what your bundler made of a function.** Removed types and a minifier do no harm. But a compiler that targets old browsers may add calls to helpers, and a coverage tool adds calls too. They are outside of the function, so you get an error. Store from a build for current browsers, or write the text yourself.
+- **TypeScript.** Don't give the stored object the type `FormDataCollectionType`: `{ $fn }` isn't a function. `parseSchema` takes any object and gives back that type.
+
+A complete form, with a rule, a label and a request in its JSON, is in the [examples](/examples/stored-form).

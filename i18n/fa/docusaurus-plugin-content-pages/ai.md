@@ -8,7 +8,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 
 # React-Forminate برای عامل‌های هوش مصنوعی
 
-همه آنچه برای ساخت فرم با **react-forminate 1.5.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
+همه آنچه برای ساخت فرم با **react-forminate 1.6.0** لازم دارید در یک صفحه: اسکیما، همه انواع فیلد، اعتبارسنجی، فیلدهای شرطی، گزینه‌ها از API، استایل‌دهی، هوک‌ها و فیلدهای سفارشی، همراه با مثال‌های کامل و اشتباه‌هایی که باید از آن‌ها پرهیز کرد.
 
 این صفحه برای عامل‌های هوش مصنوعی کدنویس (Claude، ChatGPT، Copilot، Cursor و …) و برای انسان‌ها نوشته شده است. همین متن به‌صورت Markdown ساده در [llms-full.txt](https://react-forminate.netlify.app/llms-full.txt) و فهرست همه صفحه‌ها در [llms.txt](https://react-forminate.netlify.app/llms.txt) در دسترس است.
 
@@ -19,7 +19,7 @@ import AiToolbar from "@site/src/components/AiToolbar";
 پیش از آنکه از عامل خود بخواهید فرمی بسازد، این متن را در آن قرار دهید:
 
 ```text
-You are building forms with the npm package "react-forminate" (React, version 1.5.0).
+You are building forms with the npm package "react-forminate" (React, version 1.6.0).
 Before you write any code, read the full reference:
 https://react-forminate.netlify.app/llms-full.txt
 
@@ -32,7 +32,10 @@ Rules:
   with its own theme (FormThemeProvider with unstyled: true). With a "stepper"
   field, import "react-forminate/extras.css" too.
 - In Next.js, a schema that contains functions must live in a "use client" component.
-- If you write a schema as JSON, check it with validateSchema(schema) and fix every issue.
+- If you write a schema as JSON, write a function as { "$fn": "(value) => value > 3" }
+  and give the JSON to parseSchema. No fetch, async or outside variables in it: for a
+  request, use an action in "events", and for the rest { "$host": "name" }.
+- Check such JSON with validateSchema(JSON.parse(json), { parseSchema }) and fix every issue.
 - Follow the "Rules of thumb" and "Known limits" sections of the reference.
 ```
 
@@ -63,13 +66,15 @@ Write a schema, render it with DynamicForm, check isValid in onSubmit.
 10. **ویژگی‌های محاسباتی همگام (synchronous) هستند.** کارهای async باید در `dynamicOptions`، در یک قانون اعتبارسنجی `custom` (می‌تواند Promise برگرداند) یا در کد خودتان باشند.
 11. **تم، `mergeClassNames` و کامپوننت‌هایی را که به تم می‌دهید بیرون از کامپوننت React خود تعریف کنید** تا در هر رندر دوباره ساخته نشوند.
 12. **استایل‌ها:** `react-forminate/styles.css` را یک بار import کنید (یا برای Tailwind، `react-forminate/layered.css` را). با فیلد `stepper`، ‏`react-forminate/extras.css` (یا `react-forminate/extras-layered.css`) را هم import کنید: بدون آن کسی نمی‌بیند کدام مرحله فعلی، انجام‌شده یا قفل است. با تمی که `unstyled: true` دارد، هیچ‌چیز import نکنید.
-13. **Next.js:** تابع‌ها نمی‌توانند از server component به client component منتقل شوند. اسکیمای دارای تابع را در فایلی با `"use client"` قرار دهید. اسکیمای بدون تابع JSON ساده است و می‌تواند از سرور بیاید.
+13. **Next.js:** تابع‌ها نمی‌توانند از server component به client component منتقل شوند. اسکیمای دارای تابع را در فایلی با `"use client"` قرار دهید. JSON می‌تواند از سرور بیاید، از نسخه 1.6.0 با تابع‌های ذخیره‌شده هم: `parseSchema` را در client component فراخوانی کنید.
 14. **اولین قانون اعتبارسنجی ناموفق برنده است.** قانون‌ها را از عمومی به خاص مرتب کنید.
 15. **فیلدهای خالی که `required` نیستند همه قانون‌های دیگر را رد می‌کنند.**
 16. **اسکیمایی را که کد خودتان ننوشته است** (از API، کاربر یا مدل زبانی) با `validateSchema` بررسی کنید و `allowedOrigins` را تنظیم کنید. بخش «اسکیما از منابع نامطمئن» را ببینید.
 17. **داده را در `onSubmit` بفرستید**، نه در `onClick` یک دکمهٔ ارسال: فقط `onSubmit` منتظر گزینه‌های وابسته می‌ماند.
 18. **برای فرم چندمرحله‌ای از یک فیلد `multiStep` استفاده کنید** (از نسخه 1.4.0). مرحله‌ها را با `visibility` یا چند فرم جدا نسازید. برای نمایش مرحله‌ها یک فیلد `stepper` اضافه کنید (از نسخه 1.5.0) و خودتان آن را نسازید.
 19. **`visibility` از مرحله رد می‌شود، `stepLocked` کاربر را پشت آن نگه می‌دارد و `disabled` هیچ‌کدام** (از نسخه 1.5.0). قفل، محافظت نیست: سرور هم باید آن را بررسی کند.
+20. **هر شیء قانون فقط یک نوع بررسی انجام می‌دهد** (`{ type: "password" }` و `{ notEqualTo: … }` دو قانون‌اند). برای مقایسه با فیلدهای دیگر از `"{{fieldId}}"` در یک حد، از `when` یا از `dependsOn` روی قانون `custom` استفاده کنید (از نسخه 1.6.0).
+21. **برای پرس‌وجو هنگام تغییر، از دست رفتن فوکوس یا کلیک، از یک action در `events` استفاده کنید** (از نسخه 1.6.0) و آدرس را در ویژگی `allowedEndpoints` فهرست کنید. بدون این ویژگی چیزی فرستاده نمی‌شود. ارسال فرم همچنان جایش در `onSubmit` است.
 
 ## نصب {#install}
 
@@ -142,7 +147,9 @@ interface FormDataCollectionType {
 | `isLoading` | `boolean` | دکمهٔ ارسال داخلی را غیرفعال می‌کند و روی آن `submit.loadingText` یا "Submitting..." را نشان می‌دهد |
 | `formId` | `string` | شناسه فرم برای هوک‌ها. بر `formData.formId` اولویت دارد |
 | `customProvider` | `React.FC` | Provider خودتان به‌جای `FormProvider` داخلی (پیشرفته) |
-| `allowedOrigins` | `string[]` | از نسخه 1.2.0. ‏`dynamicOptions` فقط می‌تواند از origin خود صفحه و این originها درخواست کند. اگر تنظیم نشود: هر سایتی. اسکیما نمی‌تواند آن را تنظیم کند. درون یک `FormProvider`، آن را روی بیرونی‌ترین `FormProvider` بگذارید |
+| `allowedOrigins` | `string[]` | از نسخه 1.2.0. ‏`dynamicOptions` فقط می‌تواند از origin خود صفحه و این originها درخواست کند. اگر تنظیم نشود: هر سایتی. از نسخه 1.6.0 درخواست‌های `events`، تصویرهای `content` و پیش‌نمایش‌های `file` را هم محدود می‌کند. اسکیما نمی‌تواند آن را تنظیم کند. درون یک `FormProvider`، آن را روی بیرونی‌ترین `FormProvider` بگذارید |
+| `allowedEndpoints` | `string[]` | از نسخه 1.6.0. آدرس‌هایی که درخواست‌های `events` می‌توانند به آن‌ها بروند: `"/api/forms/"` با هر چه زیر آن است، `"/api/lookup"` فقط خودش. اگر تنظیم نشود، رویدادها چیزی نمی‌فرستند. فقط به‌صورت prop، و اگر `FormProvider` دارید روی بیرونی‌ترین آن‌ها |
+| `onRequest` | `(url, init) => RequestInit or false or void` | از نسخه 1.6.0. پیش از هر درخواست اسکیما فراخوانی می‌شود، درخواست‌های `dynamicOptions` هم. `url` همیشه آدرس کامل است. آنچه باید اضافه شود را برمی‌گرداند، مثلاً `{ headers }`، یا `false` برای رد کردن. می‌تواند async باشد |
 
 ### گزینه‌های فرم {#form-options}
 
@@ -188,7 +195,7 @@ options: {
 | `description` | `string` یا محاسباتی | متن راهنمایی زیر کنترل |
 | `required` | `boolean`، شرط یا محاسباتی | بررسی الزامی‌بودن و یک `*` به برچسب اضافه می‌کند |
 | `requiredMessage` | `string` یا محاسباتی | پیام هنگام خالی بودن فیلد الزامی. پیش‌فرض: "This field is required." |
-| `validation` | `ValidationRule[]` یا محاسباتی | بخش اعتبارسنجی را ببینید |
+| `validation` | `FieldValidationRule[]` یا محاسباتی | بخش اعتبارسنجی را ببینید |
 | `visibility` | `boolean`، شرط یا محاسباتی | بخش فیلدهای شرطی را ببینید. پیش‌فرض: نمایان |
 | `disabled` | `boolean`، شرط یا محاسباتی | کنترل را غیرفعال می‌کند و اعتبارسنجی آن را رد می‌کند. روی `group` یا `container` همه فیلدهای داخل آن را در بر می‌گیرد |
 | `_defaultValue` | هر نوع | مقدار اولیه |
@@ -208,7 +215,7 @@ options: {
 | `offsetColumnStart`, `offsetColumnEnd` | `number` یا `string` | ستون‌های خالی پیش یا پس از فیلد |
 | `offsetColumnStartStyles`, `offsetColumnEndStyles` | `CSSProperties` | استایل‌های ناحیه‌های خالی |
 | `offsetStartChildren`, `offsetEndChildren` | `ReactNode` | محتوای ناحیه‌های خالی |
-| `events` | object | callbackهای رویداد (بخش رویدادها را ببینید) |
+| `events` | object | callbackهای رویداد، یا actionها به‌صورت داده (بخش رویدادها را ببینید) |
 | `aria-*`, `role` | | به کنترل فرستاده می‌شوند، با نام‌هایی مثل `ariaLabel` هم کار می‌کنند و بر مقدارهای خود کتابخانه اولویت دارند |
 | `meta`, `extraProps` | object | داده آزاد برای کد خودتان و فیلدهای سفارشی |
 
@@ -233,7 +240,7 @@ options: {
 | `stepper` | مرحله‌های فیلد `multiStep` با وضعیتشان، قابل کلیک (از نسخه 1.5.0) | بدون مقدار |
 | `gridview` | شبکه‌ای از کارت‌ها از یک API، با صفحه‌بندی | مقدار مورد انتخاب‌شده |
 | `button` | `button` | بدون مقدار |
-| `content` | متن یا محتوای React | بدون مقدار |
+| `content` | متن، تصویر یا محتوای React | بدون مقدار |
 | `spacer` | فضای خالی | بدون مقدار |
 
 فیلدهای درون `group`، `container` و `multiStep` مقادیر خود را به‌صورت تخت (flat) و با `fieldId` خودشان در `values` ذخیره می‌کنند.
@@ -281,6 +288,7 @@ options: [{ value: "vip", label: "VIP (sold out)", disabled: true }]   // radio,
 | `placeholder` | "Select options" | متنی که وقتی چیزی انتخاب نشده نمایش داده می‌شود |
 | `showClearAll` | `false` | دکمه "Clear all" را نشان می‌دهد |
 | `debounceSearch` | ندارد | میلی‌ثانیه تأخیر پیش از فیلتر شدن فهرست |
+| `icons` | داخلی | از نسخه 1.6.0. `{ chevron, remove, check }`: هر کدام یک عنصر React، یک کامپوننت یا متن، و در JSON ذخیره‌شده `{ "$host": "name" }` |
 
 برای محدود کردن تعداد انتخاب‌ها از قانون‌های `{ minItems: 1 }` / `{ maxItems: 3 }` استفاده کنید.
 
@@ -329,8 +337,9 @@ checkbox تکی `required` باید انتخاب شود، مقدار حالت ا
 | `maxSizeMB` | ندارد | بیشترین حجم فایل. خودش یک قانون اعتبارسنجی اضافه می‌کند |
 | `minFiles` | ندارد | کمترین تعداد فایل. خودش یک قانون اعتبارسنجی اضافه می‌کند |
 | `fileTypes` | ندارد | نوع‌های MIME مجاز. خودش یک قانون اعتبارسنجی اضافه می‌کند |
-| `preview` | `true` | فایل‌های انتخاب‌شده را با دکمه حذف فهرست می‌کند؛ تصویرها با `blobUrl` و `base64` نمایش داده می‌شوند |
+| `preview` | `true` | فایل‌های انتخاب‌شده را با دکمه حذف فهرست می‌کند؛ تصویرها با `blobUrl` و `base64` نمایش داده می‌شوند. از نسخه 1.6.0، اگر `allowedOrigins`، `allowedEndpoints` یا `onRequest` تنظیم شده باشد، سایت تصویر ذخیره‌شده، مثلاً CDN، باید در `allowedOrigins` باشد |
 | `storageFormat` | `"file"` | آنچه ذخیره می‌شود: `file`، `fileList`، `base64`، `blobUrl`، `arrayBuffer`، `metadata` |
+| `icons` | ندارد | از نسخه 1.6.0. `{ upload, remove }`: ‏`upload` پیش از ورودی می‌آید و `remove` جای متن "Remove" را می‌گیرد. مقدارها مانند `multiSelect` |
 | `onUpload`, `onRemove` | | `(files, fieldId)` پس از انتخاب فایل‌ها و `(file, fieldId)` پس از حذف یک فایل. مقدارها را همان‌طور که ذخیره شده‌اند می‌گیرند |
 | `onError` | | `(error, file)` وقتی فایلی قابل خواندن نیست |
 
@@ -526,13 +535,24 @@ fields: [{
 
 ### content {#content}
 
-متن یا محتوای React میان فیلدها.
+متن، تصویر یا محتوای React میان فیلدها.
 
 ```ts
 { fieldId: "note", type: "content", as: "p", content: "All prices include VAT." }
 ```
 
 `content` می‌تواند محاسباتی باشد: `content: ({ values }) => "Total: " + values.qty * 10`. پیش‌فرض `as` برابر `"div"` است.
+
+تصویر، از نسخه 1.6.0:
+
+```ts
+{ fieldId: "logo", type: "content", src: "https://cdn.example.com/logo.svg", alt: "Example Ltd", width: 96, height: 96 }
+```
+
+- `src` آدرسی با `http(s)`، آدرسی نسبی یا `data:image/…` است. جانگهدار نمی‌گیرد و محاسبه‌شدنی نیست. آدرس `blob:` را هرگز ذخیره نکنید.
+- همیشه `alt` را بنویسید، و اگر تصویر فقط تزئینی است `""`. ‏`width` و `height` پیکسل یا درصدند.
+- `styles: { marginInlineStart: "auto" }` آن را به انتهای جای خودش می‌برد. همراه با `content` یا `as`، هر دو در یک عنصر قرار می‌گیرند و تصویر اول می‌آید.
+- با `allowedOrigins`، `allowedEndpoints` یا `onRequest`، فقط سایت‌هایی که `dynamicOptions` می‌تواند استفاده کند و `data:` کار می‌کنند.
 
 `as` در `content`، `container`، `group` و `spacer` از میان نام تگ‌ها فقط این‌ها را می‌پذیرد: `div`, `span`, `p`, `section`, `article`, `main`, `header`, `footer`, `aside`, `nav`, `fieldset`, `h1` تا `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `small`, `strong`, `em`, `label`, `figure`, `figcaption`، و `hr` در یک `content` یا `spacer` خالی. هر تگ دیگری به‌صورت `div` رندر می‌شود و در کنسول هشدار ثبت می‌شود. برای عنصر دیگری، مانند لینک، یک کامپوننت React بدهید.
 
@@ -672,8 +692,11 @@ validation: [
 | `{ pattern: "regex" }` | عبارت منظم، به‌صورت رشته | "Pattern validation failed." |
 | `{ type: "password" }` | قدرت رمز. پیش‌فرض‌ها: `minLength: 8`، و `requireUpperCase`، `requireLowerCase`، `requireNumber`، `requireSpecialChar` همگی `true`؛ `specialCharsPattern` | موارد کم‌شده را فهرست می‌کند |
 | `{ type: "equalTo", equalTo: "{{fieldId}}" }` | برابر بودن با مقدار فیلد دیگر. `caseSensitive` (پیش‌فرض `true`). `equalTo` می‌تواند `(values) => value` هم باشد | "Values do not match." |
+| `{ notEqualTo: "{{fieldId}}" }` | از نسخه 1.6.0. تفاوت با فیلد دیگر، مقدار ثابت یا `(values) => value`. اینجا `5` و `"5"` برابرند | "Values must not match." |
+| `{ integer: true }` | از نسخه 1.6.0. عدد صحیح | "Value must be a whole number." |
+| `{ multipleOf: 0.5 }` | از نسخه 1.6.0. مضرب یک عدد | "Value must be a multiple of N." |
 | `{ custom: (value) => boolean }` | بررسی خودتان. می‌تواند Promise برگرداند | "Custom validation failed." |
-| `{ type: "string" }`, `"number"`, `"array"`, `"date"` | نوع مقدار | |
+| `{ type: "number" }`, `"array"`, `"date"` | نوع مقدار | |
 | `maxSizeMB`، `minFiles`، `fileTypes` روی فیلد `file` | فایل‌ها | برای شما اضافه می‌شود |
 
 هر قانون یک `message` می‌پذیرد. قانون‌ها بر اساس `type` یا اولین کلیدی که دارند انتخاب می‌شوند (`minLength`/`maxLength` ← طول، `min`/`max` ← عدد و به همین ترتیب)، پس در هر قانون فقط یک نوع بررسی قرار دهید.
@@ -698,7 +721,22 @@ validation: [{
 }]
 ```
 
-تابع `custom` فقط مقدار همان فیلد را دریافت می‌کند. برای مقایسه با فیلدهای دیگر از `equalTo` با یک تابع، یک `validation` محاسباتی یا استراتژی خودتان استفاده کنید:
+**قانون‌هایی که از فیلدهای دیگر استفاده می‌کنند** (از نسخه 1.6.0):
+
+```ts
+validation: [
+  { minDate: "{{startDate}}", message: "Must not be before the start date" },
+  { minLength: 5, when: { dependsOn: "country", condition: "equals", value: "DE" } },
+  { custom: (value, { budget }) => Number(value) <= budget, dependsOn: ["budget"], message: "Over your budget" }
+]
+```
+
+- `"{{fieldId}}"`، به شرطی که کل متن باشد، مقدار فیلد دیگری است در `minLength`، `maxLength`، `min`، `max`، `multipleOf`، `minDate`، `maxDate`، `minItems` و `maxItems`. تا وقتی آن فیلد خالی است، حدی وجود ندارد. مقدار فیلد پنهان هم به حساب می‌آید: اگر نباید، یک `when` اضافه کنید.
+- `when` روی هر قانون داخلی یک شرط می‌گیرد (بخش فیلدهای شرطی را ببینید). قانون تا وقتی شرط برقرار است اعمال می‌شود، و اگر شرط معیوب باشد هم. نمی‌تواند فیلدی را الزامی کند: شرط را به `required` بدهید.
+- `dependsOn` مقدار فیلدهای فهرست‌شده را به‌عنوان آرگومان دوم به تابع `custom` می‌دهد. بدون آن، تابع فقط مقدار فیلد خودش را می‌گیرد.
+- وقتی مقداری تغییر کند، فیلدهایی که قانونشان از آن استفاده می‌کند دوباره بررسی می‌شوند، اگر پیش‌تر بررسی شده باشند.
+
+برای بررسی‌ای که چند فرم مشترک دارند، استراتژی خودتان را ثبت کنید. این استراتژی همه مقدارها را می‌گیرد:
 
 ```ts
 import { validationEngine } from "react-forminate";
@@ -769,7 +807,7 @@ validation: [{ type: "iban" }]
 - بدون `transformResponse`، پاسخ (پس از `resultPath`) باید از قبل به شکل `{ value, label }[]` یا `string[]` باشد.
 - هر درخواست پارامترهای query به نام `page` و `limit` دارد (به‌طور پیش‌فرض `?page=1&limit=10`).
 - درخواست ناموفق (همچنین وضعیت 4xx یا 5xx) یک بار دیگر تلاش می‌شود، سپس گزینه‌ها خالی می‌مانند، فیلد آن را اعلام می‌کند و خطا در log ثبت می‌شود. پاسخی که فهرست نباشد هم خطاست.
-- مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`.
+- مقدار فیلد `password` هرگز در درخواست قرار نمی‌گیرد، نه در `endpoint` و نه در `params`، و از نسخه 1.6.0 مال فرم دیگری با همان `FormProvider` هم نه. مقدارهای یک درخواست روی هم حداکثر 100,000 نویسه دارند، وگرنه ناموفق حساب می‌شود.
 - با prop به نام `allowedOrigins`، درخواست به originی که در فهرست نیست فرستاده نمی‌شود و ناموفق حساب می‌شود.
 - اگر فیلدی در `dependsOn` در میانهٔ یک درخواست تغییر کند، پاسخ قدیمی نادیده گرفته می‌شود (به‌طور مطمئن از نسخه 1.3.1).
 - درخواست‌ها در مرورگر انجام می‌شوند، حتی با SSR.
@@ -846,7 +884,59 @@ callbackها در `events` قرار می‌گیرند. این‌ها علاوه 
 
 موارد موجود: `onCustomChange`، `onCustomBlur`، `onCustomFocus`، `onCustomKeyDown`، `onCustomKeyUp`، `onCustomClick`، `onCustomMouseEnter`، `onCustomMouseLeave`، `onCustomMouseDown`، `onCustomContextMenu`، `onCustomSearch` (multiSelect: `(options, selected, fieldId, searchText)`)، `onCustomUpload`، `onCustomRemove` (file)، `onCustomChangeItems`، `onCustomAddItems`، `onCustomRemoveItems`.
 
-برای مقداردهی فیلد دیگر هنگام تغییر یک فیلد، `setValue` را از `useFormActions` فراخوانی کنید (بخش هوک‌ها را ببینید) یا ویژگی‌های فیلد دیگر را محاسباتی کنید.
+برای مقداردهی فیلد دیگر هنگام تغییر یک فیلد، `setValue` را از `useFormActions` فراخوانی کنید (بخش هوک‌ها را ببینید) یا ویژگی‌های فیلد دیگر را محاسباتی کنید. از نسخه 1.6.0 یک action هم می‌تواند این کار را بکند.
+
+### actionها و درخواست‌ها هنگام رویدادها {#actions-and-requests-on-events}
+
+از نسخه 1.6.0، هر مورد در `events` می‌تواند به‌جای تابع، داده باشد: یک شیء action، یا فهرستی که به ترتیب انجام می‌شود. در JSON هم کار می‌کند.
+
+```tsx
+const formData = {
+  formId: "return",
+  fields: [
+    { fieldId: "order", type: "text", label: "Order number" },
+    {
+      fieldId: "find", type: "button", text: "Find the order",
+      events: {
+        onCustomClick: {
+          request: { endpoint: "/api/orders/{{order}}", loadingText: "Looking for it…" },
+          onSuccess: {
+            set: { name: "{{$response.customer.name}}" },
+            setOptions: { item: "{{$response.items}}" },
+            message: "Found {{$response.items.length}} items.", tone: "success"
+          },
+          onError: {
+            if: { dependsOn: "$status", condition: "equals", value: 404 },
+            then: { message: "There is no such order.", tone: "error" },
+            else: { message: "Please try again later.", tone: "error" }
+          }
+        }
+      }
+    },
+    { fieldId: "name", type: "text", label: "Name" },
+    { fieldId: "item", type: "select", label: "Item", options: [] }
+  ]
+};
+
+<DynamicForm formData={formData} allowedEndpoints={["/api/orders/"]} />
+```
+
+| action | کارش (در یک شیء، به همین ترتیب) |
+|--------|--------------|
+| `set` | `{ fieldId: value }`. مقدارها را تعیین و بررسی می‌کند؛ `onCustomChange` آن فیلد را فراخوانی نمی‌کند |
+| `setOptions` | `{ fieldId: list }` برای `select`، `multiSelect`، `radio` یا `checkbox` بدون `dynamicOptions`: متن‌ها یا `{ value, label, disabled }` |
+| `message`, `tone` | متنی زیر فیلد تا وقتی مقدارش تغییر کند. `tone`: ‏`"info"`، `"success"`، `"error"`. هرگز جلوی ارسال را نمی‌گیرد |
+| `run` | `({ fieldId, value, values, response, status, signal }) => actions`. می‌تواند async باشد |
+| `if`, `then`, `else` | یک شرط. `dependsOn` می‌تواند `"$response.found"` یا `"$status"` باشد، بدون آکولاد |
+| `request`, `onSuccess`, `onError` | `request` این‌ها را می‌گیرد: `endpoint`، `method` (`GET`)، `query`، `body` (JSON)، `headers`، `delay`، `timeout` (حداکثر 30000 ms) و `loadingText` |
+
+- **`allowedEndpoints` لازم است**: بدون آن هیچ رویدادی چیزی نمی‌فرستد. اگر `allowedOrigins` هم دارید، سایت دیگر باید در هر دو باشد.
+- جانگهدارها: `"{{fieldId}}"`، و پس از پاسخ `"{{$response.a.b}}"` و `"{{$status}}"`. مقداری که فقط یک جانگهدار است نوع خود را نگه می‌دارد. در `endpoint` به‌صورت URL-encode قرار می‌گیرند.
+- `onError` پس از خطای شبکه، وضعیت بیرون از 200 تا 299، پایان مهلت، ریدایرکت، آدرس ردشده و پاسخی که JSON نیست اجرا می‌شود. بدون آن، فیلد متن "The request failed. Please try again." را نشان می‌دهد.
+- برای زمان تایپ کاربر `delay` را تنظیم کنید: هر رویداد تازه آن را از نو شروع می‌کند. رویداد تازه‌تر، بازنشانی یا تغییر مقدار فرستاده‌شده درخواست را لغو می‌کند.
+- `headers` در اسکیما فقط `Accept`، `Accept-Language` و `Content-Type` است. توکن را در ویژگی `onRequest` و پس از بررسی `url` اضافه کنید: `new URL(url).origin === location.origin`. ‏`url` هرگز با `/` شروع نمی‌شود.
+- با `allowedEndpoints` یا `onRequest` و بدون `allowedOrigins`، ‏`dynamicOptions` فقط به سایت خودتان و سایت‌های `allowedEndpoints` دسترسی دارد.
+- هر رویداد حداکثر 10 درخواست می‌فرستد، و آدرس همراه با `query` حداکثر 100,000 نویسه دارد. رمز عبور هرگز فرستاده نمی‌شود. سرور شما باید دسترسی کاربر را بررسی کند.
 
 ## ارسال {#submitting}
 
@@ -1054,8 +1144,9 @@ export const App = () => (
 | Group | `group`, `legend` |
 | multiSelect | `tag`, `tagRemove`, `clearAll`, `chevron`, `placeholder`, `dropdown`, `search`, `searchInput`, `dropdownOption` |
 | gridview | `grid`, `gridItem`, `gridImage`, `gridLabel`, `gridPrice`, `pagination`, `pageButton` |
-| file | `filePreview`, `fileRemove` |
+| file | `filePreview`, `fileRemove`، از نسخه 1.6.0 `uploadIcon` |
 | فیلدهای دارای `dynamicOptions` | `optionsStatus`, `optionsRetry` (یک `button` ساده، بدون کلاس‌های `button`) |
+| فیلدهای دارای action در `events` (از نسخه 1.6.0) | `eventMessage`، با `data-tone` برابر `info`، `success`، `error` یا `loading` |
 | multiStep (از نسخه 1.4.0) | `stepProgress` (خط بالا)، `stepNav` (ردیف دکمه‌ها). «Next» از `submit` و «Back» از `button` استفاده می‌کند. از نسخه 1.5.0 `stepLocked` (متن `lockedText`) |
 | stepper (از نسخه 1.5.0) | `stepper`, `stepperList`, `stepperItem`, `stepperButton`, `stepperMarker`, `stepperLabel` |
 
@@ -1185,13 +1276,16 @@ import type {
   Condition,                // For visibility, disabled, required and submit.disabled
   FormOptions,
   FormTheme,
-  ValidationRule
+  FieldValidationRule,      // A rule in a schema; ValidationRule is what your own strategy gets
+  EventActions,             // Since 1.6.0: data in events
+  OnRequestType,            // Since 1.6.0: the onRequest prop
+  FieldIcon                 // Since 1.6.0: an icon in icons
 } from "react-forminate";
 ```
 
 نوع‌های فیلد مانند `TextFieldType`، `SelectFieldType`، `CheckboxFieldType`، `InputFileType`، `ContainerFieldType` و `GroupFieldType` هم export می‌شوند. اسکیمایی با نوع `FormDataCollectionType` بررسی می‌شود و تکمیل خودکار دارد.
 
-از نسخه 1.3.0، `className`، `labelClassName`، `description` و `validation` محاسباتی به cast نیاز ندارند. برای کدی که اسکیما را می‌خواند: پیش از خواندن `visibility` وجود `"dependsOn" in visibility` را بررسی کنید و از `FormFieldType` استفاده کنید که دیگر قابل انتساب به `BaseField` نیست.
+از نسخه 1.3.0، `className`، `labelClassName`، `description` و `validation` محاسباتی به cast نیاز ندارند. برای کدی که اسکیما را می‌خواند: پیش از خواندن `visibility` وجود `"dependsOn" in visibility` را بررسی کنید و از `FormFieldType` استفاده کنید که دیگر قابل انتساب به `BaseField` نیست. از نسخه 1.6.0، یک حد در `validation` می‌تواند متن باشد و یک handler در `events` می‌تواند داده باشد: پیش از فراخوانی `typeof handler === "function"` را بررسی کنید. به JSON ذخیره‌شده نوع `FormDataCollectionType` ندهید؛ `parseSchema` همین نوع را برمی‌گرداند.
 
 ## Next.js و SSR {#nextjs-and-ssr}
 
@@ -1200,6 +1294,7 @@ import type {
 - `group`، `container`، `multiSelect`، `file`، `gridview`، `content`، `button` و `spacer` در مرورگر بارگذاری می‌شوند. تا زمان بارگذاری (و همچنین در حین hydration) اسکلتون نشان می‌دهند.
 - فایل استایل را در `app/layout.tsx` (در App Router) یا `pages/_app.tsx` (در Pages Router) import کنید.
 - روی سرور هم اعتبارسنجی کنید: درخواست‌ها می‌توانند بدون فرم ارسال شوند.
+- `parseSchema`، `stringifySchema` و `validateSchema` فقط در client component اجرا می‌شوند، نه در server component، route handler یا server action.
 
 ```tsx title="app/contact/ContactForm.tsx"
 "use client";
@@ -1377,7 +1472,7 @@ fields: [
 
 ### اسکیما از بک‌اند شما {#a-schema-from-your-backend}
 
-اسکیمای بدون تابع JSON ساده است، بنابراین می‌توان آن را در پایگاه داده یا CMS ذخیره کرد و از طریق API فرستاد:
+اسکیمای بدون تابع JSON ساده است، بنابراین می‌توان آن را در پایگاه داده یا CMS ذخیره کرد و از طریق API فرستاد. برای اسکیمای دارای تابع، بخش «تابع‌ها در JSON» در پایین را ببینید:
 
 ```json
 {
@@ -1404,7 +1499,45 @@ const FeedbackForm = ({ schema }: { schema: FormDataCollectionType }) => (
 );
 ```
 
-چیزهایی که به تابع نیاز دارند (قانون‌های `custom`، ویژگی‌های محاسباتی، `transformResponse`، `onStepChange`، callbackهای رویداد) را می‌توان پیش از رندر در کلاینت اضافه کرد.
+### تابع‌ها در JSON {#functions-in-json}
+
+از نسخه 1.6.0. ‏`stringifySchema` اسکیما را با تابع‌هایش ذخیره می‌کند و `parseSchema` از JSON یک اسکیما برای `DynamicForm` می‌سازد. متن تابع هرگز به‌صورت JavaScript اجرا نمی‌شود: پکیج خودش نتیجه را حساب می‌کند، حتی با Content Security Policy سخت‌گیرانه.
+
+```tsx
+import { parseSchema, stringifySchema, validateSchema } from "react-forminate";
+
+const host = { isNameFree, HelpLink };               // what the JSON may use of your app
+
+const json = stringifySchema(schema, { host });      // save; throws and names what can't be stored
+const issues = validateSchema(JSON.parse(json), { parseSchema, hostNames: Object.keys(host) });
+
+const StoredForm = ({ json }: { json: string }) => {
+  const formData = useMemo(() => parseSchema(json, { host }), [json]);
+  return <DynamicForm formData={formData} />;
+};
+```
+
+```json
+{
+  "fieldId": "name",
+  "type": "text",
+  "label": { "$fn": "({ values }) => (values.title || 'Your') + ' name'" },
+  "validation": [
+    { "custom": { "$fn": "(value, args) => value.length >= args.min", "args": { "min": 3 } }, "message": "Too short" },
+    { "custom": { "$host": "isNameFree" }, "message": "This name is taken" }
+  ]
+}
+```
+
+- **`$fn` کار می‌کند در** ویژگی‌های محاسباتی، `custom`، `equalTo`، `notEqualTo`، `transformResponse`، `options.submit.disabled` و `run` در action یک رویداد. `args` پس از آرگومان اول می‌آید.
+- **می‌تواند استفاده کند از** آرگومان‌هایش، `const`، `let`، `if`، `switch`، حلقه‌ها، destructuring، spread، template string، `?.`، `??`، عملگرهای معمول، متدهای متن، عدد، فهرست و تاریخ، `Math`، `new Date()`، `Object.keys/values/entries/fromEntries/assign` و عبارت منظم.
+- **نمی‌تواند استفاده کند از** هیچ چیز بیرون از خودش، `fetch`، `window`، `async`، `throw`، `try`، `class`، `this`، `instanceof`، `delete`، عملگرهای بیتی، `JSON`، `Intl`، `Map`، `Set`، JSX، look-behind و گروه‌های نام‌دار. `pattern` دارای flag ذخیره نمی‌شود.
+- **`$host` نام** چیزی در برنامهٔ شماست: تابع‌های async، ‏`onClick`، handlerهای `events`، کامپوننت برای `as`، `icons` یا `errorComponent`. برای درخواست، بهتر است از action در `events` استفاده کنید. تابعی در `host` ممکن است به‌محض نمایش فرم اجرا شود.
+- تابع ذخیره‌شده هرگز مقدار فیلد `password` را نمی‌گیرد. با `equalTo: "{{password}}"` مقایسه کنید.
+- قانونی که شکست بخورد، یا تابعش parse نشده باشد، فیلد را نامعتبر می‌کند. کار هر تابع محدودیت دارد.
+- `validateSchema` شیء parse‌شده را می‌گیرد. بدون گزینهٔ `parseSchema` متن تابع‌ها را بررسی نمی‌کند.
+- `parseSchema` فقط برای متنی که JSON نیست خطا پرتاب می‌کند؛ بقیهٔ مشکل‌ها به کنسول یا به `onProblem(path, problem)` می‌روند.
+- `parseSchema` حدود 16 KB (gzip) به برنامه‌ای که از آن استفاده کند اضافه می‌کند.
 
 ### اسکیما از منابع نامطمئن {#schemas-from-untrusted-sources}
 
@@ -1415,17 +1548,24 @@ const errors = validateSchema(schema).filter((issue) => issue.severity === "erro
 // [{ severity: "error", path: "fields[2].type", message: "Unknown field type …" }]
 
 if (!errors.length)
-  return <DynamicForm formData={schema} allowedOrigins={["https://api.example.com"]} />;
+  return (
+    <DynamicForm
+      formData={schema}
+      allowedOrigins={["https://api.example.com"]}
+      allowedEndpoints={["https://api.example.com/forms/"]}   // since 1.6.0, for requests in events
+    />
+  );
 ```
 
-- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، شرط‌های معیوب، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز، endpointهایی که به بیرون از سایت شما می‌روند، و `multiStep` بدون مرحله، با مرحله‌ای که `group` یا `container` نیست، یا `multiStep` دوم در فرم را پیدا می‌کند. از نسخه 1.5.0 `initialStep` ناشناخته، قفل‌هایی که معیوب‌اند، به‌اشتباه از ابتدا بازند یا به مرحلهٔ خودشان وابسته‌اند، و `stepper` بدون مرحله یا با مقدار ناشناخته را هم پیدا می‌کند.
+- `validateSchema(schema, { customTypes })` فهرستی به شکل `{ severity: "error" | "warning", path, message }[]` برمی‌گرداند و هرگز خطا پرتاب نمی‌کند. شناسه‌های تکراری یا جاافتاده، نوع‌ها و قانون‌های ناشناخته، الگوهای نامعتبر، شرط‌های معیوب، ارجاع به فیلدهای ناموجود، غلط املایی در ویژگی‌ها، تگ‌های غیرمجاز، endpointهایی که به بیرون از سایت شما می‌روند، و `multiStep` بدون مرحله، با مرحله‌ای که `group` یا `container` نیست، یا `multiStep` دوم در فرم را پیدا می‌کند. از نسخه 1.5.0 `initialStep` ناشناخته، قفل‌هایی که معیوب‌اند، به‌اشتباه از ابتدا بازند یا به مرحلهٔ خودشان وابسته‌اند، و `stepper` بدون مرحله یا با مقدار ناشناخته را هم پیدا می‌کند. از نسخه 1.6.0 actionهای ناشناخته، درخواست‌هایی که رد می‌شوند، حدهایی که نه عددند و نه تاریخ، قانون‌هایی که با نوع فیلد جور نیستند و قانون‌هایی با بیش از یک نوع بررسی را هم پیدا می‌کند.
+- گزینه‌های دیگر از نسخه 1.6.0: ‏`parseSchema` متن تابع‌های ذخیره‌شده را بررسی می‌کند، `hostNames` نام‌های `$host` را و `allowedEndpoints` آدرس درخواست‌های رویدادها را.
 - `customTypes` نام نوع فیلدها و قانون‌های اعتبارسنجی خودتان است که در محل بررسی ثبت نشده‌اند.
 - در Node و بدون DOM اجرا می‌شود (باید `react` نصب باشد) و تا وقتی آن را import نکنید، چیزی به باندل اضافه نمی‌کند.
 - فهرست خالی یعنی مشکلی پیدا نشده است، نه اینکه اسکیما امن است.
 - در اسکیما نادیده گرفته می‌شوند: `dangerouslySetInnerHTML`، `is`، `srcDoc`، `formAction` و موارد مشابه، handlerهایی که به‌صورت متن نوشته شده‌اند، ویژگی‌های ناشناخته روی تگ‌های چیدمان، و نام تگ‌ها در `options.theme.components` (آنجا کامپوننت بدهید، یا نام تگ را در `FormThemeProvider` بنویسید).
 - هر گزینهٔ فیلد `radio` این‌ها را می‌گیرد: `value`، `label`، `id`، `title`، `style`، `disabled`، `tabIndex`، `data-*` و `aria-*`؛ بقیه نادیده گرفته می‌شوند.
 - هر گزینهٔ فیلد `checkbox` این‌ها را می‌گیرد: `value`، `label` و `disabled`.
-- **محافظت نمی‌شود:** فرمی که چیزی می‌پرسد که نباید (فیلد `text` با برچسب «رمز عبور» یک فیلد `password` نیست)، رمز عبوری که یک شرط `visibility` با آن تعیین می‌کند درخواستی فرستاده شود یا نه (`allowedOrigins` را تنظیم کنید)، درخواست به origin خودتان، ریدایرکت از سوی سرور مجاز، `customProvider`ی که خودش درخواست می‌فرستد، `styles` و `className` که صفحه را بپوشانند یا تصویر بارگذاری کنند، الگوهای کند، ویژگی `form` که با آن یک فیلد می‌تواند جزئی از فرم دیگری در صفحه شود و یک دکمه آن را ارسال کند، و ویژگی‌هایی مانند `href` که کامپوننت‌های خودتان بدون بررسی به کار می‌برند. مقدارهای خراب دیگر هنوز ممکن است خطا پرتاب کنند: یک error boundary دور فرم بگذارید.
+- **محافظت نمی‌شود:** فرمی که چیزی می‌پرسد که نباید (فیلد `text` با برچسب «رمز عبور» یک فیلد `password` نیست)، رمز عبوری که یک شرط `visibility` با آن تعیین می‌کند درخواستی فرستاده شود یا نه (`allowedOrigins` را تنظیم کنید)، درخواست `dynamicOptions` به origin خودتان، آنچه یک رویداد به آدرسی در `allowedEndpoints` می‌فرستد (حتی بدون کلیک)، ریدایرکت از سوی سرور مجاز وقتی فقط `allowedOrigins` تنظیم شده، تابع‌های ذخیره‌شده‌ای که صفحه را کند می‌کنند، هر چه به‌عنوان `host` می‌دهید، `customProvider`ی که خودش درخواست می‌فرستد، `styles` و `className` که صفحه را بپوشانند یا تصویر بارگذاری کنند، تصویرهای SVG که تب را قفل می‌کنند (به‌صورت `data:` هم)، الگوهای کند، ویژگی `form` که با آن یک فیلد می‌تواند جزئی از فرم دیگری در صفحه شود و یک دکمه آن را ارسال کند، و ویژگی‌هایی مانند `href` که کامپوننت‌های خودتان بدون بررسی به کار می‌برند. مقدارهای خراب دیگر هنوز ممکن است خطا پرتاب کنند: یک error boundary دور فرم بگذارید.
 
 ### پر کردن و بازنشانی فرم از بیرون {#fill-and-reset-a-form-from-outside}
 
@@ -1460,14 +1600,14 @@ const Toolbar = () => {
 - `dynamicOptions.pagination.metadataPath` استفاده نمی‌شود.
 - درست پس از تغییر یک فیلد والد، فیلد وابسته `dynamicOptions` تا بارگذاری گزینه‌های جدید هنوز انتخاب قدیمی را نگه می‌دارد. ارسال در آن لحظه همان را می‌فرستد، مگر اینکه `debounce` را تنظیم کرده باشید. مقادیر وابسته را روی سرور بررسی کنید.
 - درخواست‌ها محدودیت زمانی ندارند. با `debounce`، درخواستی که هیچ‌وقت تمام نشود جلوی ارسال را می‌گیرد.
-- قانون‌های `url`، `password` و `file` اولین بار که اجرا شوند دانلود می‌شوند: در تست‌ها منتظر اولین خطای آن‌ها بمانید (`findByText`).
+- همه قانون‌ها به‌جز `required`، `email`، `pattern` و `custom` وقتی اولین بار لازم شوند دانلود می‌شوند (از نسخه 1.6.0 طول، عدد، تاریخ، آرایه و `equalTo` هم): در تست‌ها منتظر خطا بمانید (`findByText`). استراتژی خودتان باید قانون داخلی‌ای را که فراخوانی می‌کند `await` کند.
 - `{ type: "url" }` آدرس‌های نسبی را می‌پذیرد، مگر اینکه `requireAbsolute: true` یا `allowRelative: false` را تنظیم کنید.
 - `file`: `uploadUrl`، `uploadHeaders`، `uploadMethod`، `presignedUrlFn`، `renameFile` و `storeLocally` منسوخ شده‌اند و کاری نمی‌کنند. `storageFormat: "remoteUrl"` هم چیزی آپلود نمی‌کند: مقدار فیلد همان `File` انتخاب‌شده است (پیش از 1.2.1 یک URL ساختگی بود). در عوض آپلود را در `onSubmit` خودتان انجام دهید.
 - `select` مقدار خود را به‌صورت متن ذخیره می‌کند، حتی برای گزینه‌هایی با مقدار عددی.
 - `select` و `multiSelect` به `disabled` روی یک گزینه توجه نمی‌کنند.
 - یک `multiStep` در هر فرم، بدون مرحله درون مرحله؛ و کد نمی‌تواند مرحله‌ای را باز کند.
 - اگر `customProvider` شما `validateForm` را در بر می‌گیرد، باید آرگومان دوم آن را هم بدهد. وگرنه «Next» در فرم `multiStep` کل فرم را بررسی می‌کند.
-- متن‌های داخلی ("Submit"، "Next"، "Back"، "Step 1 of 3"، "Select an option"، "Clear all"، متن‌های `dynamicOptions`، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder`، `submit.text`، `submit.loadingText`، `options.dynamicOptionsStatus` و در `multiStep` متن‌های `nextText`، `backText`، `progressText` و `lockedText` و در `stepper` متن‌های `ariaLabel`، `doneText`، `errorText` و `lockedText` را تنظیم کنید.
+- متن‌های داخلی ("Submit"، "Next"، "Back"، "Step 1 of 3"، "Select an option"، "Clear all"، متن‌های `dynamicOptions`، متن "The request failed. Please try again." در رویدادها، پیام‌های پیش‌فرض اعتبارسنجی) انگلیسی‌اند. برای زبان‌های دیگر `requiredMessage`، `message` قانون‌ها، `placeholder`، `submit.text`، `submit.loadingText`، `options.dynamicOptionsStatus`، یک `onError` با `message` برای هر درخواست، و در `multiStep` متن‌های `nextText`، `backText`، `progressText` و `lockedText` و در `stepper` متن‌های `ariaLabel`، `doneText`، `errorText` و `lockedText` را تنظیم کنید.
 - ویژگی‌های محاسباتی نمی‌توانند async باشند.
 
 ## پیوندها {#links}
@@ -1476,10 +1616,12 @@ const Toolbar = () => {
 - راهنمای استایل‌دهی: https://react-forminate.netlify.app/docs/customization/custom-themes-styling
 - فرم‌های چندمرحله‌ای: https://react-forminate.netlify.app/docs/advanced-features/multi-step-forms
 - نوار مراحل: https://react-forminate.netlify.app/docs/advanced-features/stepper
+- تابع‌های ذخیره‌شده: https://react-forminate.netlify.app/docs/form-schema/stored-functions
+- درخواست هنگام رویدادها: https://react-forminate.netlify.app/docs/advanced-features/event-requests
 - npm: https://www.npmjs.com/package/react-forminate
 - کد منبع و issueها: https://github.com/panahi-projects/react-forminate
 - مثال‌های زنده، هر کدام با کدش: https://react-forminate.netlify.app/fa/examples
 - مثال‌ها (playground): https://github.com/panahi-projects/react-forminate/tree/main/playground
 - تغییرات نسخه‌ها و نکته‌های پیش از ارتقا: https://react-forminate.netlify.app/fa/changelog (کامل، به انگلیسی: https://github.com/panahi-projects/react-forminate/blob/main/CHANGELOG.md)
 
-این صفحه react-forminate 1.5.0 را توصیف می‌کند.
+این صفحه react-forminate 1.6.0 را توصیف می‌کند.

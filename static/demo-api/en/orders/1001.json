@@ -1,0 +1,7 @@
+{
+  "customer": { "name": "Ann Miller" },
+  "items": [
+    { "value": "lamp", "label": "Desk lamp" },
+    { "value": "chair", "label": "Office chair" }
+  ]
+}

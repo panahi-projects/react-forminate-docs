@@ -1,0 +1,7 @@
+{
+  "customer": { "name": "سارا احمدی" },
+  "items": [
+    { "value": "lamp", "label": "چراغ مطالعه" },
+    { "value": "chair", "label": "صندلی اداری" }
+  ]
+}

@@ -1,0 +1,202 @@
+---
+title: "Send Requests on Form Field Events"
+description: "Look something up when a React form field changes, loses focus or is clicked, then set values, options or a message: described as data in the schema."
+sidebar_label: "Requests on Events"
+sidebar_position: 6.1
+---
+import { Code30 } from "@site/src/components/Codes"
+
+# Requests on Events
+
+An [event of a field](./event-handlers.mdx) can call a function, or hold **data that describes what happens**: send a request, look at the answer, then set values, change options or show a message. Data also works in a schema that comes from a server.
+
+:::info
+Actions need **react-forminate 1.6.0** or later. Functions in `events` work as before.
+:::
+
+<Code30
+    description="A button in a React-Forminate form that requests an order, fills in the name, loads the items into a select and shows a message, described as data in the schema."
+    features={[
+      "Request on a click",
+      "Sets a value from the answer",
+      "Sets the options of a select",
+      "Own message for a 404"
+    ]}
+    keywords={[
+      "react form fetch on click",
+      "autofill form from api",
+      "form field request",
+      "allowedEndpoints",
+      "react-forminate"
+    ]}
+/>
+
+## Allow the Addresses
+
+**Without `allowedEndpoints`, an event sends nothing**, and the console says what to add. A request to your own site carries the cookies of the user, so it could change something. That is why your app has to list the addresses:
+
+```tsx
+<DynamicForm
+  formData={schema}
+  allowedEndpoints={["/api/customers/", "https://api.example.com/lookup"]}
+/>
+```
+
+| Entry | Allows |
+|-------|--------|
+| `/api/customers/` | Everything below it on your own site |
+| `https://api.example.com/lookup` | Only this address, with any query |
+| `https://api.example.com/` | The whole site |
+| `https://api.example.com` | Only its first page |
+
+- It is a prop only. In a schema it does nothing.
+- If you set [`allowedOrigins`](../form-schema/untrusted-schemas.mdx#limit-where-options-load-from) too, another site has to be in both lists.
+- If a `FormProvider` is around your `DynamicForm`, set it on the outermost `FormProvider`.
+- A relative `endpoint` goes after the [`baseUrl`](../form-schema/global-options.mdx) of the schema, as in `dynamicOptions`.
+
+## Actions
+
+An event takes one object or a list. A list is done in order. The actions in one object happen in the order of this table:
+
+| Action | What it does |
+|--------|--------------|
+| `set` | Sets values by field id, and checks them as a change by the user would |
+| `setOptions` | Sets the options of a `select`, `multiSelect`, `radio` or `checkbox` field without `dynamicOptions`: a list of texts, or of `{ value, label, disabled }`. A choice that is gone is cleared. A reset brings the old options back |
+| `message` | Shows a text below the field until its value changes. Screen readers announce it. `tone` is `"info"`, `"success"` or `"error"` |
+| `run` | Calls a function that gives back the next actions |
+| `if` | A [condition](./conditional-fields.mdx#combining-conditions), then the actions in `then` or `else` |
+| `request` | Sends a [request](#the-request), then does what is in `onSuccess` or `onError` |
+
+```tsx
+events: {
+  onCustomBlur: {
+    if: { dependsOn: "zip", condition: "not_equals", value: "" },
+    then: {
+      request: { endpoint: "/api/cities", query: { zip: "{{zip}}" } },
+      onSuccess: { set: { city: "{{$response.name}}" } }
+    },
+    else: { set: { city: "" } }
+  }
+}
+```
+
+- `set` doesn't call the `onCustomChange` of the field it changes, and doesn't check whether a `select` offers the value.
+- If other fields load their `dynamicOptions` for the changed value, they load again.
+- **A message never stops a submit**, also not one with the tone `"error"`. To stop it, `set` a `required` field to `""`, or use a [`custom` rule](../form-schema/form-validation.mdx#custom-validation).
+- An action with a typing mistake in its name does nothing at all, and the console says why.
+
+### Go On With a Function
+
+`run` gets the answer and gives back actions. It can be `async`:
+
+```tsx
+onSuccess: {
+  run: ({ response, values, status, signal }) => ({
+    message: `Thank you, ${values.name}. Your ticket is ${response.ticket}.`,
+    tone: "success"
+  })
+}
+```
+
+In JSON, it can be a [stored function](../form-schema/stored-functions.mdx), `{ "$fn": "…" }`, which can't be `async`, or the name of one in your app, `{ "$host": "…" }`. Placeholders for fields are not filled in in what `run` gives back: use `values`. The values of `password` fields are left out.
+
+## The Request
+
+| Key | Description | Default |
+|-----|-------------|---------|
+| `endpoint` | The address. Values in it are URL-encoded | **required** |
+| `method` | `GET`, `POST`, `PUT`, `PATCH` or `DELETE` | `GET` |
+| `query` | Query parameters: `{ q: "{{search}}" }`. A list is added once per item | |
+| `body` | Sent as JSON. Not with `GET` | |
+| `headers` | Only `Accept`, `Accept-Language` and `Content-Type` (JSON). Add others in [`onRequest`](#tokens-and-other-headers-onrequest) | |
+| `delay` | Milliseconds to wait first. Each new event starts over, so use it while typing | `0` |
+| `timeout` | Milliseconds, at most 30,000 | `30000` |
+| `loadingText` | Shown below the field while the request is under way | |
+
+### Placeholders
+
+| Placeholder | Stands for |
+|-------------|------------|
+| `"{{fieldId}}"` | The value of a field |
+| `"{{$response.customer.name}}"` | A part of the answer |
+| `"{{$response.items.length}}"` | The number of items in a list |
+| `"{{$status}}"` | The status of the answer, such as `404` |
+
+- **A value that is only a placeholder keeps its type**: `"{{age}}"` sends `42`, not `"42"`. Inside a longer text it becomes text.
+- It is the value that `onSubmit` gets: a single checkbox sends `"true"` or `""`, and an emptied number field `""`.
+- In `if`, write the names without braces: `dependsOn: "$response.found"`.
+- `$response` and `$status` exist only in `onSuccess` and `onError`.
+
+### When It Fails
+
+`onError` follows a network error, a status other than 200 to 299, a timeout, a redirect, a refused address and an answer that is no JSON. If the server sent JSON with the status, `$response` holds it. An empty answer with a good status, such as a 204, is a success.
+
+Without `onError`, the field shows "The request failed. Please try again." For another language, write an `onError` with your own `message`.
+
+### When It Is Canceled
+
+- A newer event of the same kind on the same field, a reset or a removed form ends the request.
+- So does a change of a value that was sent: an old answer never fills in the form.
+- The same event again, with nothing changed, is ignored while the first one is at work. A double click sends one request.
+- Canceling doesn't undo what your server has already done.
+
+## Tokens and Other Headers: onRequest
+
+`onRequest(url, init)` is called before every request of the schema, **also those of [`dynamicOptions`](./dynamic-options.mdx)**. What it returns is added to `init`, and `false` refuses the request:
+
+```tsx
+<DynamicForm
+  formData={schema}
+  allowedEndpoints={["/api/forms/"]}
+  onRequest={async (url, init) => {
+    if (init.method === "DELETE") return false;
+    // Look at the address before you add a token
+    if (new URL(url).origin === location.origin)
+      return { headers: { Authorization: `Bearer ${await getToken()}` } };
+  }}
+/>
+```
+
+**`url` is always the full address**, with the site, also if the schema holds `/api/orders` or `//partner.example/items`. So compare its origin, not the start of the text: `url.startsWith("/")` is never true. For a token of another site, compare with that site, e.g. `new URL(url).origin === "https://api.example.com"`.
+
+It runs after the address was checked, and its headers win over those of the schema. Cookies go only to your own site, unless you return other `credentials`.
+
+## What Changes for dynamicOptions
+
+`allowedEndpoints` counts for events. But if you set `allowedEndpoints` or `onRequest`, `dynamicOptions` are limited too:
+
+| Props | `dynamicOptions` can reach |
+|-------|----------------------------|
+| None of the three | Every site, as before |
+| `allowedEndpoints` or `onRequest` | Your own site and the sites in `allowedEndpoints`, at any path, without redirects |
+| `allowedOrigins` as well | Your own site and the sites in `allowedOrigins` |
+
+If your options come from another site, list it in [`allowedOrigins`](../form-schema/untrusted-schemas.mdx#limit-where-options-load-from).
+
+The same sites count for [images in `content` fields](../built-in-fields/content-field.mdx#images) and for the [previews of `file` fields](../built-in-fields/file-uploader.mdx#preview).
+
+## Safety Rules
+
+- The address is checked **after** the values are filled in. Nothing that a user types or a server answers can change the site or leave the folder.
+- Redirects are refused, because an allowed server could pass everything on.
+- The value of a `password` field is never sent, also not that of another form with the same `FormProvider`, once it was shown.
+- What is in an answer can only become a value, an option or plain text.
+- An event sends at most 10 requests. It starts its actions at most 20 times without any input by the user, so an endless chain ends.
+- An address made of placeholders, together with its `query`, has at most 100,000 characters, and so has any other text made of them. A list of options has at most 5,000 items.
+
+### What Stays Open
+
+- **Every other value can go to every allowed address**, with any of the five methods and without a click, for example on focus. List only what a form may do.
+- **Your server has to check the rights of the user**, and the values too: a `set` value is not compared with the options of a `select`.
+- `dynamicOptions` can still request any path on your own site, with what `onRequest` adds. Refuse there what a form must not do.
+- A `multiSelect` calls `onCustomChangeItems` and `onCustomSearch` when it appears too, so a request there is sent without the user.
+
+See [Untrusted Schemas](../form-schema/untrusted-schemas.mdx) for forms that you didn't write yourself. `validateSchema(schema, { allowedEndpoints })` finds requests that the form would refuse, unknown actions and placeholders without a field.
+
+## Tips
+
+- **Not for sending the form.** A request on a click doesn't check the form first. Send the values in [`onSubmit`](./custom-submit.mdx).
+- **For a list that depends on another field**, use [`dynamicOptions`](./dynamic-options.mdx). It has a cache, a loading state and a button to try again.
+- **Layout fields have no events.** `group`, `container`, `content`, `spacer`, `multiStep` and `stepper` never start actions, and a `gridview` only on change, focus and blur.
+- **Style the message** with the part `eventMessage` of a [theme](../customization/custom-themes-styling.mdx#parts-of-a-form). Its element has `data-tone`, which is also `"loading"` for the `loadingText`.
+- The code for actions, about 7.5 KB, is loaded only by forms that use them.

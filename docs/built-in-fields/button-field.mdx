@@ -135,5 +135,8 @@ A `buttonType: "submit"` button also triggers the form's `onSubmit`. Put your su
 3. **Slow rules**<br />
 While an asynchronous rule runs, the user can go on typing. `onClick` gets the values on screen with their own `isValid`, as `onSubmit` does, and isn't called if the new values turn on `options.submit.disabled`. A reset, or "Back" in a [multi-step form](../advanced-features/multi-step-forms.mdx), gives the submit up: neither `onClick` nor `onSubmit` is called (since **1.4.0**). Once one of the two has been called, the other one still follows, so `onClick` may call `resetForm`.
 
-4. **Accessibility**<br />
+4. **Look something up**<br />
+Since **1.6.0** a button can [send a request and fill in the form](../advanced-features/event-requests.mdx) without a function: describe it in `events.onCustomClick`.
+
+5. **Accessibility**<br />
 Use a clear `text` ("Save profile" is better than "OK"). The button is a real `<button>` element, so keyboard and screen readers work out of the box.

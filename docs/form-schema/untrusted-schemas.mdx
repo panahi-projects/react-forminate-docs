@@ -1,20 +1,20 @@
 ---
 title: "Schemas From Untrusted Sources"
-description: "Check and render a React form schema that comes from an API, a user or a language model: validateSchema, allowedOrigins, allowed tags and the limits."
+description: "Check and render a React form schema that comes from an API, a user or a language model: validateSchema, allowedOrigins, allowedEndpoints, allowed tags."
 sidebar_label: "Untrusted Schemas"
 sidebar_position: 4
 ---
 
 # Schemas From Untrusted Sources
 
-A schema without functions is plain JSON, so it can come from your backend, a CMS, a user or a language model. If your own code didn't write it, treat it like any other input: check it first, and limit what it can reach.
+A schema can be plain JSON, also [with functions](./stored-functions.mdx) since 1.6.0, so it can come from your backend, a CMS, a user or a language model. If your own code didn't write it, treat it like any other input: check it first, and limit what it can reach.
 
 :::warning Not a sandbox
 Even a valid schema decides what your form asks for and where it loads its options from. The library blocks the worst cases, listed below. It can't tell whether a form is honest.
 :::
 
 :::info
-Everything on this page needs **react-forminate 1.2.0** or later.
+This page needs **react-forminate 1.2.0** or later, and what it says about events and stored functions **1.6.0**.
 :::
 
 ## Check, Then Render
@@ -67,11 +67,13 @@ interface SchemaIssue {
 
 | Severity | Examples |
 |----------|----------|
-| `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a condition, `dependsOn` or `equalTo` that names a missing field, a [malformed condition](../advanced-features/conditional-fields.mdx#malformed-conditions), options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves, a [`multiStep`](../advanced-features/multi-step-forms.mdx) without steps, a step that is no `group` or `container`, a second `multiStep`, an unknown `initialStep`, a [`stepLocked`](../advanced-features/multi-step-forms.mdx#locked-steps) that is no condition, a [`stepper`](../advanced-features/stepper.mdx) without steps or with an unknown `variant`, `orientation` or `allow` |
-| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction`, a `style` written as text, a `debounce` that is not a number, options that do nothing, such as `uploadUrl`, a submit button inside a step, an unknown placeholder in `progressText`, a step lock that is always on, starts open by mistake, has no effect or depends on a field in its own step |
+| `error` | A missing `formId`, `fieldId` or `type`, a `fieldId` used twice, an unknown field type or validation rule, an invalid `pattern`, a condition, `dependsOn` or `equalTo` that names a missing field, a [malformed condition](../advanced-features/conditional-fields.mdx#malformed-conditions), options that are not a list, an `as` tag that is not allowed, an object where text is shown, a tag name in `theme.components`, fields that contain themselves, a [`multiStep`](../advanced-features/multi-step-forms.mdx) without steps, a step that is no `group` or `container`, a second `multiStep`, an unknown `initialStep`, a [`stepLocked`](../advanced-features/multi-step-forms.mdx#locked-steps) that is no condition, a [`stepper`](../advanced-features/stepper.mdx) without steps or with an unknown `variant`, `orientation` or `allow`. Since 1.6.0 also: an action or a request of an event that would be refused, a limit that is neither a number nor a date, a rule that doesn't fit the field type, such as `minItems` on a `text` field, a rule that mixes `notEqualTo`, `integer` or `multipleOf` with another kind, a stored function that can't be used or reads a password, an image address that is computed, has placeholders or another protocol, an icon that can't be shown |
+| `warning` | A property that looks misspelled, such as `requierd`, a `dynamicOptions` endpoint that leaves your site, a `password` field used in an endpoint, attributes that are ignored, such as `onfocus` or `formAction`, a `style` written as text, a `debounce` that is not a number, options that do nothing, such as `uploadUrl`, a submit button inside a step, an unknown placeholder in `progressText`, a step lock that is always on, starts open by mistake, has no effect or depends on a field in its own step. Since 1.6.0 also: an event that the field type never has, other rules with more than one kind, stored functions whose texts were not checked, an image without `alt`, `icons` that the field type doesn't have |
 
 - **Your own types.** Name the field types and validation rules that are not registered where the check runs, for example on a server: `validateSchema(schema, { customTypes: ["rating"] })`.
-- **On a server.** It needs no DOM, so it also runs in plain Node, for example before you save a schema. `react` has to be installed there.
+- **Stored functions.** For a schema with [`{ $fn }` or `{ $host }`](./stored-functions.mdx#check-it), pass `parseSchema` and `hostNames` as well, or the texts of the functions and the names are not checked.
+- **Requests on events.** With `allowedEndpoints`, it reports the [requests](../advanced-features/event-requests.mdx) that your form would refuse.
+- **On a server.** It needs no DOM, so it also runs in plain Node, for example before you save a schema. `react` has to be installed there. In Next.js, call it in a client component: the package is client code.
 - **Bundle size.** It adds nothing to your bundle unless you import it.
 
 An empty list means that nothing was found, not that the schema is safe.
@@ -87,12 +89,27 @@ An empty list means that nothing was found, not that the schema is safe.
 - An origin is the protocol, host and port, without a path. An empty list `[]` allows only your page's own origin.
 - A blocked request is not sent. The field has no options and says that they [could not be loaded](../advanced-features/dynamic-options.mdx#loading-empty-and-failed-states), and the console shows an error.
 - It is a prop only. An `allowedOrigins` inside the schema does nothing.
-- Without the prop, requests can go to any site.
+- Without the prop, requests can go to any site. Since **1.6.0**, [`allowedEndpoints` or `onRequest`](../advanced-features/event-requests.mdx#what-changes-for-dynamicoptions) limit them too.
+- Since **1.6.0** the same sites count for [images in `content` fields](../built-in-fields/content-field.mdx#images) and [previews of `file` fields](../built-in-fields/file-uploader.mdx#preview). Another image isn't loaded.
 - **If a `FormProvider` is around your `DynamicForm`, set `allowedOrigins` on the outermost `FormProvider`.** There, the prop on `DynamicForm` has no effect, and the console says so.
+
+### Requests on Events
+
+Since **1.6.0** a schema can also send [requests on field events](../advanced-features/event-requests.mdx). They go only to the addresses in `allowedEndpoints`, and without that prop nowhere:
+
+```tsx
+<DynamicForm
+  formData={schema}
+  allowedOrigins={["https://api.example.com"]}
+  allowedEndpoints={["https://api.example.com/forms/"]}
+/>
+```
+
+List only what the form may do: a schema can send every value but passwords there, with any method and without a click. See [Safety Rules](../advanced-features/event-requests.mdx#safety-rules).
 
 ### Passwords
 
-The value of a `password` field is never put into a request, with or without `allowedOrigins`.
+The value of a `password` field is never put into a request, with or without `allowedOrigins`. A [stored function](./stored-functions.mdx#passwords) never gets it either.
 
 A schema can still find out something about it. It can show a field that loads options only while the password contains a certain letter, for example with `visibility`, and then the request itself gives that away. `allowedOrigins` keeps such requests from other sites too, so set it whenever a form from an untrusted source has a password.
 
@@ -127,10 +144,15 @@ In `options.theme.components` of a schema, only React components count. To use a
 ## What Is Not Protected
 
 - **Misleading forms.** A form can ask for anything. A `text` field with the label "Password" is not a `password` field, so its value can be sent.
-- **Your own server.** Requests to your page's origin are always allowed, with any path, method and headers.
-- **Redirects.** A server you allow can redirect a request to another site.
+- **Your own server.** `dynamicOptions` can always request your page's origin, with any path, method and headers. Refuse in [`onRequest`](../advanced-features/event-requests.mdx#tokens-and-other-headers-onrequest) what a form must not do.
+- **Allowed addresses.** An event can send what the user typed to everything in `allowedEndpoints`. Your server has to check the rights of the user.
+- **Values that go on.** An event can `set` a value, also one from an answer, that the `dynamicOptions` of another field then send.
+- **Redirects.** With `allowedOrigins` alone, a server you allow can redirect a request to another site. With `allowedEndpoints` or `onRequest`, redirects are refused.
+- **Stored functions.** Their [limits](./stored-functions.mdx#safety-and-its-limits) keep the page from hanging, but not from being slow. Everything that you hand in as `host` can be used by the schema, and a function in it may run as soon as the form is shown, without a click.
+- **Passwords in messages.** A rule such as `{ "min": "{{password}}" }` shows the password in its message.
 - **Your own `customProvider`.** If it loads options with its own code, `allowedOrigins` doesn't cover that.
-- **Styles and images.** `styles` and `className` can cover parts of the page. Styles, and the default value of a `file` field, can load images from any site.
+- **Styles and images.** `styles` and `className` can cover parts of the page. Styles can load images from any site. Images in `content` fields and previews of `file` fields can too, as long as you set none of `allowedOrigins`, `allowedEndpoints` and `onRequest`.
+- **SVG images.** An SVG can take so much work to draw that the tab freezes. No list of sites stops a `data:` image: not in the `src` of a `content` field, in a `gridview` or as a background in `styles`.
 - **Slow patterns.** A valid `pattern` can still be slow enough to block the browser.
 - **Other forms on the page.** With the `form` attribute, a field can become part of another form of your page, and a `button` can submit that form, to its own address. A `label` can point to a control outside the form.
 - **Your own components.** A component in `as`, in a theme or from `registerField` can get any prop. Check a prop such as `href` before you use it.

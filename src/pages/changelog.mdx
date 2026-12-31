@@ -17,6 +17,52 @@ What is new in each stable release of **react-forminate** since 1.1.0, newest fi
 npm install react-forminate@latest
 ```
 
+## 1.6.0 {#v1-6-0}
+
+<ReleaseInfo version="1.6.0" date="2026-12-31" />
+
+Forms that come from a server: functions stored with the schema, requests when something happens in a field, images, icons and more validation rules. Your schemas need no changes.
+
+### Added {#v1-6-0-added}
+
+- **Schemas with functions can be stored as JSON** ([#64](https://github.com/panahi-projects/react-forminate/issues/64)). `stringifySchema` stores a function as its text, and `parseSchema` makes a form of it again without ever running that text as JavaScript. See [Stored Functions](/docs/form-schema/stored-functions) and the [live example](/examples/stored-form).
+  - What can't be stored, such as `async` functions, event handlers and components, stays in your app and is stored by its name.
+  - `parseSchema` adds about 16 KB to an app that uses it, and nothing to others.
+- **Requests on field events** ([#69](https://github.com/panahi-projects/react-forminate/issues/69)). An entry of `events` can be data: send a request, then set values, change options or show a message. See [Requests on Events](/docs/advanced-features/event-requests).
+  - The prop `allowedEndpoints` lists the addresses. Without it, events send nothing.
+  - The prop `onRequest` adds headers, such as a token, to every request of a schema, also those of `dynamicOptions`, or refuses it. It gets the full address, so compare `new URL(url).origin` before you add a token.
+- **Images** ([#73](https://github.com/panahi-projects/react-forminate/issues/73)): a `content` field takes `src`, `alt`, `width` and `height`. See [Images](/docs/built-in-fields/content-field#images).
+- **Icons** ([#75](https://github.com/panahi-projects/react-forminate/issues/75)): `icons` replaces the signs of a [`multiSelect`](/docs/built-in-fields/multiselect-field#icons) field, and adds one to a [`file`](/docs/built-in-fields/file-uploader#icons) field. In a stored schema, an icon is a name.
+- **Rules that use other fields**: a limit such as `{ minDate: "{{startDate}}" }`, `when` for a rule that applies only under a condition, and `dependsOn` to give a `custom` function other values. See [Rules That Use Other Fields](/docs/form-schema/form-validation#rules-that-use-other-fields).
+- **The rules `notEqualTo`, `integer` and `multipleOf`.**
+- **`validateSchema`** checks all of this. It also reports limits that are neither a number nor a date, rules that don't fit the field type, and rules with more than one kind.
+- **Styling parts** `eventMessage` and `uploadIcon`, and [types](/docs/typescript-support/schema-type-definitions#rules-events-and-stored-functions) for rules, events and stored schemas.
+
+### Changed {#v1-6-0-changed}
+
+- **The code of the length, number, date, array and `equalTo` rules is loaded on demand.** Every form loads about 0.3 KB less, and a form with such a rule 1.9 KB more once the user focuses something in it. Messages and the order of errors stay the same. See [Rules That Load on Demand](/docs/form-schema/form-validation#rules-that-load-on-demand).
+- An object or text in `events` caused an error at each event. It is now read as actions.
+- In TypeScript, the `validation` of a field is a list of `FieldValidationRule`, and a handler in `events` is a function or `EventActions`.
+- **Apps that already set `allowedOrigins` and show stored files** in a `file` field, for example in a form for editing, have to add the site of those files, such as a CDN. The same goes for apps that now set `allowedEndpoints` or `onRequest`. Otherwise the field shows the address instead of the image.
+- The code of `scrollOnErrorValidation` is loaded on demand, at the submit.
+- In a right-to-left form, the arrow and "Clear all" of a `multiSelect` are now at the end of the field.
+
+### Fixed {#v1-6-0-fixed}
+
+- **The preview of a `file` field could load an image from any site**, and so send it an answer of the user. With `allowedOrigins`, `allowedEndpoints` or `onRequest`, only `blob:` and `data:` addresses and allowed sites are loaded. Any other address is shown as text.
+- **`dynamicOptions` could send the password of another form** with the same `FormProvider`.
+- **The address of `dynamicOptions` could grow without a limit.** The values in it now have at most 100,000 characters together.
+
+:::warning[Before you upgrade to 1.6.0]
+
+- **Tests:** an error of a length, number, date, array or `equalTo` rule can appear a moment after the event. Wait for it, for example with `findByText`.
+- **Your own validation strategies:** if one calls a built-in rule through `validationEngine.strategyFor(rule).validate(…)`, `await` the result.
+- **`dynamicOptions` from another site:** if you set `allowedEndpoints` or `onRequest`, list that site in `allowedOrigins`. Then `allowedOrigins` also takes the place of the sites in `allowedEndpoints` for `dynamicOptions`, so list all of them.
+- **Previews of stored files:** if you set `allowedOrigins`, `allowedEndpoints` or `onRequest`, and a `file` field starts with the address of an image on another site, list that site in `allowedOrigins`.
+- The names `notEqualTo`, `integer`, `multipleOf`, `when` and `dependsOn` in a rule had no effect before. If a schema already holds them, they count now. A rule that you registered under one of these names is still used.
+
+:::
+
 ## 1.5.0 {#v1-5-0}
 
 <ReleaseInfo version="1.5.0" date="2026-12-30" />

@@ -26,6 +26,10 @@ sidebar_position: 6
 | `onCustomUpload` | After files were chosen in a `file` field: `(files, fieldId)`, the values as stored | - |
 | `onCustomRemove` | After a file was removed: `(file, fieldId)` | - |
 
+:::tip
+Since **1.6.0** an event can also hold data instead of a function: send a request, set values or options, show a message. See [Requests on Events](./event-requests.mdx).
+:::
+
 ## Event Handler Signature
 
 All custom event handlers receive the following parameters:

@@ -17,6 +17,52 @@ import { LatestVersion, ReleaseInfo } from "@site/src/components/Release";
 npm install react-forminate@latest
 ```
 
+## 1.6.0 {#v1-6-0}
+
+<ReleaseInfo version="1.6.0" date="2026-12-31" />
+
+فرم‌هایی که از سرور می‌آیند: تابع‌هایی که همراه اسکیما ذخیره می‌شوند، درخواست هنگام رویدادهای یک فیلد، تصویر، آیکون و قانون‌های اعتبارسنجی بیشتر. لازم نیست اسکیماهایتان را تغییر دهید.
+
+### اضافه شد {#v1-6-0-added}
+
+- **اسکیمای دارای تابع را می‌توان به‌صورت JSON ذخیره کرد** ([&lrm;#64](https://github.com/panahi-projects/react-forminate/issues/64)). `stringifySchema` تابع را به‌صورت متنش ذخیره می‌کند و `parseSchema` دوباره از آن فرم می‌سازد، بدون اینکه آن متن هرگز به‌صورت JavaScript اجرا شود. [تابع‌های ذخیره‌شده](/docs/form-schema/stored-functions) و [مثال زنده](/examples/stored-form) را ببینید.
+  - آنچه ذخیره‌شدنی نیست، مانند تابع‌های `async`، ‏event handlerها و کامپوننت‌ها، در برنامهٔ شما می‌ماند و با نامش ذخیره می‌شود.
+  - `parseSchema` حدود ۱۶ کیلوبایت به برنامه‌ای که از آن استفاده کند اضافه می‌کند و به بقیه هیچ.
+- **درخواست هنگام رویدادهای فیلد** ([&lrm;#69](https://github.com/panahi-projects/react-forminate/issues/69)). هر مورد در `events` می‌تواند داده باشد: درخواستی بفرستد و سپس مقدارها را تنظیم کند، گزینه‌ها را عوض کند یا پیامی نشان دهد. [درخواست هنگام رویدادها](/docs/advanced-features/event-requests) را ببینید.
+  - ویژگی `allowedEndpoints` آدرس‌ها را فهرست می‌کند. بدون آن رویدادها چیزی نمی‌فرستند.
+  - ویژگی `onRequest` به هر درخواست اسکیما، درخواست‌های `dynamicOptions` هم، هدرهایی مانند توکن اضافه می‌کند یا آن را رد می‌کند. آدرس کامل را می‌گیرد، پس پیش از اضافه کردن توکن `new URL(url).origin` را مقایسه کنید.
+- **تصویر** ([&lrm;#73](https://github.com/panahi-projects/react-forminate/issues/73)): فیلد `content` ویژگی‌های `src`، `alt`، `width` و `height` را می‌گیرد. [تصویر](/docs/built-in-fields/content-field#images) را ببینید.
+- **آیکون** ([&lrm;#75](https://github.com/panahi-projects/react-forminate/issues/75)): ‏`icons` نشانه‌های فیلد [`multiSelect`](/docs/built-in-fields/multiselect-field#icons) را عوض می‌کند و به فیلد [`file`](/docs/built-in-fields/file-uploader#icons) آیکون اضافه می‌کند. در اسکیمای ذخیره‌شده، آیکون یک نام است.
+- **قانون‌هایی که از فیلدهای دیگر استفاده می‌کنند**: حدی مانند `{ minDate: "{{startDate}}" }`، ‏`when` برای قانونی که فقط با یک شرط اعمال می‌شود، و `dependsOn` برای دادن مقدارهای دیگر به تابع `custom`. [قانون‌هایی که از فیلدهای دیگر استفاده می‌کنند](/docs/form-schema/form-validation#rules-that-use-other-fields) را ببینید.
+- **قانون‌های `notEqualTo`، `integer` و `multipleOf`.**
+- **`validateSchema`** همهٔ این‌ها را بررسی می‌کند. حدهایی را که نه عددند و نه تاریخ، قانون‌هایی را که با نوع فیلد جور نیستند و قانون‌هایی با بیش از یک نوع را هم گزارش می‌دهد.
+- **بخش‌های استایل** `eventMessage` و `uploadIcon`، و [نوع‌هایی](/docs/typescript-support/schema-type-definitions#rules-events-and-stored-functions) برای قانون‌ها، رویدادها و اسکیماهای ذخیره‌شده.
+
+### تغییر کرد {#v1-6-0-changed}
+
+- **کد قانون‌های طول، عدد، تاریخ، آرایه و `equalTo` هنگام نیاز بارگذاری می‌شود.** هر فرم حدود ۰٫۳ کیلوبایت کمتر بارگذاری می‌کند، و فرمی با چنین قانونی وقتی کاربر روی چیزی در آن فوکوس کند ۱٫۹ کیلوبایت بیشتر. پیام‌ها و ترتیب خطاها همان است. [قانون‌هایی که هنگام نیاز بارگذاری می‌شوند](/docs/form-schema/form-validation#rules-that-load-on-demand) را ببینید.
+- شیء یا متن در `events` با هر رویداد خطا ایجاد می‌کرد. حالا به‌عنوان action خوانده می‌شود.
+- در TypeScript، ‏`validation` یک فیلد فهرستی از `FieldValidationRule` است و handler در `events` تابع یا `EventActions`.
+- **برنامه‌هایی که از قبل `allowedOrigins` را تنظیم کرده‌اند و فایل‌های ذخیره‌شده را** در یک فیلد `file` نشان می‌دهند، مثلاً در فرم ویرایش، باید سایت آن فایل‌ها، مانند CDN، را اضافه کنند. برنامه‌هایی که حالا `allowedEndpoints` یا `onRequest` را تنظیم می‌کنند هم همین‌طور. وگرنه فیلد به جای تصویر، آدرس را نشان می‌دهد.
+- کد `scrollOnErrorValidation` هنگام نیاز، در زمان ارسال، بارگذاری می‌شود.
+- در فرم راست‌به‌چپ، فلش و "Clear all" یک `multiSelect` حالا در انتهای فیلد قرار دارند.
+
+### رفع شد {#v1-6-0-fixed}
+
+- **پیش‌نمایش فیلد `file` می‌توانست از هر سایتی تصویر بارگذاری کند** و به این شکل پاسخ کاربر را به آن بفرستد. با `allowedOrigins`، `allowedEndpoints` یا `onRequest`، فقط آدرس‌های `blob:` و `data:` و سایت‌های مجاز بارگذاری می‌شوند. هر آدرس دیگری به‌صورت متن نشان داده می‌شود.
+- **`dynamicOptions` می‌توانست رمز عبور فرم دیگری** با همان `FormProvider` را بفرستد.
+- **آدرس `dynamicOptions` می‌توانست بی‌حد بزرگ شود.** مقدارهای آن حالا روی هم حداکثر 100,000 نویسه دارند.
+
+:::warning[پیش از ارتقا به 1.6.0]
+
+- **تست‌ها:** خطای قانون‌های طول، عدد، تاریخ، آرایه یا `equalTo` ممکن است لحظه‌ای پس از رویداد ظاهر شود. منتظرش بمانید، مثلاً با `findByText`.
+- **استراتژی‌های اعتبارسنجی خودتان:** اگر یکی از آن‌ها قانونی داخلی را با `validationEngine.strategyFor(rule).validate(…)` فراخوانی می‌کند، نتیجه را `await` کنید.
+- **`dynamicOptions` از سایت دیگر:** اگر `allowedEndpoints` یا `onRequest` را تنظیم می‌کنید، آن سایت را در `allowedOrigins` فهرست کنید. در این حالت `allowedOrigins` برای `dynamicOptions` جای سایت‌های `allowedEndpoints` را هم می‌گیرد، پس همه را فهرست کنید.
+- **پیش‌نمایش فایل‌های ذخیره‌شده:** اگر `allowedOrigins`، `allowedEndpoints` یا `onRequest` را تنظیم کرده‌اید و مقدار اولیهٔ یک فیلد `file` آدرس تصویری در سایت دیگری است، آن سایت را در `allowedOrigins` فهرست کنید.
+- نام‌های `notEqualTo`، `integer`، `multipleOf`، `when` و `dependsOn` در یک قانون قبلاً اثری نداشتند. اگر اسکیمایی آن‌ها را دارد، حالا به حساب می‌آیند. قانونی که با یکی از این نام‌ها ثبت کرده‌اید همچنان استفاده می‌شود.
+
+:::
+
 ## 1.5.0 {#v1-5-0}
 
 <ReleaseInfo version="1.5.0" date="2026-12-30" />

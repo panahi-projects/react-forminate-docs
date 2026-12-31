@@ -1,0 +1,202 @@
+---
+title: "ارسال درخواست هنگام رویدادهای فیلد"
+description: "وقتی فیلد فرم React تغییر می‌کند، فوکوس را از دست می‌دهد یا کلیک می‌شود، از سرور بپرسید و مقدار، گزینه یا پیام را تنظیم کنید؛ همه به‌صورت داده در اسکیما."
+sidebar_label: "درخواست هنگام رویدادها"
+sidebar_position: 6.1
+---
+import { Code30 } from "@site/src/components/Codes"
+
+# درخواست هنگام رویدادها
+
+[رویداد یک فیلد](./event-handlers.mdx) می‌تواند تابعی را فراخوانی کند، یا **داده‌ای داشته باشد که می‌گوید چه اتفاقی بیفتد**: درخواستی بفرستد، پاسخ را ببیند و سپس مقدارها را تنظیم کند، گزینه‌ها را عوض کند یا پیامی نشان دهد. داده در اسکیمایی که از سرور می‌آید هم کار می‌کند.
+
+:::info
+actionها به **react-forminate 1.6.0** یا بالاتر نیاز دارند. تابع‌ها در `events` مثل قبل کار می‌کنند.
+:::
+
+<Code30
+    description="A button in a React-Forminate form that requests an order, fills in the name, loads the items into a select and shows a message, described as data in the schema."
+    features={[
+      "Request on a click",
+      "Sets a value from the answer",
+      "Sets the options of a select",
+      "Own message for a 404"
+    ]}
+    keywords={[
+      "react form fetch on click",
+      "autofill form from api",
+      "form field request",
+      "allowedEndpoints",
+      "react-forminate"
+    ]}
+/>
+
+## آدرس‌ها را مجاز کنید {#allow-the-addresses}
+
+**بدون `allowedEndpoints` هیچ رویدادی چیزی نمی‌فرستد** و کنسول می‌گوید چه چیزی باید اضافه کنید. درخواست به سایت خودتان کوکی‌های کاربر را همراه دارد، پس می‌تواند چیزی را تغییر دهد. به همین دلیل برنامهٔ شما باید آدرس‌ها را فهرست کند:
+
+```tsx
+<DynamicForm
+  formData={schema}
+  allowedEndpoints={["/api/customers/", "https://api.example.com/lookup"]}
+/>
+```
+
+| مورد | مجاز می‌کند |
+|-------|--------|
+| `/api/customers/` | هر چه زیر آن در سایت خودتان است |
+| `https://api.example.com/lookup` | فقط همین آدرس، با هر query |
+| `https://api.example.com/` | کل سایت |
+| `https://api.example.com` | فقط صفحهٔ اول آن |
+
+- فقط به‌صورت prop کار می‌کند. در اسکیما اثری ندارد.
+- اگر [`allowedOrigins`](../form-schema/untrusted-schemas.mdx#limit-where-options-load-from) را هم تنظیم کنید، سایت دیگر باید در هر دو فهرست باشد.
+- اگر `DynamicForm` شما درون یک `FormProvider` است، آن را روی بیرونی‌ترین `FormProvider` بگذارید.
+- `endpoint` نسبی، مانند `dynamicOptions`، پس از [`baseUrl`](../form-schema/global-options.mdx) اسکیما قرار می‌گیرد.
+
+## actionها {#actions}
+
+هر رویداد یک شیء یا یک فهرست می‌گیرد. فهرست به ترتیب انجام می‌شود. actionهای یک شیء به ترتیب این جدول انجام می‌شوند:
+
+| action | کارش |
+|--------|--------------|
+| `set` | مقدارها را بر اساس شناسهٔ فیلد تنظیم می‌کند و مثل تغییری از سوی کاربر بررسی‌شان می‌کند |
+| `setOptions` | گزینه‌های یک فیلد `select`، `multiSelect`، `radio` یا `checkbox` بدون `dynamicOptions` را تنظیم می‌کند: فهرستی از متن‌ها یا از `{ value, label, disabled }`. انتخابی که دیگر وجود ندارد پاک می‌شود. بازنشانی گزینه‌های قبلی را برمی‌گرداند |
+| `message` | متنی را زیر فیلد نشان می‌دهد تا وقتی مقدارش تغییر کند. صفحه‌خوان‌ها آن را اعلام می‌کنند. `tone` یکی از `"info"`، `"success"` یا `"error"` است |
+| `run` | تابعی را فراخوانی می‌کند که actionهای بعدی را برمی‌گرداند |
+| `if` | یک [شرط](./conditional-fields.mdx#combining-conditions)، سپس actionهای `then` یا `else` |
+| `request` | یک [درخواست](#the-request) می‌فرستد و سپس آنچه را در `onSuccess` یا `onError` است انجام می‌دهد |
+
+```tsx
+events: {
+  onCustomBlur: {
+    if: { dependsOn: "zip", condition: "not_equals", value: "" },
+    then: {
+      request: { endpoint: "/api/cities", query: { zip: "{{zip}}" } },
+      onSuccess: { set: { city: "{{$response.name}}" } }
+    },
+    else: { set: { city: "" } }
+  }
+}
+```
+
+- `set` تابع `onCustomChange` فیلدی را که تغییر می‌دهد فراخوانی نمی‌کند و بررسی هم نمی‌کند که `select` آن مقدار را دارد یا نه.
+- اگر `dynamicOptions` فیلدهای دیگر به مقدار تغییرکرده وابسته باشد، دوباره بارگذاری می‌شود.
+- **پیام هرگز جلوی ارسال را نمی‌گیرد**، حتی با `"error"`. برای جلوگیری از ارسال، با `set` یک فیلد `required` را `""` کنید یا از [قانون `custom`](../form-schema/form-validation.mdx#custom-validation) استفاده کنید.
+- actionی که در نامش غلط املایی باشد هیچ کاری نمی‌کند و کنسول دلیلش را می‌گوید.
+
+### ادامه با یک تابع {#go-on-with-a-function}
+
+`run` پاسخ را می‌گیرد و actionها را برمی‌گرداند. می‌تواند `async` باشد:
+
+```tsx
+onSuccess: {
+  run: ({ response, values, status, signal }) => ({
+    message: `Thank you, ${values.name}. Your ticket is ${response.ticket}.`,
+    tone: "success"
+  })
+}
+```
+
+در JSON می‌تواند یک [تابع ذخیره‌شده](../form-schema/stored-functions.mdx)، ‏`{ "$fn": "…" }`، باشد که `async` نمی‌شود، یا نام تابعی در برنامهٔ شما، `{ "$host": "…" }`. جانگهدارهای فیلدها در آنچه `run` برمی‌گرداند پر نمی‌شوند: از `values` استفاده کنید. مقدار فیلدهای `password` در آن نیست.
+
+## درخواست {#the-request}
+
+| کلید | توضیحات | پیش‌فرض |
+|-----|-------------|---------|
+| `endpoint` | آدرس. مقدارهای درون آن URL-encode می‌شوند | **الزامی** |
+| `method` | `GET`، `POST`، `PUT`، `PATCH` یا `DELETE` | `GET` |
+| `query` | پارامترهای query: ‏`{ q: "{{search}}" }`. فهرست برای هر عضو یک بار اضافه می‌شود | |
+| `body` | به‌صورت JSON فرستاده می‌شود. نه با `GET` | |
+| `headers` | فقط `Accept`، `Accept-Language` و `Content-Type` (JSON). بقیه را در [`onRequest`](#tokens-and-other-headers-onrequest) اضافه کنید | |
+| `delay` | میلی‌ثانیه انتظار پیش از ارسال. هر رویداد تازه آن را از نو شروع می‌کند، پس برای زمان تایپ مناسب است | `0` |
+| `timeout` | میلی‌ثانیه، حداکثر 30,000 | `30000` |
+| `loadingText` | تا رسیدن پاسخ زیر فیلد نمایش داده می‌شود | |
+
+### جانگهدارها {#placeholders}
+
+| جانگهدار | به جای |
+|-------------|------------|
+| `"{{fieldId}}"` | مقدار یک فیلد |
+| `"{{$response.customer.name}}"` | بخشی از پاسخ |
+| `"{{$response.items.length}}"` | تعداد عضوهای یک فهرست |
+| `"{{$status}}"` | وضعیت پاسخ، مانند `404` |
+
+- **مقداری که فقط یک جانگهدار است نوع خود را نگه می‌دارد**: ‏`"{{age}}"` عدد `42` را می‌فرستد، نه `"42"`. درون یک متن بلندتر به متن تبدیل می‌شود.
+- همان مقداری است که `onSubmit` می‌گیرد: یک چک‌باکس تکی `"true"` یا `""` می‌فرستد و فیلد عددی خالی‌شده `""`.
+- در `if` نام‌ها را بدون آکولاد بنویسید: `dependsOn: "$response.found"`.
+- `$response` و `$status` فقط در `onSuccess` و `onError` وجود دارند.
+
+### وقتی شکست می‌خورد {#when-it-fails}
+
+`onError` پس از خطای شبکه، وضعیت بیرون از 200 تا 299، پایان مهلت، ریدایرکت، آدرس ردشده و پاسخی که JSON نیست اجرا می‌شود. اگر سرور همراه وضعیت JSON فرستاده باشد، در `$response` است. پاسخ خالی با وضعیت موفق، مانند 204، موفقیت به حساب می‌آید.
+
+بدون `onError`، فیلد متن "The request failed. Please try again." را نشان می‌دهد. برای زبان دیگر، یک `onError` با `message` خودتان بنویسید.
+
+### وقتی لغو می‌شود {#when-it-is-canceled}
+
+- رویداد تازه‌تری از همان نوع روی همان فیلد، بازنشانی یا حذف فرم به درخواست پایان می‌دهد.
+- تغییر مقداری که فرستاده شده هم همین‌طور: پاسخ قدیمی هرگز فرم را پر نمی‌کند.
+- همان رویداد، وقتی چیزی تغییر نکرده و اولی هنوز در جریان است، نادیده گرفته می‌شود. دو بار کلیک یک درخواست می‌فرستد.
+- لغو کردن کاری را که سرور شما انجام داده برنمی‌گرداند.
+
+## توکن و هدرهای دیگر: onRequest {#tokens-and-other-headers-onrequest}
+
+`onRequest(url, init)` پیش از هر درخواست اسکیما فراخوانی می‌شود، **درخواست‌های [`dynamicOptions`](./dynamic-options.mdx) هم**. آنچه برمی‌گرداند به `init` اضافه می‌شود و `false` درخواست را رد می‌کند:
+
+```tsx
+<DynamicForm
+  formData={schema}
+  allowedEndpoints={["/api/forms/"]}
+  onRequest={async (url, init) => {
+    if (init.method === "DELETE") return false;
+    // Look at the address before you add a token
+    if (new URL(url).origin === location.origin)
+      return { headers: { Authorization: `Bearer ${await getToken()}` } };
+  }}
+/>
+```
+
+**`url` همیشه آدرس کامل است**، همراه با سایت، حتی اگر در اسکیما `/api/orders` یا `//partner.example/items` باشد. پس origin آن را مقایسه کنید، نه ابتدای متنش را: `url.startsWith("/")` هرگز درست نیست. برای توکن یک سایت دیگر، با همان سایت مقایسه کنید، مثلاً `new URL(url).origin === "https://api.example.com"`.
+
+پس از بررسی آدرس اجرا می‌شود و هدرهایش بر هدرهای اسکیما مقدم‌اند. کوکی‌ها فقط به سایت خودتان می‌روند، مگر اینکه `credentials` دیگری برگردانید.
+
+## چه چیزی برای dynamicOptions تغییر می‌کند {#what-changes-for-dynamicoptions}
+
+`allowedEndpoints` برای رویدادهاست. اما اگر `allowedEndpoints` یا `onRequest` را تنظیم کنید، `dynamicOptions` هم محدود می‌شود:
+
+| ویژگی‌ها | `dynamicOptions` به کجا دسترسی دارد |
+|-------|----------------------------|
+| هیچ‌کدام از این سه | هر سایتی، مثل قبل |
+| `allowedEndpoints` یا `onRequest` | سایت خودتان و سایت‌های `allowedEndpoints`، با هر مسیر، بدون ریدایرکت |
+| به‌علاوهٔ `allowedOrigins` | سایت خودتان و سایت‌های `allowedOrigins` |
+
+اگر گزینه‌هایتان از سایت دیگری می‌آیند، آن را در [`allowedOrigins`](../form-schema/untrusted-schemas.mdx#limit-where-options-load-from) فهرست کنید.
+
+همین سایت‌ها برای [تصویرهای فیلد `content`](../built-in-fields/content-field.mdx#images) و [پیش‌نمایش‌های فیلد `file`](../built-in-fields/file-uploader.mdx#preview) هم به حساب می‌آیند.
+
+## قواعد امنیتی {#safety-rules}
+
+- آدرس **پس از** پر شدن مقدارها بررسی می‌شود. هیچ نوشتهٔ کاربر یا پاسخ سروری نمی‌تواند سایت را عوض کند یا از پوشه بیرون برود.
+- ریدایرکت رد می‌شود، چون سرور مجاز می‌توانست همه چیز را به جای دیگری بفرستد.
+- مقدار فیلد `password` هرگز فرستاده نمی‌شود، و پس از نمایش، مال فرم دیگری با همان `FormProvider` هم نه.
+- آنچه در پاسخ است فقط می‌تواند مقدار، گزینه یا متن ساده شود.
+- هر رویداد حداکثر 10 درخواست می‌فرستد. بدون ورودی کاربر حداکثر 20 بار actionهایش را شروع می‌کند، پس زنجیرهٔ بی‌پایان تمام می‌شود.
+- آدرسی که از جانگهدارها ساخته شود، همراه با `query`، حداکثر 100,000 نویسه دارد، و هر متن دیگری که از آن‌ها ساخته شود هم. فهرست گزینه‌ها حداکثر 5,000 مورد دارد.
+
+### چه چیزی باز می‌ماند {#what-stays-open}
+
+- **هر مقدار دیگری می‌تواند به هر آدرس مجازی برود**، با هر یک از پنج متد و بدون کلیک، مثلاً هنگام فوکوس. فقط چیزی را فهرست کنید که فرم اجازه‌اش را دارد.
+- **سرور شما باید دسترسی کاربر را بررسی کند**، و مقدارها را هم: مقدار `set` با گزینه‌های `select` مقایسه نمی‌شود.
+- `dynamicOptions` همچنان می‌تواند هر مسیری را در سایت خودتان درخواست کند، با آنچه `onRequest` اضافه می‌کند. کاری را که فرم نباید بکند همان‌جا رد کنید.
+- `multiSelect` هنگام ظاهر شدن هم `onCustomChangeItems` و `onCustomSearch` را فراخوانی می‌کند، پس درخواست آنجا بدون کاربر فرستاده می‌شود.
+
+برای فرم‌هایی که خودتان ننوشته‌اید [اسکیمای نامطمئن](../form-schema/untrusted-schemas.mdx) را ببینید. `validateSchema(schema, { allowedEndpoints })` درخواست‌هایی را که فرم رد می‌کند، actionهای ناشناخته و جانگهدارهای بدون فیلد را پیدا می‌کند.
+
+## نکته‌ها {#tips}
+
+- **برای ارسال فرم نیست.** درخواست هنگام کلیک، اول فرم را بررسی نمی‌کند. مقدارها را در [`onSubmit`](./custom-submit.mdx) بفرستید.
+- **برای فهرستی که به فیلد دیگری وابسته است** از [`dynamicOptions`](./dynamic-options.mdx) استفاده کنید. کش، وضعیت بارگذاری و دکمهٔ تلاش دوباره دارد.
+- **فیلدهای چیدمان رویداد ندارند.** `group`، `container`، `content`، `spacer`، `multiStep` و `stepper` هرگز actionی را شروع نمی‌کنند، و `gridview` فقط هنگام تغییر، گرفتن فوکوس و از دست دادن آن.
+- **پیام را استایل‌دهی کنید** با بخش `eventMessage` یک [تم](../customization/custom-themes-styling.mdx#parts-of-a-form). عنصر آن `data-tone` دارد که برای `loadingText` برابر `"loading"` است.
+- کد actionها، حدود ۷٫۵ کیلوبایت، فقط در فرم‌هایی بارگذاری می‌شود که از آن‌ها استفاده می‌کنند.
